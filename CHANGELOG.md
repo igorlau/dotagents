@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.3.0](https://github.com/igorlau/dotagents/compare/v2.2.0...v2.3.0) (2026-12-18)
+
+
+### Features
+
+* **skills:** update the vendored skills from upstream ([#23](https://github.com/igorlau/dotagents/issues/23)) ([0df61d3](https://github.com/igorlau/dotagents/commit/0df61d31b40f1629aeb85775cebdf147984f592a)), closes [#12](https://github.com/igorlau/dotagents/issues/12)
+
 ## [2.2.0](https://github.com/igorlau/dotagents/compare/v2.1.0...v2.2.0) (2026-12-18)
 
 
