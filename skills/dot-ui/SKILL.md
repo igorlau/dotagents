@@ -73,7 +73,7 @@ Read [`references/effects.md`](references/effects.md) when the user asks for a s
 - A title names the content or the state, such as "Questionnaires for this week", not a greeting.
 - A button says what it does, with the same verb in the confirmation and in the message after it.
 - A change in a number says what it is compared to.
-- Use only claims, names, and numbers that the user gave you. Mark the rest as a placeholder that a reader can see.
+- Proof, such as counts, ratings, quotes, names, and logos, comes only from the user or the page. Never invent it, even on request. Show a placeholder, such as `[clinic count]`, or remove it, and report it. Preview data can look real.
 
 ## 3. Cover the states
 

@@ -18,7 +18,7 @@ When the request fits both, ask one question before you write a file.
 
 Source reading is read-only. Run a build, a test, or a fixture of the target only inside a sandbox that has all of these controls:
 
-- No external network. Use an isolated loopback only when the check needs local traffic.
+- No external network. Use an isolated loopback only when the check needs local traffic. Set toolchains offline.
 - An empty environment, with only the variables that you allow, and a temporary `HOME`.
 - A read-only target. The process writes only to a scratch directory.
 - Low limits for CPU, memory, processes, disk, and time.

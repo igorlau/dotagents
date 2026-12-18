@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/mattpocock/skills",
   "path": "skills/productivity/handoff",
-  "commit": "49dd158d1076134a641b33efb035946536778336",
+  "commit": "349eb107553f051004ac8fb48323ba4e0e804193",
   "license": "MIT",
   "modified": true,
   "notes": "Added a sentence about the conventions of the repository. Renamed with the dot- prefix. Rewrote the text under rules/writing.md."
