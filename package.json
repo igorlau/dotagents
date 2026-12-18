@@ -31,8 +31,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "check": "npm run --silent typecheck && npm run --silent lint:content",
     "test": "node --test 'test/**/*.test.ts'",
-    "lint:content": "node scripts/lint-content.ts",
-    "check-upstream": "node scripts/check-upstream.ts"
+    "lint:content": "node scripts/lint-content.ts"
   },
   "dependencies": {
     "@clack/prompts": "1.9.0"

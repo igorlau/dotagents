@@ -1,5 +1,5 @@
 // Checks the structure of the catalog and the plugin: skill and agent frontmatter, relative links and
-// anchors, the rules and skill size budgets, upstream metadata, scaffold templates, and
+// anchors, the rules and skill size budgets, scaffold templates, and
 // the plugin and marketplace manifests. Also checks that the top-level docs and docs/
 // name only real skills and agents, with the right counts, and that the prose follows
 // the mechanical part of rules/writing.md. Exits 1 on any problem.
@@ -23,7 +23,6 @@ const NAME_MAX = 64;
 const DESCRIPTION_MAX = 1024;
 const AGENT_MODELS = ["sonnet", "opus"];
 const AGENT_EFFORTS = ["low", "medium", "high", "xhigh", "max"];
-const UPSTREAM_FIELDS =["repository", "path", "commit", "license", "modified"];
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"];
 
 // The part of rules/writing.md that a pattern can check. The rule names the words
@@ -45,16 +44,13 @@ const rulesDir = path.join(packageRoot, "rules");
 let ruleChars = 0;
 for (const name of fs.readdirSync(rulesDir)) {
   const file = path.join(rulesDir, name);
-  if (name.endsWith(".md")) {
-    ruleChars += fs.readFileSync(file, "utf8").length;
-    checkLinks(file);
-    checkProse(file);
-  } else if (name.endsWith(".upstream.json")) {
-    checkUpstream(file);
-    if (!fs.existsSync(file.replace(/\.upstream\.json$/, ".md"))) fail(file, "no matching rules file");
-  } else {
-    fail(file, "unexpected file; rules are .md files with optional .upstream.json files");
+  if (!name.endsWith(".md")) {
+    fail(file, "unexpected file; rules are .md files");
+    continue;
   }
+  ruleChars += fs.readFileSync(file, "utf8").length;
+  checkLinks(file);
+  checkProse(file);
 }
 if (ruleChars > RULES_CHAR_BUDGET) fail(rulesDir, `${ruleChars} characters exceeds the budget of ${RULES_CHAR_BUDGET}`);
 
@@ -90,9 +86,6 @@ for (const dir of skillDirs) {
     checkLinks(file);
     checkProse(file);
   }
-
-  const upstreamFile = path.join(dir, "UPSTREAM.json");
-  if (fs.existsSync(upstreamFile)) checkUpstream(upstreamFile);
 }
 
 // Scaffold templates need the .tmpl suffix; see loadScaffold in src/catalog.ts.
@@ -244,13 +237,6 @@ function allFiles(dir: string): string[] {
     const abs = path.join(dir, entry.name);
     return entry.isDirectory() ? allFiles(abs) : [abs];
   });
-}
-
-function checkUpstream(file: string): void {
-  const upstream = JSON.parse(fs.readFileSync(file, "utf8"));
-  for (const field of UPSTREAM_FIELDS) if (!(field in upstream)) fail(file, `missing "${field}"`);
-  if (upstream.commit && !/^[0-9a-f]{40}$/.test(upstream.commit)) fail(file, "commit must be a full SHA");
-  if (upstream.modified && !upstream.notes) fail(file, "modified content must describe its changes in notes");
 }
 
 function markdownFiles(dir: string): string[] {

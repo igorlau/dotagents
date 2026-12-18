@@ -19,7 +19,6 @@ test("install writes rules for every agent, and skills for every agent but Claud
 
   assert.ok(exists(p(".agents", "skills", "dot-plan", "SKILL.md")));
   assert.ok(exists(p(".agents", "skills", "dot-debug", "scripts", "hitl-loop.template.sh")));
-  assert.ok(!exists(p(".agents", "skills", "dot-grilling", "UPSTREAM.json")), "UPSTREAM.json isn't installed");
   assert.ok(!exists(p(".claude", "skills")), "Claude Code gets skills from the plugin");
   const claudeRules = read(p(".claude", "rules", "dotagents.md"));
   assert.match(claudeRules, /## Working agreements[\s\S]*## Code comments[\s\S]*## Ponytail/);

@@ -22,7 +22,7 @@ order. Each page also stands alone.
 1. [Rules and principles](06-rules-and-principles.md). The always-on rules,
    and the principles inside the skills.
 1. [Make it yours](07-make-it-yours.md). `dot-correct`, the `check` hook,
-   your own skills, and vendored skills.
+   and your own skills.
 
 ## If you remember one thing
 
