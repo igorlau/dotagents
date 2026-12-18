@@ -27,6 +27,6 @@ Each round of answers changes the tree: settled decisions move the frontier out 
 
 Facts are your job, never the user's. When a frontier question needs a fact from the environment (the filesystem, tools, and so on), look it up yourself before you ask the round. Do not ask the user for anything that you can look up. The _decisions_ belong to the user: ask the user each one, and wait.
 
-The session is done when the frontier is empty: you visited every branch of the design tree, and you assumed nothing in silence. Do not act on the result until the user confirms that you reached a shared understanding.
+The session is done when the frontier is empty: you visited every branch of the design tree, you looked up every fact, and you assumed nothing in silence. Do not act on the result until the user confirms that you reached a shared understanding.
 
 Base your recommended answers on the conventions of the repository.
