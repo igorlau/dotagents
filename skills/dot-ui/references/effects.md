@@ -28,13 +28,20 @@ When the user names an effect, use that one. If it fails step 3 or 4, say why in
 
 Use the platform first. Before/after, accordion, and exploded view in layers need only CSS and a little script. Spiral, particles, and depth need canvas or WebGL: use the library that the project has, and tell the user before you add one.
 
+The effects that draw characters, dots, or liquid need these steps:
+
+- **ASCII animation**: map the brightness of each cell to a character, and write the frames into a `<pre>` with `aria-hidden="true"`.
+- **Dither explosion**: draw the image on a canvas, threshold it with a Bayer matrix, and move each dot from its origin and back.
+- **Liquid distortion**: draw the image as a WebGL texture, and offset the texture coordinates near the pointer in the fragment shader.
+- **Venom button**: keep a native `<button>`. Behind it, move a circle toward the pointer, and join the two shapes with an SVG blur and threshold filter.
+
 Each effect obeys these rules:
 
 - **Without the effect**: the content and the action are complete before the script runs, and when it fails.
 - **Touch**: a horizontal drag must not block the vertical scroll of the page. Use `touch-action: pan-y`. An effect that depends on hover needs another trigger on a phone.
 - **Keyboard**: anything that a person can drag also works with the arrow keys. For a divider, use a native `<input type="range">` with an accessible name on top of the drawing.
 - **Reduced motion**: show the final state, or the two states side by side.
-- **Cost**: draw only while the effect is on screen, limit the pixel ratio to 2, and reserve the space, so the page does not move when the effect loads.
+- **Cost**: draw only while the effect is on screen, and limit the pixel ratio to 2. Reserve the space, so the page does not move when the effect loads.
 - **Scroll**: the person controls the scroll. Tie the progress to the scroll position, and do not capture the wheel.
 - **Labels**: text inside the effect must stay readable in each position and width. A label that the divider cuts in half looks like a bug, so give each side its own space.
 - **Honesty**: when the data is an example, the caption says so.

@@ -43,7 +43,7 @@ Past the end, the content continues to move, but less for each pixel of the drag
 
 - Resistance: `offset = limit * (1 - 1 / (distance * 0.55 / limit + 1))`, with a `limit` of 60 to 100px.
 - Go back with the easing of the product and no oscillation.
-- Phones already do this for native scroll. Add it only to a custom drag, such as a slider, a carousel, or a board, and to a scroll area with a mouse when it matters there.
+- Phones already do this for native scroll. Add it only to a custom drag, such as a slider, a carousel, or a board. Add it to a scroll area with a mouse only when it matters there.
 - The value that the person sets stays inside its range. Only the drawing moves past the end.
 
 ## Mask reveal

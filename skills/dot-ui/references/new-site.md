@@ -11,9 +11,11 @@ Get these facts from the conversation and the files. Ask the user only for the f
 - Which material is real now: photos, text, numbers, a logo?
 - Which looks must it avoid?
 
+This step is complete when each question has an answer, or a placeholder that the user can see.
+
 ## 2. Set the direction
 
-Offer two or three directions that differ in structure, not only in color. For each one, give one sentence for the idea, the palette in its 60/30/10 roles, the typeface, and the signature detail. Recommend one. When the user already gave a direction, use it and continue.
+Offer two or three directions that differ in structure, not only in color. For each one, give one sentence for the idea, the palette in its 60/30/10 roles, the typeface, and the signature detail. Recommend one. When the user already gave a direction, use it and continue. This step is complete when the user picked or gave a direction.
 
 Take the palette from the world of the product. Do not reuse a palette from an earlier project of the user, because each product needs its own. Give each color a role:
 
@@ -32,11 +34,15 @@ In dark mode, the primary and secondary colors can change places. Examine the ac
 
 In a project with no tokens, copy [`../assets/tokens.css`](../assets/tokens.css) into the styles. In a project with a theme system, such as Tailwind, put the same roles in that system. The colors in the file are neutral placeholders: replace all of them.
 
+This step is complete when each role has a color from the palette, and no placeholder remains.
+
 ## 4. Compose the first screen
 
 - The headline says what the product does for the visitor. One main action follows it.
 - The signature detail comes from the subject and appears in the first screen. It can be a showpiece effect from [`effects.md`](effects.md), but a strong typographic or data detail is also enough.
 - The first screen shows the start of the next section, so the visitor sees that the page continues.
+
+This step is complete when the first screen has all three parts.
 
 ## 5. Record the decisions
 
@@ -55,4 +61,4 @@ Write `DESIGN.md` at the root of the project, so that the next feature starts fr
 - Tokens: PATH
 ```
 
-Then add one line to the agent instructions of the project: "For any change to the interface, read `DESIGN.md` and use the `dot-ui` skill."
+Then add one line to the agent instructions of the project: "For any change to the interface, read `DESIGN.md` and use the `dot-ui` skill." This step is complete when both files have the change.

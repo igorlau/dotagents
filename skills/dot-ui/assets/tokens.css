@@ -2,7 +2,6 @@
 :root {
   color-scheme: light dark;
 
-  /* 60 */
   --bg: light-dark(#f2f2f2, #1a1a1a);
   --surface: light-dark(#e6e6e6, #262626);
   --ink: light-dark(#1a1a1a, #f2f2f2);
@@ -10,11 +9,9 @@
   --edge: light-dark(#808080, #808080);
   --line: color-mix(in srgb, var(--ink) 16%, transparent);
 
-  /* 30 */
   --secondary: light-dark(#333333, #d9d9d9);
   --on-secondary: light-dark(#f2f2f2, #1a1a1a);
 
-  /* 10 */
   --accent: light-dark(#595959, #bfbfbf);
   --on-accent: light-dark(#ffffff, #1a1a1a);
 
@@ -45,7 +42,6 @@
   color-scheme: dark;
 }
 
-/* Nested radius: the children use --radius, and the box adds its own padding. */
 .nest {
   --gap: var(--space-4);
   padding: var(--gap);
@@ -57,7 +53,6 @@
   outline-offset: 2px;
 }
 
-/* Pulse to confirm: add the class when the action is complete. */
 .pulse {
   animation: pulse 360ms var(--ease);
 }

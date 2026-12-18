@@ -68,7 +68,7 @@ test("reports a pair that it cannot compute instead of passing it", () => {
 });
 
 test("reads style elements in HTML at their lines, and Tailwind arbitrary values", () => {
-  const html = "<p>a: b; {</p>\n<style>\n.a{padding:7px}\n</style>\n<div class=\"p-[13px] gap-[16px] transition-all\"></div>\n";
+  const html = "<p>a: b; {</p>\n<style>\n.a{padding:7px}\n</style>\n<div class=\"p-[13px] gap-[16px] transition-all motion-reduce:transition-none\"></div>\n";
   const { output } = check(["a.html"], { "a.html": html });
   assert.match(output, /a\.html:3: grid: padding: 7px/);
   assert.match(output, /a\.html:5: grid: p-\[13px\]/);
@@ -87,4 +87,48 @@ test("exits 2 for wrong usage", () => {
   assert.equal(check([]).status, 2);
   assert.equal(check(["missing.css"]).status, 2);
   assert.equal(check(["--pair", "ink", "a.css"], { "a.css": "" }).status, 2);
+});
+
+function rules(source: string, name = "a.css") {
+  const { output } = check([name], { [name]: source });
+  return [...output.matchAll(/^\S+?(?::\d+)?: ([\w-]+):/gm)].map((match) => match[1]).sort();
+}
+
+test("does not accept a comment or an unrelated query as reduced motion", () => {
+  const motion = ".a{transition:transform .3s}";
+  assert.deepEqual(rules(`${motion} /* prefers-reduced-motion */`), ["reduced-motion"]);
+  assert.deepEqual(rules(`${motion}@media (prefers-reduced-motion: reduce){.x{color:red}}`), ["reduced-motion"]);
+  assert.deepEqual(rules(`${motion}@media (prefers-reduced-motion: reduce){.a{transition:none}}`), []);
+  assert.deepEqual(rules(".a{transition:none !important}.b{animation-duration:0s}"), []);
+  assert.deepEqual(rules('<div class="transition-transform"></div>', "a.html"), ["reduced-motion"]);
+  assert.deepEqual(rules("el.animate([{ opacity: 0 }], 200);", "a.ts"), ["reduced-motion"]);
+});
+
+test("reports layout motion and loops in each form", () => {
+  const safe = "@media (prefers-reduced-motion: reduce){*{animation:none}}";
+  assert.deepEqual(rules(`.a{transition:.3s width}${safe}`), ["layout-motion"]);
+  assert.deepEqual(rules(`.a{transition:.3s}${safe}`), ["layout-motion"]);
+  assert.deepEqual(rules(`@keyframes g{to{width:100%}}${safe}`), ["layout-motion"]);
+  assert.deepEqual(rules(`.a{animation:var(--spin)}:root{--spin:spin 1s infinite}${safe}`), ["loop"]);
+  assert.deepEqual(rules(`.a{@apply animate-spin;}${safe}`), ["loop"]);
+  assert.deepEqual(rules('<i class="motion-safe:animate-spin transition-[width]"></i>', "a.tsx"), ["layout-motion", "loop"]);
+});
+
+test("reports spacing in inline styles, variables, and Tailwind classes", () => {
+  assert.deepEqual(rules('<div style="padding:13px"></div>', "a.html"), ["grid"]);
+  assert.deepEqual(rules(":root{--pad:13px}.a{padding:var(--pad)}"), ["grid"]);
+  assert.deepEqual(rules('<i class="p-3.5 px-[0.8rem] m-0.5 gap-4"></i>', "a.tsx"), ["grid", "grid"]);
+});
+
+test("reports low contrast in a rule with no pair, with hsl and opaque rgb", () => {
+  assert.deepEqual(rules("body{color:#999;background:white}"), ["contrast"]);
+  assert.deepEqual(rules(".a{color:hsl(0 0% 60%);background-color:rgb(255 255 255 / 1)}"), ["contrast"]);
+  assert.deepEqual(rules(".a{color:hsl(240 100% 20%);background:#fff}.b{color:#999;background:transparent}"), []);
+});
+
+test("accepts a removed outline when a later focus-visible rule shows the focus", () => {
+  assert.deepEqual(rules(".a:focus{outline:none}.a:focus-visible{outline:2px solid}"), []);
+  assert.deepEqual(rules(".a:focus-visible{box-shadow:0 0 0 2px}.a:focus{outline:none}"), []);
+  assert.deepEqual(rules(".a:focus-visible{outline:2px solid}.a:focus{outline:none}"), ["focus"]);
+  assert.deepEqual(rules(".a:focus{outline:none}.b:focus-visible{outline:2px solid}"), ["focus"]);
 });
