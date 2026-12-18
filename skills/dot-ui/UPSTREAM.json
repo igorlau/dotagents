@@ -1,8 +1,0 @@
-{
-  "repository": "https://github.com/heydamir/unslop",
-  "path": "skills/unslop",
-  "commit": "7b01aa91a3f0074dadc00d6d4b3d098ab12dcbfd",
-  "license": "CC-BY-4.0",
-  "modified": true,
-  "notes": "Not a copy. SKILL.md and references/motion.md adapt a selection of the color, spacing, nested radius, icon, type, copy, and motion rules from SKILL.md, references/signs.md, references/tokens.md, and references/effects.md, reworded under rules/writing.md. Changed on purpose: the accent can reach 10% on a public page, and the rubber band and the pulse are permitted. The two cases, the interaction names, the effects catalog, tokens.css, and check-ui.mjs are original. Took the later rule on invented proof. Left out the changes to image generation, the story video, and the snapshot script, which this skill does not have."
-}

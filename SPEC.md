@@ -39,8 +39,8 @@ The following table gives each decision and its reason:
 | 5 | Write the CLI in TypeScript and run it with `npx`. | Node is on almost every development machine, and `npx` needs no install step. |
 | 6 | Bundle the content with the CLI, release on every merge, and track installs in a manifest. | One version describes both code and content. The manifest makes update and uninstall safe. |
 | 7 | Install the whole catalog. | The catalog is small. Add profiles when it grows. The manifest already records skills by name. |
-| 8 | Write skills and rules in English. | Models follow English instructions slightly more precisely, and vendored skills are in English. |
-| 9 | Vendor third-party skills and record their origin. | An upstream rename or rewrite cannot break installs. A script shows upstream changes on demand. |
+| 8 | Write skills and rules in English. | Models follow English instructions slightly more precisely, and the text copied from other projects is in English. |
+| 9 | Own the content that comes from other projects, and do not track its origin in the repository. Credit it in `THIRD_PARTY_NOTICES.md`. | dotagents depends on no third-party skills. An upstream change cannot break an install, and nothing needs a sync. |
 | 10 | Publish a public npm package, `@igorlau/dotagents`, from a public repository under the MIT license. | Any machine can install without Git credentials, also machines with only an Enterprise Managed User (EMU) account. The content is generic, so it can be public. The unscoped `dotagents` name belongs to another project. |
 | 11 | Stage releases from GitHub Actions with npm trusted publishing, and approve each one on npmjs.com. | No npm token to store or leak, npm records provenance for each version, and nothing reaches users without the security key of the maintainer. Earlier versions installed from Git, with a deploy key for EMU machines. |
 | 12 | Test the CLI against temporary Git repositories and lint the content in CI. | The main risk is a change to files in a team repository. |
@@ -56,7 +56,7 @@ The following table gives each decision and its reason:
 | 22 | Keep each `SKILL.md` within 8,000 characters, with only the steps and the rules that apply on every run. Move conditional content, such as a language, a mode, or a rare case, to `references/TOPIC.md`, behind a line that says when to read it. | A `SKILL.md` loads in full each time its skill runs, so content for one language or mode costs tokens in every other run. `npm run lint:content` enforces the budget. |
 | 23 | Take a problem to a staged change with `dot-factory`, in one Claude Code session. See [Factory](#factory). Without the factory, run `dot-implement`, `dot-testing`, `dot-code-review`, and `dot-commit` by hand. `dot-implement` writes no tests, and gives `dot-testing` the list of expected failures. The user or the Gate ticks the roadmap, and `dot-commit` does not. | One description and one spec approval replace an approval at each step of each task. The test names in the roadmap task fix the behavior before the code exists. The [Factory](#factory) section gives the reasons for its rules. |
 | 24 | `dot-plan` shows a schema for each domain entity that it adds or changes, in the form that the repository uses for its entities, or in JSON Schema (draft 2020-12) when it has none. The user approves the schemas before the steps. The schemas stay in the plan and the roadmap, not in committed files. `dot-plan` and `dot-roadmap` put removal steps first. | A wrong data model costs the most when you find it late. A schema in the form of the repository is the code that lands, with no translation. Removal steps first make the later steps smaller. |
-| 25 | `dot-code-review` has two passes: correctness, and maintainability. Each finding gives `file:line` and the smallest fix, and the report ends with a check that would prevent each class of finding. `dot-correct` changes a repeated mistake into architecture, a type, a lint rule, a test, or docs, in that order. | A check that prevents a class of mistakes does more than a fix of one instance. The maintainability pass is vendored, and keeps its direct tone. |
+| 25 | `dot-code-review` has two passes: correctness, and maintainability. Each finding gives `file:line` and the smallest fix, and the report ends with a check that would prevent each class of finding. `dot-correct` changes a repeated mistake into architecture, a type, a lint rule, a test, or docs, in that order. | A check that prevents a class of mistakes does more than a fix of one instance. The maintainability pass is adapted from another project, and keeps its direct tone. |
 | 26 | Test with `npm test` and `npm run lint:content` only, with no paid model evaluations, now or later. `lint:content` also checks the docs: links and anchors, skill and agent names, the README lists, the counts, and the mechanical part of the writing rule. | Model evaluations cost money on every run, and their results change from run to run. The structural checks find the most frequent drift: a renamed skill, a broken link, or a wrong count. |
 | 27 | Keep the README to what dotagents is, the setup options, the CLI, and the catalog. Teach the flow, with its sequence diagram, in ordered pages in `docs/guide/`. This document records decisions, and `CONTRIBUTING.md` tells contributors how to change the repository. | Each page has one reader and one goal. |
 | 28 | State each always-on rule as the behavior to follow, and keep the lists of words and patterns to avoid in `lint:content`. State the "repository conventions first" agreement one time, in `core.md`, not in each skill. | A word to avoid that loads on every turn makes the word more available to the model, and a rule that the model cannot follow weakens the other rules. An earlier rule against all `-ing` verb forms was such a rule. A paragraph that every skill of that time repeated cost tokens on each run and said what the rules already say. |
@@ -66,7 +66,7 @@ The following table gives each decision and its reason:
 | 32 | Add `dot-walkthrough-branch` as a user-invoked skill, separate from `dot-code-review`. It reviews the committed changes of a branch from the merge base, groups the files into layers by dependency, and reports the layers in order. It uses `dot-code-review` for the passes and the finding format. After each report, it offers an HTML page of the stack, which `scripts/page.mjs` writes to `.tmp/walkthrough/` from a layers JSON file, with no network requests. | A large branch is easier to read in the order of its dependencies. The layers and their report are extra work that most reviews do not need, so they stay out of each `dot-code-review` run. The description of `dot-code-review` already triggers on "review a branch", so a second skill that the model can start would compete with it. `dot-walkthrough-changes` follows `dot-walkthrough-branch` for the working tree or a range of two trees. The model can start it, because `dot-reviewer` calls it with `layers only` for a diff of more than about 1,500 lines. |
 | 33 | When an agent calls `dot-plan`, it does not wait for the user, does not run `dot-grilling`, and does not write the plan file. It returns the plan with open questions. When an agent calls `dot-roadmap`, it skips the review with the user and writes the roadmap to the path that the caller gives. The model can start `dot-roadmap`. | An agent has no user to wait for, so each step that waits would stall the run. The caller owns the file path and the questions. The skills keep their steps, so a user call works as before. |
 | 34 | Lay out the repository by audience. `skills/` and `rules/` are portable, and the CLI installs them for Claude Code and Copilot. `claude/` holds the content for Claude Code only: `agents/`, `hooks/`, and `skills/`, such as `dot-factory`. `scaffold/` holds the templates, `src/` and `test/` hold the CLI, and `docs/` holds the guide. A skill name must not be in both `skills/` and `claude/skills/`. | The path of a file tells a contributor which coding agent reads it. The factory, the agents, and the hooks need features of Claude Code, so they stay out of the Copilot install. The repository root stays the plugin root. On 2026-11-18, `claude plugin validate` in Claude Code 2.1.327 rejected a path with `..`, so `plugin.json` cannot move into `claude/`. |
-| 35 | Add a review skill for each review lens: `dot-security-audit` for a whole codebase or a path, `dot-security-changes` for the changes of the working tree, `dot-ux-review` for UI code, and `dot-ui-review` for a visual review in a browser. The model can start each one. | `dot-reviewer` runs one skill for each lens, and each skill also works on its own. The Cloudflare security skill had 21,990 characters, so `dot-security-audit` keeps a smaller set of phases within the budget of decision 22. `dot-security-changes` reads the references of `dot-security-audit` only when the diff touches their topic. The Vercel guidelines are vendored as a reference, without the wrapper skill, which has no license file. The OneRedOak design review was an agent and a command for the Playwright MCP. `dot-ui-review` rewrites it as a skill that uses the browser tool of the session. The UI review runs in the main session, because the tools of `dot-reviewer` include no browser tool. |
+| 35 | Add a review skill for each review lens: `dot-security-audit` for a whole codebase or a path, `dot-security-changes` for the changes of the working tree, `dot-ux-review` for UI code, and `dot-ui-review` for a visual review in a browser. The model can start each one. | `dot-reviewer` runs one skill for each lens, and each skill also works on its own. The Cloudflare security skill had 21,990 characters, so `dot-security-audit` keeps a smaller set of phases within the budget of decision 22. `dot-security-changes` reads the references of `dot-security-audit` only when the diff touches their topic. The Vercel guidelines are copied as a reference, without the wrapper skill, which has no license file. The OneRedOak design review was an agent and a command for the Playwright MCP. `dot-ui-review` rewrites it as a skill that uses the browser tool of the session. The UI review runs in the main session, because the tools of `dot-reviewer` include no browser tool. |
 | 36 | Ship a `PostToolUse` hook in the plugin, `claude/hooks/compress.mjs`, that shortens the Bash output of test, build, install, and Git commands before Claude reads it. It removes ANSI codes, old progress frames, runs of similar lines, and the passing tests of a failing run. It never changes a line that reports an error, a failure, a warning, or a stack frame. It acts only on output of 1,000 characters or more that gets at least 20% shorter. It saves the full output in the temp folder and gives Claude the path, deletes session folders after 7 days, and appends a stats line to `compress.jsonl` in the XDG state folder. After the first browser screenshot of a session, it asks Claude to read the page text first. It is on by default, and `dotagents compress disable` turns it off. | Over 30 days and 80 sessions, Bash output was 48% of all tool output, and test runs were the largest part. A command that prints file content, such as `cat`, `sed`, or `git diff`, stays unchanged, because Claude copies its exact text into `Edit`. The rules need no model and no dependency, and a cut never hides an error. The hook runs no repository code, so it needs no opt-in for each repository. A screenshot rule in the always-on rules would cost tokens in every session without a UI. Claude Code 2.1.328 accepts a replaced Bash result. It does not let a hook rewrite the result of a failed command, so the output of a command that exits with a non-zero code reaches Claude unchanged. Over the same 30 days, failed commands gave 1% of the Bash output, because Claude pipes most test runs to `tail`, and the pipe exits with code 0. The Copilot CLI documents result replacement only for SDK hooks, so the hook returns nothing for Copilot input. Headroom, a Python proxy with the same goal, needs a second runtime and does not document subscription logins. |
 | 37 | Keep the rules to design and build a UI in one skill, `dot-ui`, and not in an always-on rule or in several skills. The skill starts with the case: a new site, or a feature in a page that exists. A review with no edits stays in `dot-ui-review` and `dot-ux-review`. Palettes stay in the `DESIGN.md` of each project. `check-ui.mjs` has no dependencies and finds the problems that a computer can find, such as low contrast and spacing off the grid. | UI rules do not apply to most turns, and the rules budget is small. Color, shape, and motion apply together, so separate skills would each need the others. In a feature, the look that exists must win over the values of the skill. A palette in the skill would make each site look the same. |
 
@@ -302,7 +302,7 @@ Rules load into every conversation. dotagents joins every file in
 | File | Content | Origin |
 | ---- | ------- | ------ |
 | `core.md` | Working agreements: verification, scope, destructive actions | Original |
-| `ponytail.md` | Smallest complete change, reuse before new code, short replies | Vendored from the `AGENTS.md` file in `DietrichGebert/ponytail` (MIT), adapted |
+| `ponytail.md` | Smallest complete change, reuse before new code, short replies | Copied from the `AGENTS.md` file in `DietrichGebert/ponytail` (MIT), adapted |
 | `comments.md` | Delete code comments by default, and keep only the named exceptions | Original, based on the `pstack` comment policy from `cursor/plugins` (MIT) |
 | `code-style.md` | Early returns, and sorted keys in JSON files | Original |
 | `writing.md` | Plain, short sentences and no AI tells in all text that agents write | Original, based on ASD-STE100, with patterns condensed from `pstack/skills/unslop` in `cursor/plugins` (MIT) |
@@ -311,8 +311,7 @@ Each rule says one thing in one place. For example, `comments.md` owns the
 comment guidance, so `ponytail.md` has no comment bullet.
 
 Rules cost tokens on every turn, so CI fails if they are more than the
-character budget in `scripts/lint-content.ts`. A vendored rule has a
-`NAME.upstream.json` file next to it.
+character budget in `scripts/lint-content.ts`.
 
 ### Skills
 
@@ -330,22 +329,20 @@ The following table gives the origin of each skill:
 | `dot-commit` | Original |
 | `dot-docs-writing` | Original, based on the Google developer documentation style guide (CC BY 4.0) |
 | `dot-roadmap` | Original, based on `to-tickets` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
-| `dot-grilling` | Vendored from `mattpocock/skills` (MIT), adapted |
-| `dot-writing-for-agents` | Vendored from `mattpocock/skills` (MIT), adapted |
-| `dot-debug` | Vendored from `mattpocock/skills` as `diagnosing-bugs` (MIT), renamed and adapted, with principles from `pstack` in `cursor/plugins` (MIT) |
-| `dot-handoff` | Vendored from `mattpocock/skills` (MIT), adapted |
-| `dot-comments` | Vendored from `pstack/skills/no-comments` in `cursor/plugins` (MIT), adapted |
-| `dot-correct` | Vendored from `pstack/skills/correct` in `cursor/plugins` (MIT), adapted, with a principle from `pstack` |
-| `dot-security-audit` | Vendored from `skills/security-audit` in `cloudflare/security-audit-skill` (MIT), reduced and adapted |
+| `dot-grilling` | Copied from `mattpocock/skills` (MIT), adapted |
+| `dot-writing-for-agents` | Copied from `mattpocock/skills` (MIT), adapted |
+| `dot-debug` | Copied from `mattpocock/skills` as `diagnosing-bugs` (MIT), renamed and adapted, with principles from `pstack` in `cursor/plugins` (MIT) |
+| `dot-handoff` | Copied from `mattpocock/skills` (MIT), adapted |
+| `dot-comments` | Copied from `pstack/skills/no-comments` in `cursor/plugins` (MIT), adapted |
+| `dot-correct` | Copied from `pstack/skills/correct` in `cursor/plugins` (MIT), adapted, with a principle from `pstack` |
+| `dot-security-audit` | Copied from `skills/security-audit` in `cloudflare/security-audit-skill` (MIT), reduced and adapted |
 | `dot-security-changes` | Original, with the references of `dot-security-audit` |
 | `dot-ui` | Original, with rules adapted from `heydamir/unslop` (CC BY 4.0) |
-| `dot-ux-review` | Original, with `references/web-interface-guidelines.md` vendored from `command.md` in `vercel-labs/web-interface-guidelines` (MIT), adapted for the writing lint |
+| `dot-ux-review` | Original, with `references/web-interface-guidelines.md` copied from `command.md` in `vercel-labs/web-interface-guidelines` (MIT), adapted for the writing lint |
 | `dot-ui-review` | Rewritten from `design-review` in `OneRedOak/claude-code-workflows` (MIT) |
 
-Each vendored skill has an `UPSTREAM.json` file with the source repository,
-path, commit, license, and a summary of local changes. dotagents does not
-install this file. `npm run check-upstream` shows the upstream changes after
-the recorded commit.
+`THIRD_PARTY_NOTICES.md` gives the license of each source. dotagents owns
+the copied text, and does not follow the changes of its source.
 
 ### Agents
 
@@ -450,7 +447,7 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
     Each agent sets `model`, `effort`, and `tools`, and no agent uses
     `haiku`.
   - The skills in `skills/` and `claude/skills/`, with no name in both.
-  - The rules and `SKILL.md` character budgets, and upstream metadata files.
+  - The rules and `SKILL.md` character budgets.
   - The plugin and marketplace manifests.
   - Relative links and their anchors in the catalog and in the docs.
   - In `README.md`, `SPEC.md`, `CONTRIBUTING.md`, and `docs/`: each `dot-*`

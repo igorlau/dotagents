@@ -20,9 +20,6 @@ export interface Catalog {
   skills: Skill[];
 }
 
-// Files that describe a skill's origin but aren't part of the skill itself.
-const META_FILES = new Set(["UPSTREAM.json"]);
-
 export function loadCatalog(root: string = packageRoot): Catalog {
   const rules = loadRules(path.join(root, "rules"));
   const skillsDir = path.join(root, "skills");
@@ -47,16 +44,14 @@ function loadRules(dir: string): string {
 
 function loadSkill(dir: string): Skill {
   const name = path.basename(dir);
-  const files = listFiles(dir)
-    .filter((rel) => !META_FILES.has(rel))
-    .map((rel) => {
-      const abs = path.join(dir, rel);
-      return {
-        rel,
-        content: fs.readFileSync(abs, "utf8"),
-        executable: (fs.statSync(abs).mode & 0o111) !== 0,
-      };
-    });
+  const files = listFiles(dir).map((rel) => {
+    const abs = path.join(dir, rel);
+    return {
+      rel,
+      content: fs.readFileSync(abs, "utf8"),
+      executable: (fs.statSync(abs).mode & 0o111) !== 0,
+    };
+  });
   const skillMd = files.find((file) => file.rel === "SKILL.md");
   if (!skillMd) throw new Error(`Skill ${name} has no SKILL.md`);
   const description = parseFrontmatter(skillMd.content)?.data.description ?? "";

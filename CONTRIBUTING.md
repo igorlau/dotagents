@@ -156,27 +156,12 @@ that the rule replaces. It also checks the links and anchors in the docs, the na
 and that the `README.md` lists every skill and agent. When you add a page to
 `docs/guide/`, add it to the index in `docs/guide/README.md`.
 
-## Vendor content from another repository
+## Reuse content from another repository
 
-To copy a skill or a rule from another repository, do these steps:
-
-1. Copy the skill directory to `skills/` or `claude/skills/`, or the
-   rules file to `rules/`.
-1. Record the origin. For a skill, create `UPSTREAM.json` in the skill
-   directory. For a rule, create `NAME.upstream.json` next to the rules file.
-   Include the following fields:
-
-    - `repository`: the Git URL.
-    - `path`: the path in the source repository.
-    - `commit`: the full commit SHA that you copied.
-    - `license`: the license identifier, such as `MIT`.
-    - `modified`: `true` if you changed the content.
-    - `notes`: what you changed. Required when `modified` is `true`.
-
-1. Add the license text to `THIRD_PARTY_NOTICES.md`.
-
-To see the upstream changes after the recorded commits, run
-`npm run check-upstream -- --diff`.
+dotagents owns all of its content, and does not follow other repositories.
+When you copy or adapt text from another project, add its source and its
+license to `THIRD_PARTY_NOTICES.md`. For a CC BY license, also say that you
+changed the content.
 
 ## Update agent paths
 

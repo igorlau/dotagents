@@ -52,12 +52,4 @@ To write a skill or an `AGENTS.md`, start
 To add a skill to dotagents itself, see
 [Add a skill](../../CONTRIBUTING.md#add-a-skill).
 
-## Vendor a skill from another repository
-
-dotagents copies third-party skills into the catalog, and records the source
-commit in `UPSTREAM.json`. An upstream rename or rewrite cannot break an
-install. `npm run check-upstream` shows the upstream changes after the
-recorded commit. To vendor a skill, see
-[Vendor content from another repository](../../CONTRIBUTING.md#vendor-content-from-another-repository).
-
 Back to the [guide index](README.md).
