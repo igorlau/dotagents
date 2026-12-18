@@ -1,5 +1,12 @@
 # Changelog
 
+## [2.2.0](https://github.com/igorlau/dotagents/compare/v2.1.0...v2.2.0) (2026-12-18)
+
+
+### Features
+
+* **skills:** add dot-ui ([#8](https://github.com/igorlau/dotagents/issues/8)) ([87a38bd](https://github.com/igorlau/dotagents/commit/87a38bddc732c6ef2053c0fc8dd3a76c970db7e7))
+
 ## [2.1.0](https://github.com/igorlau/dotagents/compare/v2.0.1...v2.1.0) (2026-11-19)
 
 
