@@ -443,7 +443,7 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
   listed task, and the exit codes. The review loop tests cover the lenses,
   the ledger keys, the drop of findings outside the changed
   lines, each escalation rule, and `accept`.
-- `npm test` also runs `check-ui.mjs` of `dot-ui` on small CSS and HTML files,
+- `npm test` also runs `check-ui.mjs` of `dot-ui` on small CSS, markup, and script files,
   and examines the contrast of its `tokens.css` in light and dark mode.
 - `npm run lint:content` checks the following:
   - Skill and agent frontmatter, and the skills that each agent preloads.

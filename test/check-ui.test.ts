@@ -132,3 +132,54 @@ test("accepts a removed outline when a later focus-visible rule shows the focus"
   assert.deepEqual(rules(".a:focus-visible{outline:2px solid}.a:focus{outline:none}"), ["focus"]);
   assert.deepEqual(rules(".a:focus{outline:none}.b:focus-visible{outline:2px solid}"), ["focus"]);
 });
+
+test("does not read a comment start inside a string", () => {
+  const jsx = '<input accept="image/*" />\n<i className="transition-all motion-reduce:transition-none" />\n{/* end */}\n';
+  assert.deepEqual(rules(jsx, "a.tsx"), ["layout-motion"]);
+});
+
+test("strips line comments in SCSS and in Vue styles that use SCSS", () => {
+  assert.deepEqual(rules(".a{color:red;// don't\n}\n.b{padding:13px}", "a.scss"), ["grid"]);
+  assert.deepEqual(rules('<style lang="scss">\n.a{color:red; // note\npadding:13px}\n</style>', "a.vue"), ["grid"]);
+});
+
+test("compares nested focus rules with their parents", () => {
+  assert.deepEqual(rules(".a{&:focus{outline:none}}.b{&:focus-visible{outline:2px solid}}"), ["focus"]);
+  assert.deepEqual(rules(".a{&:focus{outline:none}&:focus-visible{outline:2px solid}}"), []);
+});
+
+test("does not guess an unknown var(), or the value of a themed token", () => {
+  const safe = "@media (prefers-reduced-motion: reduce){.a{transition:none}}";
+  assert.deepEqual(rules(`.a{transition:var(--t)}.b{transition:opacity .2s,var(--t)}${safe}`), []);
+  assert.deepEqual(rules(":root{--ink:#111}.dark{--ink:#eee}.dark .chip{color:var(--ink);background:#1a1a1a}"), []);
+  assert.deepEqual(rules(":root{--bg:#fff}.banner{--bg:#000;color:#fff;background:var(--bg)}"), []);
+  assert.deepEqual(rules(".cta{--c:#111;color:#fff;background:var(--c,#fff)}"), []);
+});
+
+test("accepts a hidden element and @apply motion-reduce as reduced motion", () => {
+  assert.deepEqual(rules(".d{animation:x 1s}@media (prefers-reduced-motion: reduce){.d{display:none}}"), []);
+  assert.deepEqual(rules(".s{@apply animate-spin motion-reduce:animate-none;}"), ["loop"]);
+});
+
+test("reports custom Tailwind loops", () => {
+  const safe = "@media (prefers-reduced-motion: reduce){*{animation:none}}";
+  assert.deepEqual(rules('<i class="animate-[spin_2s_linear_infinite] motion-reduce:animate-none"></i>', "a.tsx"), ["loop"]);
+  assert.deepEqual(rules(`@theme inline{--animate-marquee:marquee 20s linear infinite;}${safe}`), ["loop"]);
+});
+
+test("computes hsl() from separate channel tokens", () => {
+  const css = ":root{--c:0 0% 60%;--a:hsl(var(--c));--b:#fff}";
+  assert.match(check(["--pair", "a/b", "a.css"], { "a.css": css }).output, /--a on --b is 2\.\d\d:1/);
+});
+
+test("names a style attribute in a contrast finding", () => {
+  const { output } = check(["a.html"], { "a.html": '<p style="color:#999;background:#fff">x</p>' });
+  assert.match(output, /contrast: \[style\] is /);
+});
+
+test("accepts a focus style that replaces the outline, and skips disabled controls", () => {
+  assert.deepEqual(rules(".a:focus{outline:none;box-shadow:0 0 0 3px}"), []);
+  assert.deepEqual(rules(".a:focus{outline:none;border-radius:4px}"), ["focus"]);
+  assert.deepEqual(rules(".a:focus{outline:none;border:none}"), ["focus"]);
+  assert.deepEqual(rules(".a:disabled{color:#999;background:#fff}"), []);
+});

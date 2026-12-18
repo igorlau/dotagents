@@ -14,7 +14,7 @@ const MAX_RADII = 4;
 const SPACING = /^(?:padding|margin|gap|row-gap|column-gap)(?:-[a-z-]+)?$/;
 const LAYOUT = /^(?:all|width|height|top|right|bottom|left|inset|(?:min|max)-(?:width|height)|margin(?:-[a-z-]+)?|padding(?:-[a-z-]+)?)$/;
 const MOVES = /^(?:animation|transition)(?:-name|-property|-duration)?$/;
-const CALMS = /^(?:animation|transition|transform|scroll-behavior)/;
+const CALMS = /^(?:animation|transition|transform|scroll-behavior|display|visibility)/;
 const STILL = /^(?:none|0m?s)(?:\s*!important)?$/;
 const TIMING = /^(?:-?[\d.]+(?:m?s)?|ease(?:-in)?(?:-out)?|linear|step-start|step-end|allow-discrete|normal|!important)$/;
 
@@ -48,15 +48,15 @@ const base = new Map();
 const variants = new Map();
 const curves = new Map();
 const radii = new Map();
-const rules = new Map();
+const colorRules = new Map();
 const focusRemovals = [];
 const focusStyles = [];
-const parsed = [];
+const sheets = [];
 let firstMotion;
 let hasReducedMotion = false;
 
 // shortcut: regex and brace parsing. Spacing is read in px and rem, script style objects are not read,
-// and rule contrast uses the base theme. Use a real parser when these limits hide a real problem.
+// and rule contrast skips the tokens that a theme or a selector redefines. Use a real parser when these limits hide a real problem.
 for (const file of files) {
   let source;
   try {
@@ -68,19 +68,22 @@ for (const file of files) {
   const code = stripComments(extension, source);
   if (STYLES.has(extension)) {
     checkClasses(file, code.replace(/^(?!.*@apply).*$/gm, ""));
-    parsed.push({ file, list: [...declarations(code)] });
+    sheets.push({ file, declarations: [...parseDeclarations(code)] });
     continue;
   }
   checkClasses(file, code);
-  if (/prefers-reduced-motion|useReducedMotion|motion-reduce:|motion-safe:/.test(code.replace(/<style\b[\s\S]*?<\/style>/gi, ""))) {
+  checkScriptMotion(file, code);
+  if (/prefers-reduced-motion|useReducedMotion/.test(code.replace(/<style\b[\s\S]*?<\/style>/gi, ""))) {
     hasReducedMotion = true;
   }
   if (!MARKUP.has(extension)) continue;
-  parsed.push({ file, list: [...declarations(stripComments(".css", styleBlocks(source))), ...inlineStyles(code)] });
+  const dialect = /<style\b[^>]*\blang\s*=\s*["'](?:scss|sass|less)/i.test(source) ? ".scss" : ".css";
+  const styles = parseDeclarations(stripComments(dialect, styleBlocks(source)));
+  sheets.push({ file, declarations: [...styles, ...inlineStyles(code)] });
 }
 
-for (const { file, list } of parsed) for (const declaration of list) collectToken(file, declaration);
-for (const { file, list } of parsed) for (const declaration of list) checkDeclaration(file, declaration);
+for (const { file, declarations } of sheets) for (const declaration of declarations) collectToken(file, declaration);
+for (const { file, declarations } of sheets) for (const declaration of declarations) checkDeclaration(file, declaration);
 
 if (firstMotion && !hasReducedMotion) {
   report(firstMotion.file, firstMotion.line, "reduced-motion", "the files have motion, but none handles prefers-reduced-motion");
@@ -88,7 +91,7 @@ if (firstMotion && !hasReducedMotion) {
 reportLast(curves, 1, "one-easing", (keys) => `${keys.length} easing curves: ${keys.join(", ")}`);
 reportLast(radii, MAX_RADII, "radius", (keys) => `${keys.length} fixed radii: ${keys.join(", ")}; derive nested ones with calc()`);
 for (const removal of focusRemovals) checkFocus(removal);
-for (const rule of rules.values()) checkRule(rule);
+for (const colorRule of colorRules.values()) checkColorRule(colorRule);
 for (const pair of pairs) checkPair(pair);
 
 for (const { file, line, rule, message } of findings) console.log(`${file}${line ? `:${line}` : ""}: ${rule}: ${message}`);
@@ -96,9 +99,11 @@ console.log(findings.length === 0 ? "No findings." : `${findings.length} finding
 process.exitCode = findings.length === 0 ? 0 : 1;
 
 function stripComments(extension, source) {
-  const code = source.replace(/\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g, blank);
-  if (extension === ".css" || extension === ".pcss") return code;
-  return code.replace(/(^|\s)\/\/.*$/gm, blank);
+  const strings = `"(?:\\\\.|[^"\\\\\n])*"|'(?:\\\\.|[^'\\\\\n])*'`;
+  const block = `/\\*[\\s\\S]*?\\*/|<!--[\\s\\S]*?-->`;
+  const line = extension === ".css" || extension === ".pcss" ? "" : `|(?<![^\\s;{}),])//.*`;
+  const tokens = new RegExp(`(${strings})|${block}${line}`, "g");
+  return source.replace(tokens, (match, string) => string ?? blank(match));
 }
 
 function lineAt(text, index) {
@@ -111,7 +116,6 @@ function reportLast(found, allowed, rule, message) {
   report(file, line, rule, message([...found.keys()]));
 }
 
-/** Keeps only the content of the style elements, at its original lines. */
 function styleBlocks(source) {
   let css = "";
   let end = 0;
@@ -123,8 +127,7 @@ function styleBlocks(source) {
   return css;
 }
 
-/** Yields each declaration with its line and the selectors and at-rules around it. */
-function* declarations(css) {
+function* parseDeclarations(css) {
   const scope = [];
   let start = 0;
   let parens = 0;
@@ -160,8 +163,8 @@ function* declarations(css) {
 function* inlineStyles(markup) {
   for (const match of markup.matchAll(/(?<![\w:.-])style\s*=\s*(?:"([^"]*)"|'([^']*)')/g)) {
     const first = lineAt(markup, match.index);
-    for (const declaration of declarations(`[style]{${match[1] ?? match[2]}}`)) {
-      yield { ...declaration, line: first + declaration.line - 1, scope: [`[style] ${match.index}`] };
+    for (const declaration of parseDeclarations(`[style]{${match[1] ?? match[2]}}`)) {
+      yield { ...declaration, line: first + declaration.line - 1, element: match.index };
     }
   }
 }
@@ -174,7 +177,6 @@ function collectToken(file, { name, value, line, scope }) {
   (isBase ? base : variants.get(key)).set(name, { value, file, line });
 }
 
-/** Replaces each var() that the base theme or a fallback defines. */
 function expand(value, depth = 0) {
   if (depth > 10) return value;
   return value.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*(?:\([^()]*\))?[^()]*))?\)/g, (text, name, fallback) => {
@@ -183,13 +185,39 @@ function expand(value, depth = 0) {
   });
 }
 
-function checkDeclaration(file, { name, value, line, scope }) {
-  const selector = scope.at(-1);
+function fullSelectors(scope) {
+  let parents = [""];
+  for (const part of scope) {
+    if (part.startsWith("@")) continue;
+    const children = part.split(",").map((child) => child.trim());
+    parents = parents.flatMap((parent) =>
+      children.map((child) => {
+        if (child.includes("&")) return child.replaceAll("&", parent);
+        return `${parent} ${child}`.trim();
+      }),
+    );
+  }
+  return parents.join(", ");
+}
+
+function toPixels(amount, unit) {
+  return Number(amount) * (unit === "rem" ? 16 : 1);
+}
+
+function usesThemedToken(value, depth = 0) {
+  if (depth > 10) return false;
+  return [...value.matchAll(/var\(\s*(--[\w-]+)/g)].some(
+    ([, name]) => [...variants.values()].some((own) => own.has(name)) || usesThemedToken(base.get(name)?.value ?? "", depth + 1),
+  );
+}
+
+function checkDeclaration(file, { name, value, line, scope, element }) {
+  const selector = fullSelectors(scope);
   const expanded = expand(value);
 
   if (SPACING.test(name)) {
     for (const match of expanded.matchAll(/(?<![\w.-])-?(\d*\.?\d+)(px|rem)\b/g)) {
-      checkSpacing(file, line, `${name}: ${match[0]}`, Number(match[1]) * (match[2] === "rem" ? 16 : 1));
+      checkSpacing(file, line, `${name}: ${match[0]}`, toPixels(match[1], match[2]));
     }
   }
 
@@ -198,15 +226,20 @@ function checkDeclaration(file, { name, value, line, scope }) {
   }
 
   if (name === "transition" || name === "transition-property") {
-    for (const part of expanded.replace(/[\w-]+\([^()]*\)/g, "").split(",")) {
+    const known = expanded.replace(/var\((?:[^()]|\([^()]*\))*\)/g, "VAR");
+    for (const part of known.replace(/[\w-]+\([^()]*\)/g, "").split(",")) {
       const property = part.trim().split(/\s+/).find((word) => word && !TIMING.test(word));
-      const implied = property === undefined && name === "transition" && !part.includes("(") && !STILL.test(expanded) ? "all" : property;
+      const implied = property === undefined && name === "transition" && !STILL.test(expanded) ? "all" : property;
       if (implied && LAYOUT.test(implied)) checkLayout(file, line, `transition on ${implied}`);
     }
   }
   if (scope.some((part) => part.startsWith("@keyframes")) && LAYOUT.test(name)) checkLayout(file, line, `keyframes animate ${name}`);
   if (/^animation(?:-iteration-count)?$/.test(name) && /\binfinite\b/.test(expanded)) {
     report(file, line, "loop", "animation that never stops; keep it only for progress");
+  }
+  if (name.startsWith("--animate-") && /\binfinite\b/.test(expanded)) {
+    report(file, line, "loop", `${name} never stops; keep it only for progress`);
+    firstMotion ??= { file, line };
   }
   const reduced = scope.some((part) => part.includes("prefers-reduced-motion"));
   if (reduced && CALMS.test(name)) hasReducedMotion = true;
@@ -220,14 +253,16 @@ function checkDeclaration(file, { name, value, line, scope }) {
   if (removesOutline && selector.includes(":focus") && !selector.includes(":not(:focus-visible)")) {
     focusRemovals.push({ file, line, selector, order: focusStyles.length });
   }
-  if (!removesOutline && /^(?:outline|box-shadow|border)/.test(name) && selector.includes(":focus-visible")) {
+  const replacesOutline = /^(?:box-shadow|border(?!.*radius))/.test(name) && selector.includes(":focus");
+  const drawsOutline = name.startsWith("outline") && selector.includes(":focus-visible");
+  if (!/^(?:none|0(?:px)?)(?:\s+none)?(?:\s*!important)?$/.test(value) && (replacesOutline || drawsOutline)) {
     focusStyles.push({ selector, overridesOutline: name.startsWith("outline") });
   }
 
   if (name !== "color" && name !== "background" && name !== "background-color") return;
-  const key = `${file} ${scope.join(" ")}`;
-  if (!rules.has(key)) rules.set(key, { file, line, selector });
-  rules.get(key)[name === "color" ? "front" : "back"] = value.replace(/\s*!important$/, "");
+  const key = `${file} ${element ?? ""} ${scope.join(" ")}`;
+  if (!colorRules.has(key)) colorRules.set(key, { file, line, selector });
+  colorRules.get(key)[name === "color" ? "front" : "back"] = value.replace(/\s*!important$/, "");
 }
 
 function checkSpacing(file, line, label, pixels) {
@@ -247,27 +282,32 @@ function checkFocus({ file, line, selector, order }) {
   if (!shown) report(file, line, "focus", "focus outline removed; show the focus in another way");
 }
 
-/** Covers Tailwind classes and the Web Animations API, in markup, scripts, and @apply. */
+function checkScriptMotion(file, code) {
+  const match = /\.animate\(\s*[[{]/.exec(code);
+  if (match) firstMotion ??= { file, line: lineAt(code, match.index) };
+}
+
 function checkClasses(file, code) {
   code.split("\n").forEach((text, index) => {
     const line = index + 1;
     const spacing = /(?<![\w-])-?(?:[pm][trblxyse]?|gap(?:-[xy])?|space-[xy])-(?:\[(\d*\.?\d+)(px|rem)\]|(\d+\.5)(?![\w.-]))/g;
     for (const match of text.matchAll(spacing)) {
-      const pixels = match[3] ? Number(match[3]) * 4 : Number(match[1]) * (match[2] === "rem" ? 16 : 1);
+      const pixels = match[3] ? Number(match[3]) * 4 : toPixels(match[1], match[2]);
       checkSpacing(file, line, match[0], pixels);
     }
     if (/(?<![\w-])transition-all(?![\w-])/.test(text)) report(file, line, "layout-motion", "transition-all; name the properties");
     for (const match of text.matchAll(/(?<![\w-])transition-\[([^\]]+)\]/g)) {
       for (const property of match[1].split(",")) if (LAYOUT.test(property)) checkLayout(file, line, `transition on ${property}`);
     }
-    const loop = /(?<![\w-])animate-(?:spin|ping|pulse|bounce)(?![\w-])/.exec(text);
+    if (/motion-reduce:|motion-safe:/.test(text)) hasReducedMotion = true;
+    const loop = /(?<![\w-])animate-(?:(?:spin|ping|pulse|bounce)(?![\w-])|\[[^\]\s]*infinite[^\]\s]*\])/.exec(text);
     if (loop) report(file, line, "loop", `${loop[0]} never stops; keep it only for progress`);
-    if (loop || /(?<![\w-])(?:animate-\[|transition-(?:all|transform|\[))|\.animate\(\s*[[{]/.test(text)) firstMotion ??= { file, line };
+    if (loop || /(?<![\w-])(?:animate-\[|transition-(?:all|transform|\[))/.test(text)) firstMotion ??= { file, line };
   });
 }
 
-function checkRule({ file, line, selector, front, back }) {
-  if (!front || !back) return;
+function checkColorRule({ file, line, selector, front, back }) {
+  if (!front || !back || /:disabled|\[disabled|\[aria-disabled/.test(selector) || usesThemedToken(front) || usesThemedToken(back)) return;
   for (const mode of ["light", "dark"]) {
     const colors = [front, back].map((value) => parseColor(resolve(value, base, mode)));
     if (colors.includes(undefined)) return;
@@ -307,13 +347,16 @@ function checkPair({ front, back, minimum }) {
   if (computed === 0) report(files[0], 0, "contrast", `${front} or ${back} is not defined in the files`);
 }
 
-/** Replaces var() and light-dark() with the value for one mode. */
 function resolve(value, tokens, mode, depth = 0) {
   if (depth > 10) return value;
   const variable = /^var\(\s*(--[\w-]+)\s*(?:,\s*([\s\S]+))?\)$/.exec(value);
   if (variable) return resolve(tokens.get(variable[1])?.value ?? variable[2] ?? "", tokens, mode, depth + 1);
   const lightDark = /^light-dark\(([\s\S]+)\)$/.exec(value);
-  if (!lightDark) return value;
+  if (!lightDark) {
+    return value.replace(/var\(\s*(--[\w-]+)\s*\)/g, (text, name) =>
+      tokens.has(name) ? resolve(tokens.get(name).value, tokens, mode, depth + 1) : text,
+    );
+  }
   let nesting = 0;
   const comma = [...lightDark[1]].findIndex((char) => {
     if (char === "(") nesting++;
@@ -323,7 +366,6 @@ function resolve(value, tokens, mode, depth = 0) {
   return resolve((mode === "light" ? lightDark[1].slice(0, comma) : lightDark[1].slice(comma + 1)).trim(), tokens, mode, depth + 1);
 }
 
-/** Returns linear RGB, or undefined for a format that is not supported or not opaque. */
 function parseColor(text) {
   let value = text.trim().toLowerCase();
   value = { black: "#000", white: "#fff" }[value] ?? value;

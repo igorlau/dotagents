@@ -87,7 +87,7 @@ For each part that you add, build the states that can occur: empty, loading, err
    node SKILL_DIR/scripts/check-ui.mjs --pair ink/bg --pair on-accent/accent --pair edge/bg:3 src/styles.css
    ```
 
-   Replace `SKILL_DIR` with the directory of this skill. The checker reads CSS, style blocks and `style` attributes in markup, and Tailwind classes. It examines the contrast of each rule that sets both colors, and of each `--pair`. It does not read style objects in scripts. A finding is a lead: fix it, or say why the project needs it.
+   Replace `SKILL_DIR` with the directory of this skill. The checker reads CSS, style blocks and `style` attributes in markup, and Tailwind classes. It examines the contrast of each `--pair`, and of each rule that sets both colors as hex, `rgb()`, `hsl()`, `oklch()`, black, or white. It skips a rule whose tokens change in a theme or a selector, so give those colors as a `--pair`. It does not read style objects in scripts. A finding is a lead: fix it, or say why the project needs it.
 2. Open the page in a browser, when you have one. Look at it at 375px, 720px, and 1280px, in each theme. Use the new part with the keyboard and with touch.
 3. Do the **template test**: replace the product name in your mind. If the screen still fits another product, the direction is too weak. In a Feature, do the opposite test: the new part must look as if it was always there.
 
