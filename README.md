@@ -180,7 +180,7 @@ smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 20 skills in [`skills/`](skills/) and
+The 21 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them:
 
 | Skill | Purpose |
@@ -196,6 +196,7 @@ The 20 skills in [`skills/`](skills/) and
 | `dot-walkthrough-changes` | Walk through the working-tree changes as an ordered stack of dependency layers. |
 | `dot-security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
 | `dot-security-changes` | Check the working-tree changes for security problems. |
+| `dot-ui` | Design and build a web interface, new or in a page that exists, with named rules for color, shape, motion, and effects. |
 | `dot-ux-review` | Review UI code for UX and accessibility rules by reading the code, against the Vercel web interface guidelines. |
 | `dot-ui-review` | Review UI changes visually in a browser against a live preview, or report why the review cannot run. |
 | `dot-comments` | Delete the comments in a diff that no exception protects. |
