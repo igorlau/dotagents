@@ -1,0 +1,12 @@
+{
+  "title": "Change steps: how a skill reaches Copilot without the plugin namespace",
+  "key": "Key: a box is a step. A yellow note explains the step above it. A red note is a risk.",
+  "steps": [
+    { "id": "s1", "label": "1. Rename directories", "note": "Skills and agents." },
+    { "id": "s2", "label": "2. Cite every skill and agent as dotagents:<name> in the source text", "note": "The new form in source text." },
+    { "id": "s3", "label": "3. The CLI turns the citation into dot-<name> for installs without a namespace", "note": "For Copilot and repository installs." },
+    { "id": "s4", "label": "4. The content lint checks that every cited name exists", "note": "An unknown name fails the build." },
+    { "id": "s5", "label": "5. Release a major version", "risk": "Risk: /code-review can run the built-in command instead of the dotagents skill. Test it first." }
+  ],
+  "arrows": [["s1", "s2", "then"], ["s2", "s3", "then"], ["s3", "s4", "then"], ["s4", "s5", "after the live test passes"]]
+}
