@@ -32,10 +32,15 @@ export function findConfig(cwd: string): Config {
   });
   const mode = readMode(dir);
   if (mode === "local") problems.push(...visibleFiles(checkout));
-  if (mode === "github" && git(checkout, ["check-ignore", "-q", "--", `${CONFIG_DIR}/${ISSUE_TRACKER}`]) !== undefined) {
-    problems.push(`${dir}: GitHub mode, but Git ignores the configuration. Commit it.`);
+  if (mode === "github" && !canTrack(checkout, dir)) {
+    problems.push(`${dir}: GitHub mode, but Git cannot track the configuration. Remove it from .git/info/exclude and delete ${CONFIG_DIR}/.git.`);
   }
   return { dir, mode, problems };
+}
+
+function canTrack(checkout: string, dir: string): boolean {
+  const ignored = git(checkout, ["check-ignore", "-q", "--", `${CONFIG_DIR}/${ISSUE_TRACKER}`]) !== undefined;
+  return !ignored && !fs.existsSync(path.join(dir, ".git"));
 }
 
 function readMode(dir: string): Config["mode"] {

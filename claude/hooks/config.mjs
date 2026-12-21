@@ -1,7 +1,6 @@
 // Hook for the start of a session. It tells the agent where `.dotagents/` is,
 // or what is wrong with it. The npm package does not ship claude/, so this
-// repeats the lookup of src/config.ts. A repository with no trace of the
-// configuration gets no message.
+// repeats the lookup of src/config.ts.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -16,22 +15,16 @@ const FIXED_LINES = {
 const input = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
 const { dir, mode, problems } = findConfig(input.cwd ?? process.cwd());
 
-let output = {};
-if (problems.length > 0) {
-  const text = `The dotagents configuration has a problem. A skill that needs it must stop and offer setup. ${problems.join(" ")}`;
-  output = {
-    hookSpecificOutput: { additionalContext: text, hookEventName: "SessionStart" },
-    systemMessage: text,
-  };
-} else if (dir) {
-  output = {
-    hookSpecificOutput: {
-      additionalContext: `The dotagents configuration is in ${dir} (mode: ${mode}).`,
-      hookEventName: "SessionStart",
-    },
-  };
+console.log(JSON.stringify(report()));
+
+function report() {
+  if (problems.length > 0) {
+    const text = `The dotagents configuration has a problem. A skill that needs it must stop and offer the setup skill. ${problems.join(" ")}`;
+    return { hookSpecificOutput: { additionalContext: text, hookEventName: "SessionStart" }, systemMessage: text };
+  }
+  if (!dir) return {};
+  return { hookSpecificOutput: { additionalContext: `The dotagents configuration is in ${dir} (mode: ${mode}).`, hookEventName: "SessionStart" } };
 }
-console.log(JSON.stringify(output));
 
 function git(cwd, args) {
   const result = spawnSync("git", args, { cwd, encoding: "utf8" });

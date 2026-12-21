@@ -68,7 +68,7 @@ test("reports an invalid configuration", () => {
   assert.equal(config.problems.length, 2);
   assert.match(config.problems.join("\n"), /close-process\.md: missing/);
   assert.match(config.problems.join("\n"), /domain\.md: needs the line `Domain docs: yes`/);
-  assert.match(hook(repo).systemMessage ?? "", /offer setup/);
+  assert.match(hook(repo).systemMessage ?? "", /offer the setup skill/);
 });
 
 test("reports a deleted folder with the exclusion line", () => {
@@ -103,7 +103,31 @@ test("reports GitHub mode with the configuration outside Git", () => {
   writeConfig(repo);
   exclude(repo);
 
-  assert.match(findConfig(repo).problems.join("\n"), /GitHub mode, but Git ignores the configuration/);
+  assert.match(findConfig(repo).problems.join("\n"), /GitHub mode, but Git cannot track the configuration/);
+});
+
+test("reports GitHub mode with a nested repository in the configuration folder", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  git(path.join(repo, ".dotagents"), ["init", "-q"]);
+
+  assert.match(findConfig(repo).problems.join("\n"), /GitHub mode, but Git cannot track the configuration/);
+});
+
+test("the hook and doctor agree on a missing, an invalid, and a deleted configuration", () => {
+  const missingFile = box.repo();
+  writeConfig(missingFile, { "issue-tracker.md": "Mode: github\n" });
+  const invalid = box.repo();
+  writeConfig(invalid, { ...VALID, "domain.md": "Domain docs: maybe\n" });
+  const deleted = box.repo();
+  exclude(deleted);
+  const valid = box.repo();
+  writeConfig(valid);
+
+  for (const [repo, hasProblem] of [[missingFile, true], [invalid, true], [deleted, true], [valid, false]] as const) {
+    assert.equal(findConfig(repo).problems.length > 0, hasProblem, repo);
+    assert.equal(hook(repo).systemMessage !== undefined, hasProblem, repo);
+  }
 });
 
 test("doctor prints the configuration problems", () => {
