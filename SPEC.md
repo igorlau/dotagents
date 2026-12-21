@@ -35,7 +35,6 @@ The following table gives each decision and its reason:
 | 1 | Support Claude Code and GitHub Copilot. Codex support ended: the CLI no longer installs for Codex, and `update` removes an earlier Codex install. | These are the coding agents in use in personal and team projects. Codex is not in use. |
 | 2 | Support two install modes: global (default) and project. Team repositories use only the global install. | The default must never change a team repository. |
 | 3 | Manage only skills and rules in the CLI. | Skills use the same `SKILL.md` format in both coding agents. Rules compile from one source. |
-| 4 | Drop the local-only mode, which wrote Git-excluded files into team repositories. | It installed the same content as the global install. Its files still had an effect on tools such as `git clean`, search, and Copilot, which listed skills twice. |
 | 5 | Write the CLI in TypeScript and run it with `npx`. | Node is on almost every development machine, and `npx` needs no install step. |
 | 6 | Bundle the content with the CLI, release on every merge, and track installs in a manifest. | One version describes both code and content. The manifest makes update and uninstall safe. |
 | 7 | Install the whole catalog. | The catalog is small. Add profiles when it grows. The manifest already records skills by name. |
@@ -46,105 +45,84 @@ The following table gives each decision and its reason:
 | 12 | Test the CLI against temporary Git repositories and lint the content in CI. | The main risk is a change to files in a team repository. |
 | 13 | Ship the ponytail ruleset as an always-on rule, not as a skill. | The smallest-change discipline must apply to every interaction, and it reduces generated code and tokens. |
 | 14 | Add an always-on rule that deletes code comments by default and keeps only named exceptions. | Agents write comments that restate code or describe changes. A surprise in the code gets a new name or a new function, and a constraint gets a type, a check, or a test. |
-| 15 | Name each skill and agent in the source with no prefix, and cite it as `dotagents:<name>`. For an install with no namespace, the CLI adds the `dot-` prefix to the directory, the `name` field, and each citation of a catalog name. | Copilot and project installs for Claude Code load skills without a namespace, so a skill without the prefix can clash with a skill of the repository or of another source. The plugin namespace already isolates the skills in Claude Code. Rules need no prefix: they live in files and blocks with the dotagents name. |
 | 16 | Add a `scaffold` command that creates starter project instructions once, and keeps them out of the manifest. | A new repository needs instructions for its project, and those belong to the repository: `update` must never rewrite them. Files that dotagents writes only once also keep the command safe in a repository that has instructions. |
 | 17 | Keep the catalog at the repository root, which is also the root of the Claude Code plugin, and list the plugin in a marketplace at the same root. Publish only this marketplace. | One source serves the CLI and the plugin. A marketplace in the repository needs no registry and costs nothing. |
-| 18 | Ship one hook script in the plugin that runs the `check` script of the repository (type check and lint, not tests) when an agent or a subagent stops, and makes that agent continue when it fails. | Claude Code and Copilot both load `claude/hooks/hooks.json`, which `plugin.json` names, and Claude Code and Copilot CLI document a `block` decision, so one script covers both coding agents. Tests stay out because `dotagents:implement` can leave expected test failures for `dotagents:testing`. The hook allows the second stop, so it cannot loop, and it shows the user a warning when the check still fails there. It runs the check only when the working tree changed, compared with a snapshot from the start of the prompt. In Claude Code, the hook also takes a snapshot on `SubagentStart` and runs on `SubagentStop`, so each agent answers only for the changes that it made, and the subagent that broke the check fixes it. The check is an npm script, or a `Makefile` target for a repository without `package.json`. The hook and the Gate script of `dotagents:implement-spec` find the check command with the same module, `claude/hooks/repo-commands.mjs`. A turn that changes nothing never makes the agent fix old problems or runs repository code. It acts only in repositories listed in `checkRepos` in the `config.json` of the user, which `dotagents check enable` sets: the `check` script is code of the repository, and an opt-in inside the repository would let an untrusted repository enable itself. |
+| 18 | Ship one hook script in the plugin that runs the `check` script of the repository (type check and lint, not tests) when an agent or a subagent stops, and makes that agent continue when it fails. | Claude Code and Copilot both load `claude/hooks/hooks.json`, which `plugin.json` names, and Claude Code and Copilot CLI document a `block` decision, so one script covers both coding agents. Tests stay out of the hook. `dotagents:implement` and the Gate of `dotagents:implement-spec` run them. The hook allows the second stop, so it cannot loop, and it shows the user a warning when the check still fails there. It runs the check only when the working tree changed, compared with a snapshot from the start of the prompt. In Claude Code, the hook also takes a snapshot on `SubagentStart` and runs on `SubagentStop`, so each agent answers only for the changes that it made, and the subagent that broke the check fixes it. The check is an npm script, or a `Makefile` target for a repository without `package.json`. The hook and the Gate script of `dotagents:implement-spec` find the check command with the same module, `claude/hooks/repo-commands.mjs`. A turn that changes nothing never makes the agent fix old problems or runs repository code. It acts only in repositories listed in `checkRepos` in the `config.json` of the user, which `dotagents check enable` sets: the `check` script is code of the repository, and an opt-in inside the repository would let an untrusted repository enable itself. |
 | 19 | The global CLI install writes rules for both coding agents, and skills only for Copilot. Claude Code gets the skills, agents, and hooks from the plugin. | Plugins cannot ship always-on rules, and the CLI cannot install agents and hooks safely. `update` removes the Claude Code skills that earlier versions installed, and `doctor` warns about copies that stay. Project installs still write `.claude/skills/`, so collaborators do not need the plugin. |
 | 20 | Add an always-on writing rule, based on ASD-STE100, for all text that agents write: chat, CLI output, plans and reports, commits, pull requests, and docs. It takes precedence over the Google style in `dotagents:docs-writing`. | Short sentences with a controlled vocabulary are easier to read for a reader in a second language and for translation tools. One rule for all text replaces the prose rules that `dotagents:docs-writing` kept only for docs. The rules are in our own words, because the ASD-STE100 dictionary is copyrighted. |
-| 21 | Ship 1 agent in the plugin only: `dotagents:reviewer`. It runs one axis of `dotagents:code-review`, and it cannot start another agent. It pins `model`, `effort`, and `tools` in its frontmatter. The model is `sonnet` or `opus`, never `haiku`, and `npm run lint:content` enforces the 3 fields. `dotagents:implement-spec` starts only `dotagents:reviewer`. | The review of each axis runs in a new context, so the reviewer does not trust the implementation. An agent costs about 35,000 tokens before it does any work, so a pinned model and effort keep each run at a known cost, and a short tool list keeps the tool definitions out of its context. `dotagents:reviewer` gets no `Edit` or `Write`, so it cannot change the code that it reviews. With a bare name, Claude Code preloads a skill with the same name from `~/.claude/skills/` first, such as an old copy from an earlier CLI install. A live run on 2026-11-12 showed that agents receive `~/.claude/rules/dotagents.md`, so the agents do not load the rules themselves. |
 | 22 | Keep each `SKILL.md` within 8,000 characters, with only the steps and the rules that apply on every run. Move conditional content, such as a language, a mode, or a rare case, to `references/TOPIC.md`, behind a line that says when to read it. | A `SKILL.md` loads in full each time its skill runs, so content for one language or mode costs tokens in every other run. `npm run lint:content` enforces the budget. |
-| 23 | Take a problem to a staged change with `dotagents:implement-spec`, in one Claude Code session. See [Factory](#factory). Without the factory, run `dotagents:implement`, `dotagents:testing`, `dotagents:code-review`, and `dotagents:commit` by hand. `dotagents:implement` writes the code and then the tests with `dotagents:testing`. It runs one `dotagents:code-review` and fixes the findings. It runs the checks again, and it neither reviews again nor commits. The user or the Gate ticks the roadmap, and `dotagents:commit` does not. | One description and one spec approval replace an approval at each step of each task. The test names in the roadmap task fix the behavior before the code exists. The [Factory](#factory) section gives the reasons for its rules. |
-| 24 | `dotagents:spec` and `dotagents:tickets` put removal steps first. | Removal steps first make the later steps smaller. |
-| 25 | `dotagents:code-review` has two passes: correctness, and maintainability. Each finding gives `file:line` and the smallest fix, and the report ends with a check that would prevent each class of finding. `dotagents:retro` finds candidates in a session or in the history. It then changes each chosen mistake into architecture, a type, a lint rule, a test, or docs, in that order. | A check that prevents a class of mistakes does more than a fix of one instance. The maintainability pass is adapted from another project, and keeps its direct tone. |
 | 26 | Test with `npm test` and `npm run lint:content` only, with no paid model evaluations, now or later. `lint:content` also checks the docs: links and anchors, skill and agent names, the README lists, the counts, and the mechanical part of the writing rule. | Model evaluations cost money on every run, and their results change from run to run. The structural checks find the most frequent drift: a renamed skill, a broken link, or a wrong count. |
 | 27 | Keep the README to what dotagents is, the setup options, the CLI, and the catalog. Teach the flow, with its sequence diagram, in ordered pages in `docs/guide/`. This document records decisions, and `CONTRIBUTING.md` tells contributors how to change the repository. | Each page has one reader and one goal. |
 | 28 | State each always-on rule as the behavior to follow, and keep the lists of words and patterns to avoid in `lint:content`. State the "repository conventions first" agreement one time, in `core.md`, not in each skill. | A word to avoid that loads on every turn makes the word more available to the model, and a rule that the model cannot follow weakens the other rules. An earlier rule against all `-ing` verb forms was such a rule. A paragraph that every skill of that time repeated cost tokens on each run and said what the rules already say. |
 | 29 | Warn at the start of a Claude Code session when `~/.claude/rules/dotagents.md` differs from the rules in the plugin. | The plugin updates on every commit, and the rules update only with `dotagents update`, so the skills can name a rule that the installed rules do not have. |
 | 31 | In a terminal, `dotagents` with no arguments, `install`, `scaffold`, and `uninstall` open a wizard. The wizard uses `@clack/prompts`, pinned to 1.9.0, which is the first runtime dependency. Each flag skips its own step: `--agents` skips the agents step, and `--global` and `--project` skip the install question of `uninstall`. `--dry-run`, `--force`, and `--source` turn off the wizard, and without a terminal the commands work as before. The wizard offers the Claude Code plugin only in the global scope. It always copies files, and it never offers `--force`. | Five separate commands were too many for a first install. Flags keep scripts and CI free of prompts. A project install already writes `.claude/skills/`, so the plugin would make Claude Code list each skill twice. Global mode has no second copy that a symlink could save, and committed symlinks break for collaborators on Windows. A prompt library costs less than a terminal interface written by hand. |
-| 33 | When an agent calls `dotagents:spec`, it does not wait for the user, and does not publish the spec. It returns the spec with open questions. When an agent calls `dotagents:tickets`, it skips the review with the user and returns the breakdown, with no publish. The model can start `dotagents:tickets`. | An agent has no user to wait for, so each step that waits would stall the run. The caller owns the file path and the questions. The skills keep their steps, so a user call works as before. |
-| 34 | Lay out the repository by audience. `skills/` and `rules/` are portable, and the CLI installs them for Claude Code and Copilot. `claude/` holds the content for Claude Code only: `agents/`, `hooks/`, and `skills/`, such as `dotagents:implement-spec`. `scaffold/` holds the templates, `src/` and `test/` hold the CLI, and `docs/` holds the guide. A skill name must not be in both `skills/` and `claude/skills/`. | The path of a file tells a contributor which coding agent reads it. The factory, the agents, and the hooks need features of Claude Code, so they stay out of the Copilot install. The repository root stays the plugin root. On 2026-11-18, `claude plugin validate` in Claude Code 2.1.327 rejected a path with `..`, so `plugin.json` cannot move into `claude/`. |
-| 35 | Add a review skill for each review lens: `dotagents:security-audit` for a whole codebase or a path, `dotagents:security-changes` for the changes of the working tree, `dotagents:ux-review` for UI code, and `dotagents:ui-review` for a visual review in a browser. The model can start each one. | `dotagents:reviewer` runs one skill for each lens, and each skill also works on its own. The Cloudflare security skill had 21,990 characters, so `dotagents:security-audit` keeps a smaller set of phases within the budget of decision 22. `dotagents:security-changes` reads the references of `dotagents:security-audit` only when the diff touches their topic. The Vercel guidelines are copied as a reference, without the wrapper skill, which has no license file. The OneRedOak design review was an agent and a command for the Playwright MCP. `dotagents:ui-review` rewrites it as a skill that uses the browser tool of the session. The UI review runs in the main session, because the tools of `dotagents:reviewer` include no browser tool. |
+| 34 | Lay out the repository by audience. `skills/` and `rules/` are portable, and the CLI installs them for Claude Code and Copilot. `claude/` holds the content for Claude Code only: `agents/`, `hooks/`, and `skills/`, such as `dotagents:implement-spec`. `scaffold/` holds the templates, `src/` and `test/` hold the CLI, and `docs/` holds the guide. A skill name must not be in both `skills/` and `claude/skills/`. | The path of a file tells a contributor which coding agent reads it. `dotagents:implement-spec`, the agents, and the hooks need features of Claude Code, so they stay out of the Copilot install. The repository root stays the plugin root. On 2026-11-18, `claude plugin validate` in Claude Code 2.1.327 rejected a path with `..`, so `plugin.json` cannot move into `claude/`. |
+| 35 | Add a review skill for each kind of review: `dotagents:security-audit` for a whole codebase or a path, `dotagents:security-changes` for the changes of the working tree, `dotagents:ux-review` for UI code, and `dotagents:ui-review` for a visual review in a browser. The model can start each one. | Each skill works on its own. The Cloudflare security skill had 21,990 characters, so `dotagents:security-audit` keeps a smaller set of phases within the budget of decision 22. `dotagents:security-changes` reads the references of `dotagents:security-audit` only when the diff touches their topic. The Vercel guidelines are copied as a reference, without the wrapper skill, which has no license file. The OneRedOak design review was an agent and a command for the Playwright MCP. `dotagents:ui-review` rewrites it as a skill that uses the browser tool of the session. The UI review runs in the main session, because the tools of `dotagents:reviewer` include no browser tool. |
 | 36 | Ship a `PostToolUse` hook in the plugin, `claude/hooks/compress.mjs`, that shortens the Bash output of test, build, install, and Git commands before Claude reads it. It removes ANSI codes, old progress frames, runs of similar lines, and the passing tests of a failing run. It never changes a line that reports an error, a failure, a warning, or a stack frame. It acts only on output of 1,000 characters or more that gets at least 20% shorter. It saves the full output in the temp folder and gives Claude the path, deletes session folders after 7 days, and appends a stats line to `compress.jsonl` in the XDG state folder. After the first browser screenshot of a session, it asks Claude to read the page text first. It is on by default, and `dotagents compress disable` turns it off. | Over 30 days and 80 sessions, Bash output was 48% of all tool output, and test runs were the largest part. A command that prints file content, such as `cat`, `sed`, or `git diff`, stays unchanged, because Claude copies its exact text into `Edit`. The rules need no model and no dependency, and a cut never hides an error. The hook runs no repository code, so it needs no opt-in for each repository. A screenshot rule in the always-on rules would cost tokens in every session without a UI. Claude Code 2.1.328 accepts a replaced Bash result. It does not let a hook rewrite the result of a failed command, so the output of a command that exits with a non-zero code reaches Claude unchanged. Over the same 30 days, failed commands gave 1% of the Bash output, because Claude pipes most test runs to `tail`, and the pipe exits with code 0. The Copilot CLI documents result replacement only for SDK hooks, so the hook returns nothing for Copilot input. Headroom, a Python proxy with the same goal, needs a second runtime and does not document subscription logins. |
 | 37 | Keep the rules to design and build a UI in one skill, `dotagents:ui`, and not in an always-on rule or in several skills. The skill starts with the case: a new site, or a feature in a page that exists. A review with no edits stays in `dotagents:ui-review` and `dotagents:ux-review`. Palettes stay in the `DESIGN.md` of each project. `check-ui.mjs` has no dependencies and finds the problems that a computer can find, such as low contrast and spacing off the grid. | UI rules do not apply to most turns, and the rules budget is small. Color, shape, and motion apply together, so separate skills would each need the others. In a feature, the look that exists must win over the values of the skill. A palette in the skill would make each site look the same. |
+| 38 | Keep the configuration of a repository in `.dotagents/`, in both modes. `Mode: github` commits it. `Mode: local` excludes it with `.git/info/exclude`, runs `git init` inside it, and keeps local specs and tickets there. `dotagents:setup` writes `issue-tracker.md`, `close-process.md`, and `domain.md`, each with one fixed line that `dotagents doctor` checks. A linked worktree reads the configuration of the main checkout. A skill that needs a missing or invalid configuration stops and offers `dotagents:setup`. See [ADR 0001](docs/adr/0001-configuration-in-dotagents-folder.md), [#15](https://github.com/igorlau/dotagents/issues/15), and [#19](https://github.com/igorlau/dotagents/issues/19). | Repositories differ. Some track work in GitHub issues, and some must not get more files. Local mode writes only configuration, specs, and tickets, never copies of skills. The nested repository protects the folder from `git clean`. |
+| 39 | Name each skill and agent in the source with no prefix, and cite it as `dotagents:<name>`. For an install with no namespace, the CLI adds the `dot-` prefix to the directory, the `name` field, and each citation of a catalog name. Renames get no aliases and ship in a major version. See [ADR 0002](docs/adr/0002-skill-names-without-prefix.md) and [#18](https://github.com/igorlau/dotagents/issues/18). | Copilot and project installs for Claude Code load skills without a namespace. A skill without the prefix can then clash with a skill of the repository or of another source. The plugin namespace already isolates the skills in Claude Code. Rules need no prefix: they live in files and blocks with the dotagents name. |
+| 40 | The flow is grilling, `dotagents:spec`, `dotagents:tickets`, `dotagents:implement`, and review. A spec is an issue in GitHub mode and a folder in `.dotagents/specs/<slug>/` in local mode. Tickets are sub-issues or files in that folder. `dotagents:implement` writes the tests after the code, runs one review, fixes the findings, and leaves the commit to the user. A small change skips the spec and the tickets. See [#16](https://github.com/igorlau/dotagents/issues/16) and [#27](https://github.com/igorlau/dotagents/issues/27). | Each step feeds the next, and a ticket is a vertical slice that one session can build. One review at the end keeps the cost known. |
+| 41 | A ticket is `merged` when its change is merged and not yet in production, and `done` when its change is in production. `dotagents:close-pr` records both states. A merge promotes the `merged` tickets that are in production. No skill releases or deploys. See [ADR 0003](docs/adr/0003-merged-and-done-states.md) and [#20](https://github.com/igorlau/dotagents/issues/20). | The status never claims more than is true, and a merged blocker still frees the next ticket. |
+| 42 | `dotagents:close-pr` is one generic skill. It reads `.dotagents/close-process.md`, stops at the safety stops, and only the user can call it. It never uses `--admin` or a force push, and it deletes a branch only after it confirms the `MERGED` state. A `close-pr` skill of the repository wins for the merge and the cleanup. See [#20](https://github.com/igorlau/dotagents/issues/20). | Repositories merge in different ways, and a team convention must stay. The call of the user is the approval, so the skill asks for nothing else. |
+| 43 | `dotagents:code-review` has three axes: Correctness, Standards, and Spec. Each axis runs in a new `dotagents:reviewer` subagent, never in a fork. The caller pins `opus` for Correctness and `sonnet` for the others. The report shows the axes side by side and does not rank across them. `dotagents:reviewer` is the only agent, and it cannot start another agent. See [ADR 0004](docs/adr/0004-implement-spec-and-fresh-context-review.md) and [#27](https://github.com/igorlau/dotagents/issues/27). | A reviewer that shares the context of the author trusts the implementation. A pinned model and effort keep each run at a known cost. An agent costs about 35,000 tokens before it does any work, and a short tool list keeps the tool definitions out of its context. `dotagents:reviewer` gets no `Edit` or `Write`, so it cannot change the code that it reviews. A live run on 2026-11-12 showed that agents receive `~/.claude/rules/dotagents.md`, so they do not load the rules themselves. |
+| 44 | `dotagents:implement-spec` builds all the tickets of a spec in Claude Code, and it replaces `factory`. Each ticket gets a subagent and a worktree. The tickets merge into one integration branch, after the Gate script runs the check and the tests. One review runs at the end, one subagent fixes the findings, and there is no second review. The skill opens a draft pull request, and marks it ready only when every ticket is `merged` and the review Gate passed. See [ADR 0004](docs/adr/0004-implement-spec-and-fresh-context-review.md) and [#27](https://github.com/igorlau/dotagents/issues/27). | One command ends in a pull request. A script, not the model, decides if a ticket may merge. The review loop of `factory` needed scripts to converge, and one review replaces it. |
+| 45 | In GitHub mode, each pull request links its tickets with `Closes #n`. When a merge is not production, `dotagents:setup` asks the user to turn off auto-close, and else `dotagents:close-pr` reopens the issue as `merged`. See [#27](https://github.com/igorlau/dotagents/issues/27). | The Development section of an issue then shows the pull request. It is not verified that the link stays visible with auto-close off. |
+| 46 | `dotagents:explain-with-diagrams` takes free text and writes `.dotagents/diagrams/<name>.tldr`. The agent writes a content JSON, and the script `scripts/generate.mjs` in the folder of the skill writes the file. The script runs with Node in both coding agents. See [ADR 0005](docs/adr/0005-diagram-generator-script.md), [#22](https://github.com/igorlau/dotagents/issues/22), and [#28](https://github.com/igorlau/dotagents/issues/28). | The script sizes the boxes from the text, binds the arrows, and stops on an arrow to a missing box. A template filled by the agent let long labels cross the borders. |
+| 47 | Copilot gets the portable skills on a best-effort basis. A skill that lacks a feature says so, then uses a fallback or stops. Without the `reviewer` agent, `dotagents:code-review` starts the generic subagent of the coding agent for each axis, with the session model. Copilot gets no new hooks. dotagents claims that something works in Copilot only after a live run. See [#29](https://github.com/igorlau/dotagents/issues/29). | Copilot does not load every feature that the plugin uses. A claim without a live run misleads the user. |
+| 48 | `dotagents:retro` finds candidates in a session or in the history. It then fixes each chosen mistake as architecture, a type, a lint rule, a test, or docs, in that order. It absorbs `correct`. The catalog has 29 skills, and `factory`, `plan`, `roadmap`, `correct`, and both walkthrough skills left it. See [#17](https://github.com/igorlau/dotagents/issues/17). | A check that prevents a class of mistakes does more than a fix of one instance. |
+| 49 | Domain docs are on by default: `GLOSSARY.md` and `docs/adr/`. A repository can turn them off in `.dotagents/domain.md`. New design decisions go to `docs/adr/`, and this document links to them. See [#19](https://github.com/igorlau/dotagents/issues/19) and [#30](https://github.com/igorlau/dotagents/issues/30). | The domain language and the reasons for a hard decision stay in the repository, and this table stays short. |
 
-## Factory
+## implement-spec
 
-`/dotagents:implement-spec <description>` takes a problem to a staged change in
-one Claude Code session. See decision 23.
+`/dotagents:implement-spec <spec>` builds all the tickets of a spec in one
+Claude Code session, and ends with a draft pull request. See decision 44.
 
 ### Run
 
-- The intake picks a track: `spike`, `bug`, `small`, or `feature`. The user
-  can correct it in one word.
-- A `spike` builds a prototype, writes `spike.md`, and stashes the prototype.
-  It has no Gate and no review.
-- The other tracks write `research.md`, grill the open decisions, and write
-  the spec into a roadmap. The `bug` and `small` tracks have one task.
-  The `bug` track writes a failing test first with `dotagents:debug`.
-- The run stops for the user at the spec approval and at the final report,
-  and also at each escalation.
-- The main session does every step except the review. It writes the code and
-  the tests of each task with `dotagents:implement` and `dotagents:testing`.
-- After each task, `gate.mjs` runs the check and the tests, and prints one
-  line with the tree hash. On a pass, it ticks the task. The third failure of
-  one task escalates.
-- A run needs a clean tree at the start, and never commits. At the end, it
-  stages all changes and writes `report.md`.
+- The skill reads `.dotagents/issue-tracker.md`, loads the tickets that are
+  not `merged` or `done`, and orders them by their blockers.
+- It needs a clean working tree, and it stops when a blocker is outside the
+  spec.
+- It creates an integration branch, `spec/<slug>`, in a worktree.
+- Each ready ticket gets its own branch, its own worktree, and one
+  implementation subagent that uses `dotagents:implement`.
+- A merge subagent merges the integration branch into the ticket branch. The
+  Gate runs there. The skill then merges the ticket branch into the
+  integration branch.
+- The skill commits and pushes only on the ticket branches and the
+  integration branch. It never merges the pull request.
+
+### Gate
+
+- `gate.mjs` runs the `check` script and the tests of the repository, and
+  prints one line: `gate pass`, `gate fail`, or `gate stop`.
+- It allows 3 attempts for each ticket. After the third failure, the skill
+  marks the ticket `failed`, and skips the tickets that depend on it.
+- The hook `check.mjs` and the Gate find the check command with the same
+  module, `repo-commands.mjs`.
 
 ### Review
 
-- One `dotagents:reviewer` runs after the last task, or when the user asks, over
-  the trees since the last closed review.
-- Each review has its own folder, `review-<k>/`, with `ledger.json` and the
-  `review-<round>.json` and `apply-<round>.json` files of each round.
-- `review-loop.mjs` picks the lenses from file patterns, adds each review to
-  the ledger, and returns the action `fix`, `escalate`, or `done`.
-- The main session fixes every finding at every severity, and runs the Gate.
-  A delta review then reads only the lines that the fix changed.
-- The delta review gets a **History**: the `findings` of the earlier
-  `apply-<round>.json`, and the ledger entries on the changed lines, which
-  the `history` command prints. It has one entry for each id.
-
-### Loop rules
-
-`review-loop.mjs` applies these rules:
-
-- It drops a new finding of a delta review outside the changed lines.
-- It escalates when a fine key `file:line:class` that a fix closed comes
-  back, or when the reviewer reports a closed finding as `regressed`.
-- It escalates when a coarse key `file:class` comes back on a changed line,
-  except for the class `docs-style`.
-- It escalates when the open count does not go down.
-- It escalates at the review of fix round 3, the review-only round, when a
-  finding is open.
-
-The answer `accept` to an escalation of the review records the open findings
-as accepted risks. The answer `stop` ends the run. Any other answer is the
-instruction of one more fix round, or of one more fix attempt after a Gate
-escalation.
+- One review of `dotagents:code-review` runs on the integration branch, after
+  the last merge, even when a ticket failed.
+- One subagent fixes the findings, and the Gate runs again. There is no
+  second review. When the Gate stops, the skill reverts the fix commits and
+  says so in the report.
 
 ### Reasons
 
-- A subagent costs about 35,000 tokens before it does any work. A probe
-  agent used 35,313 tokens to reply "pong", and a delta review agent used
-  80,693.
-- With a subagent for each step, the close of one phase used about 40% of
-  the session limit of the user. So one session does the work.
-- Only the review starts a new context, so that it does not share the
-  assumptions of the session that wrote the code.
-- Scripts make the loop decisions, because the review loop of the removed
-  dot-flow skill did not converge on its own. `low` findings came back on
-  the lines that a fix changed, and one line changed back and forth between
-  two wordings.
-- A `docs-style` finding only moves the wording, so its coarse key never
-  escalates.
-- `apply-<round>.json` stays on disk, because `apply` changes the ledger and
-  cannot run twice. A resumed run reads the file.
-- The Gate ticks the roadmap, so a new session resumes from the checkboxes
-  and `state.md`.
-- A staged change with a report lets the user read the whole change before
-  `dotagents:commit`.
+- A subagent costs about 35,000 tokens before it does any work, so one
+  subagent builds one ticket, and the merge and the fixes use `sonnet`.
+- A script runs the check and the tests before each merge, so a failing
+  change cannot reach the integration branch.
+- The worktrees let tickets that do not depend on each other build at the
+  same time.
+- The previous review loop of `factory` needed scripts to converge. `low`
+  findings came back on the lines that a fix changed. One review and one fix
+  round remove the loop.
+- The skill leaves the branches in place and never merges, so the user reads
+  the whole change before `dotagents:close-pr`.
 
 ## Install modes
 
@@ -171,7 +149,8 @@ repositories can need a per-repository install again. The options were the
 following:
 
 - Git-excluded files next to the tracked files in the repository: removed in
-  v0.1, for the reasons in decision 4.
+  v0.1. They duplicated the global install, and Copilot listed each skill
+  twice. See decision 38 for the files that local mode keeps outside Git.
 - A per-repository overlay outside the repository, which only Copilot can
   load through `COPILOT_CUSTOM_INSTRUCTIONS_DIRS`.
 - A Git clean filter that hides a marked block inside a tracked file.
@@ -223,13 +202,13 @@ The reasons for these locations are the following:
   that Copilot loads a `hooks.json` that names `SessionStart`,
   `SubagentStart`, and `SubagentStop`. A live run in Copilot in VS Code,
   where hooks are in preview, is not verified.
-- On 2026-11-12, a roadmap task ran live in Claude Code with four steps and an
-  approval after each one. It is not verified that Copilot reads the
-  `skills` field of an agent.
+- It is not verified that Copilot reads the `skills` field of an agent.
 - It is not verified that Copilot reads the `skills`, `agents`, and `hooks`
   fields of `plugin.json`, or the files at their new paths.
-- On 2026-11-19, the scripts of `dotagents:implement-spec` had tests, but `dotagents:implement-spec`
-  and `dotagents:reviewer` had no live run.
+- The Gate script of `dotagents:implement-spec` has tests, but
+  `dotagents:implement-spec` and `dotagents:reviewer` have no live run.
+- The live runs of the overhaul are not done yet. They cover the new skills,
+  such as `dotagents:explain-with-diagrams`, and the Copilot CLI.
 - In project mode, Copilot in VS Code reads skills from both `.claude/skills/`
   and `.agents/skills/`, so it can list each skill twice. Claude Code reads
   only the first location, so dotagents writes both. When Copilot also has
@@ -322,7 +301,7 @@ The following table gives the origin of each skill:
 | `dotagents:spec` | Original, based on `to-spec` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:implement` | Original, based on the Google TypeScript style guide (CC BY 3.0) and `pstack/skills/typescript-best-practices` in `cursor/plugins` (MIT) |
 | `dotagents:testing` | Original, with a principle from `pstack` in `cursor/plugins` (MIT) |
-| `dotagents:code-review` | Original, with a maintainability pass adapted from `cursor-team-kit/skills/thermo-nuclear-code-quality-review` and principles from `pstack` in `cursor/plugins` (MIT) |
+| `dotagents:code-review` | Original, with the three axes and the smell baseline adapted from `code-review` in `mattpocock/skills` (MIT), a maintainability pass adapted from `cursor-team-kit/skills/thermo-nuclear-code-quality-review` and principles from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:close-pr` | Original |
 | `dotagents:commit` | Original |
 | `dotagents:pr` | Original |
@@ -352,8 +331,9 @@ the copied text, and does not follow the changes of its source.
 
 ### Agents
 
-The agent is in `claude/agents/`, and only the plugin ships it. `dotagents:implement-spec` starts
-only `dotagents:reviewer`. See decisions 21 and 23.
+The agent is in `claude/agents/`, and only the plugin ships it.
+`dotagents:code-review` starts it once for each axis, and it is the only agent
+of the plugin. See decision 43.
 
 | Agent | Axis | Model | Effort |
 | ----- | ---- | ----- | ------ |
@@ -438,11 +418,12 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
   repositories. The tests cover block merges, global installs that do not
   change repositories, conflicts, local changes, removal of old skills,
   uninstall, dry runs, and the `check` and rules hooks.
-- `npm test` also runs the scripts of `dotagents:implement-spec` against temporary Git
-  repositories. The Gate tests cover the result line, the log, the tick of a
-  listed task, and the exit codes. The review loop tests cover the lenses,
-  the ledger keys, the drop of findings outside the changed
-  lines, each escalation rule, and `accept`.
+- `npm test` also runs the Gate script of `dotagents:implement-spec` against
+  temporary Git repositories. The tests cover the result line, the log, and
+  the exit codes.
+- `npm test` also runs the generator of `dotagents:explain-with-diagrams`. The
+  tests cover a valid file for each style, the bindings, and each error of an
+  invalid content JSON.
 - `npm test` also runs `check-ui.mjs` of `dotagents:ui` on small CSS, markup, and script files,
   and examines the contrast of its `tokens.css` in light and dark mode.
 - `npm run lint:content` checks the following:
@@ -463,7 +444,7 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
 ## Future work
 
 - Profiles, such as `core`, `frontend`, and `backend`, when the catalog grows.
-- A factory for Copilot, with Copilot custom agents, in a separate roadmap.
+- A Copilot version of `dotagents:implement-spec`, with Copilot custom agents.
 - Rules injection through a SessionStart hook in the plugin, when hooks in
   VS Code leave preview. The plugin could then ship the rules, and the CLI
   would only install skills for Copilot.

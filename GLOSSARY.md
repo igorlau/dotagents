@@ -63,6 +63,9 @@ The state of a ticket whose change is merged and not yet in production.
 The state of a ticket whose change is in production.
 _Avoid_: Using "done" for a change that is only committed or merged
 
+**Axis**:
+One of the three views of a review: Correctness, Standards, or Spec. Each axis runs in its own subagent.
+
 ## Implement-spec
 
 **Integration branch**:
