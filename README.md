@@ -200,7 +200,7 @@ The 21 skills in [`skills/`](skills/) and
 | `dotagents:ui-review` | Review UI changes visually in a browser against a live preview, or report why the review cannot run. |
 | `dotagents:comments` | Delete the comments in a diff that no exception protects. |
 | `dotagents:commit` | Commit changes as small, logical commits. |
-| `dotagents:close-pr` | Merge a pull request after the safety stops, then remove its branch and worktree. |
+| `dotagents:close-pr` | Merge a pull request after the safety stops, remove its branch and worktree, and record the ticket as merged or done. |
 | `dotagents:debug` | Find the cause of a hard bug with a feedback loop. |
 | `dotagents:correct` | Change a mistake that agents repeat into a check that prevents it. |
 | `dotagents:handoff` | Give a summary of a conversation to another agent. |

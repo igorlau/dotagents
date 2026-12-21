@@ -1,13 +1,13 @@
 ---
 name: close-pr
-description: Merge a pull request and clean up its branch and worktree, with safety stops.
+description: Merge a pull request, clean up its branch and worktree, and record the ticket as merged or done, with safety stops.
 argument-hint: "The pull request number, or nothing for the pull request of the current branch"
 disable-model-invocation: true
 ---
 
 # Close a pull request
 
-Merge a pull request, confirm the merge, and remove its branch and worktree. The steps wait for the checks and apply the safety stops first.
+Merge a pull request, confirm the merge, and remove its branch and worktree. Then record the ticket as merged or done. The steps wait for the checks and apply the safety stops first.
 
 ## 1. Load the configuration
 
@@ -17,7 +17,7 @@ Look for a skill named `close-pr` in the repository, in `.claude/skills/`, `.age
 
 Read the branch names of the `Never merge into` line. The text after the first period is a note. The value `none` means no branch.
 
-Done when you have the lines `Merge methods`, `Never merge into`, and `Cleanup`, and you know which skill owns the merge.
+Done when you have the lines `Production`, `Production signal`, `Auto-close of issues`, `Board step`, `Merge methods`, `Never merge into`, and `Cleanup`, and you know which skill owns the merge.
 
 ## 2. Find the pull request
 
@@ -26,6 +26,8 @@ Take the pull request from the first source that exists:
 1. The number or URL that the user passed.
 2. In local mode, a ticket file that the user passed. Read its `Branch:` line, and find the pull request of that branch. Local mode is the first line of `.dotagents/issue-tracker.md`.
 3. The pull request of the current branch.
+
+When none of these sources gives a pull request, tell the user. Run step 7 and step 8 only.
 
 Run `gh pr view <pr> --json number,title,state,isDraft,baseRefName,headRefName,headRefOid,isCrossRepository,reviewDecision,mergeable,url`. State its title.
 
@@ -69,4 +71,49 @@ Run `gh pr view <pr> --json state`. When `state` is not `MERGED`, stop. Then do 
 2. Worktree: run `git worktree remove <path>`. When the command fails, report it. Do not add `--force`.
 3. Delete the branch with `git branch -D <head>`. A squash merge leaves the branch unmerged in the view of Git, so `-d` fails. Then run `git push origin --delete <head>`. Skip that command when `isCrossRepository` is true, or when `git ls-remote --exit-code --heads origin <head>` fails.
 
-Done when the items of the `Cleanup` line are gone. End with the pull request URL, the merge commit, and what you removed.
+Done when the items of the `Cleanup` line are gone.
+
+## 6. Record the merge
+
+Find the ticket of the pull request.
+
+- GitHub mode: take the issue that the pull request body cites with `Closes #n` or `Refs #n`.
+- Local mode: take the ticket file whose `Branch:` line names the head branch.
+
+When you find no ticket, ask the user. When the user names none, the pull request has no ticket. Go to step 7.
+
+Record the ticket as merged:
+
+- GitHub mode: create the label `merged` when the repository lacks it, and add it to the issue.
+- GitHub mode, auto-close: reopen the issue with `gh issue reopen` when the merge closed it, `Auto-close of issues` says `on`, and `Production` is not `merge`.
+- Local mode: set the line `Status: merged` in the ticket file.
+
+Done when the ticket shows `merged`.
+
+## 7. Promote the tickets in production
+
+Find the `merged` tickets. In GitHub mode, they are the issues with the `merged` label, open or closed. In local mode, they are the files with `Status: merged`.
+
+Decide for each ticket whether its change is in production. Find its merge commit with `gh pr list --state merged --search "#<n>" --json number,mergeCommit`. In local mode, use `--head <branch>` instead.
+
+- `Production: merge`: the merge commit is production.
+- `Production: release` or `deploy`: read `Production signal`. Check with `gh release list`, `gh run list`, or `git tag --contains <merge commit>` that the signal exists for the merge commit.
+- `Production: confirm`: ask the user for each ticket.
+
+When a check fails or gives no clear answer, leave the ticket `merged` and say why.
+
+Record each ticket in production as done:
+
+- GitHub mode: remove the `merged` label, and close the issue when it is open. Do the `Board step` line.
+- Local mode: set the line `Status: done`.
+
+When all the tickets of a spec are `done`, close the spec.
+
+- GitHub mode: the spec is the parent issue of the ticket. Its sub-issues are closed and have no `merged` label. Close the parent issue.
+- Local mode: add the line `Status: done` under the title of `spec.md`.
+
+Done when each ticket in production is `done`.
+
+## 8. Report
+
+End with the pull request URL, the merge commit, what you removed, and the state of each ticket you touched.
