@@ -180,7 +180,7 @@ smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 26 skills in [`skills/`](skills/) and
+The 28 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them:
 
 | Skill | Purpose |
@@ -205,6 +205,8 @@ The 26 skills in [`skills/`](skills/) and
 | `dotagents:wayfinder` | Chart a map of decisions for a large idea, then resolve its tickets one at a time. |
 | `dotagents:research` | Research a question against primary sources in a background subagent. |
 | `dotagents:prototype` | Build a throwaway prototype to answer a question about logic or UI. |
+| `dotagents:improve-codebase-architecture` | Find shallow modules, show deepening candidates in an HTML report, then grill the one you pick. |
+| `dotagents:wizard` | Generate a bash wizard that walks a human through steps that only they can do. |
 | `dotagents:close-pr` | Merge a pull request after the safety stops, remove its branch and worktree, and record the ticket as merged or done. |
 | `dotagents:debug` | Find the cause of a hard bug with a feedback loop. |
 | `dotagents:correct` | Change a mistake that agents repeat into a check that prevents it. |
