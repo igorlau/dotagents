@@ -2,17 +2,14 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { checkCommand, testCommand, treeHash } from "../../../hooks/repo-commands.mjs";
+import { checkCommand, testCommand } from "../../../hooks/repo-commands.mjs";
 
-const USAGE = "Usage: node gate.mjs --task <id> --roadmap <dir> --log <file>";
+const USAGE = "Usage: node gate.mjs --ticket <id> --log <file> [--attempt <n>]";
+const MAX_ATTEMPTS = 3;
 const MAX_OUTPUT = 64 * 1024 * 1024;
 
-const { task, roadmap, log } = readArgs();
+const { ticket, log, attempt } = readArgs();
 const cwd = process.cwd();
-const readme = path.join(roadmap, "README.md");
-const roadmapText = readRoadmap();
-const tree = treeHash(cwd);
-if (!tree) usage(`${cwd} is not a Git repository`);
 
 const commands = [
   ["check", checkCommand(cwd)],
@@ -33,31 +30,26 @@ for (const [name, command] of commands) {
 fs.mkdirSync(path.dirname(path.resolve(log)), { recursive: true });
 fs.writeFileSync(log, output.join("\n"));
 
-if (reason) {
-  console.log(`gate fail task=${task} tree=${tree} log=${log} reason=${reason}`);
-  process.exit(1);
+if (!reason) {
+  console.log(`gate pass ticket=${ticket} attempt=${attempt} log=${log}`);
+  process.exit(0);
 }
-fs.writeFileSync(readme, roadmapText.replace(`- [ ] [${task} `, `- [x] [${task} `));
-console.log(`gate pass task=${task} tree=${tree} log=${log}`);
+if (attempt >= MAX_ATTEMPTS) {
+  console.log(`gate stop ticket=${ticket} attempt=${attempt} log=${log} reason=${reason}`);
+  process.exit(3);
+}
+console.log(`gate fail ticket=${ticket} attempt=${attempt} log=${log} reason=${reason}`);
+process.exit(1);
 
 function readArgs() {
   try {
-    const { values } = parseArgs({ options: { task: { type: "string" }, roadmap: { type: "string" }, log: { type: "string" } } });
-    if (values.task && values.roadmap && values.log) return values;
+    const { values } = parseArgs({ options: { ticket: { type: "string" }, log: { type: "string" }, attempt: { type: "string", default: "1" } } });
+    const attempt = Number(values.attempt);
+    if (values.ticket && values.log && Number.isInteger(attempt) && attempt >= 1) return { ticket: values.ticket, log: values.log, attempt };
   } catch (error) {
     usage(`${error.message}\n${USAGE}`);
   }
   usage(USAGE);
-}
-
-function readRoadmap() {
-  let text;
-  try {
-    text = fs.readFileSync(readme, "utf8");
-  } catch {
-    usage(`Cannot read ${readme}`);
-  }
-  return text;
 }
 
 function usage(message) {

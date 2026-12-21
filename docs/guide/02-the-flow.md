@@ -1,17 +1,17 @@
 # The flow
 
 The flow takes an idea to a reviewed change in small steps, and stops for you
-where a decision is yours. In Claude Code, `dotagents:factory` runs the steps for
+where a decision is yours. In Claude Code, `dotagents:implement-spec` runs the steps for
 you. Each step is also one skill, so you can run the steps yourself, or run
 one step alone.
 
-## Run the flow with dotagents:factory
+## Run the flow with dotagents:implement-spec
 
-`dotagents:factory` works only in Claude Code. Commit or stash your changes first,
+`dotagents:implement-spec` works only in Claude Code. Commit or stash your changes first,
 because a run starts from a clean tree. Then give it the problem:
 
 ```text
-/dotagents:factory Export the invoices as CSV, and do not write a row twice when a retry starts.
+/dotagents:implement-spec Export the invoices as CSV, and do not write a row twice when a retry starts.
 ```
 
 The run keeps its files in `.tmp/factory/SLUG/`, and the spec in
@@ -29,7 +29,7 @@ sequenceDiagram
     actor User
     participant Main as Main session
     participant Reviewer as dotagents:reviewer
-    User->>Main: dotagents:factory with a problem
+    User->>Main: dotagents:implement-spec with a problem
     Main-->>User: Intake and track
     Main->>Main: Research
     Main-->>User: Questions about the open decisions
@@ -100,12 +100,12 @@ stops, with these rules:
 At an escalation, reply `accept` to keep the open findings as accepted risks.
 Any other reply is the instruction for one more fix round.
 
-To continue a run in a new session, start `dotagents:factory` again. It finds the
+To continue a run in a new session, start `dotagents:implement-spec` again. It finds the
 open run, and asks whether to resume it.
 
 ## Run the steps yourself
 
-Without `dotagents:factory`, and in Copilot, run these steps, in this order:
+Without `dotagents:implement-spec`, and in Copilot, run these steps, in this order:
 
 1. [`dotagents:grilling`](../../skills/grilling/SKILL.md) asks
    questions in rounds until the plan is clear.

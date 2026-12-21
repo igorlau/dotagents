@@ -54,6 +54,8 @@ Done when the hard checks pass, no unexpected failure remains, and each test cas
 
 Use the `dotagents:code-review` skill on the working tree, with the ticket or the plan as the spec. The skill starts its own reviewers, one subagent for each axis. This also holds when an agent runs this skill.
 
+When the prompt says that the caller reviews, skip steps 5 and 6, and end with the report in the form of step 6.
+
 When this session cannot start subagents, stop. Tell the user to run `dotagents:code-review` in a new session, and to bring the report back.
 
 Done when you have the report of each axis.

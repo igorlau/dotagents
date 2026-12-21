@@ -5,9 +5,9 @@ of the result.
 The test names come from the task, so the tests check the behavior that you
 approved, not the code that the agent wrote.
 
-## Build with dotagents:factory
+## Build with dotagents:implement-spec
 
-In Claude Code, `dotagents:factory` builds each task of the approved spec, one at a
+In Claude Code, `dotagents:implement-spec` builds each task of the approved spec, one at a
 time, in roadmap order. For each task, the main session does these steps:
 
 1. It writes the production code with
@@ -20,7 +20,7 @@ time, in roadmap order. For each task, the main session does these steps:
 
 When the Gate fails, the agent reads the log, fixes the cause, and runs the
 Gate again. After the third failure of one task, the run asks you what to do.
-See [The flow](02-the-flow.md#run-the-flow-with-dotagentsfactory).
+See [The flow](02-the-flow.md#run-the-flow-with-dotagentsimplement-spec).
 
 ## Build by hand
 
@@ -40,12 +40,12 @@ uncommitted change. Run each step yourself, in one conversation:
 1. Start [`dotagents:code-review`](../../skills/code-review/SKILL.md).
    Fix the findings that you accept, then review again.
 
-In Claude Code, you can also run the Gate script of `dotagents:factory` by hand. To
+In Claude Code, you can also run the Gate script of `dotagents:implement-spec` by hand. To
 check task 1.2 and tick it on a pass, run the following command at the
 repository root:
 
 ```bash
-node PLUGIN_DIR/claude/skills/factory/scripts/gate.mjs --task 1.2 --roadmap .tmp/roadmaps/SLUG --log .tmp/gate-1.2.log
+node PLUGIN_DIR/claude/skills/implement-spec/scripts/gate.mjs --ticket 1.2 --log .tmp/gate-1.2.log
 ```
 
 Replace the following placeholders:

@@ -11,11 +11,11 @@ Copilot:
 
 | Part | What it installs | Coding agents |
 | ---- | ---------------- | ------------- |
-| Plugin | The skills, `dotagents:factory`, the agents, and the `check` hook. | Claude Code. The Copilot CLI and VS Code can also load it. |
+| Plugin | The skills, `dotagents:implement-spec`, the agents, and the `check` hook. | Claude Code. The Copilot CLI and VS Code can also load it. |
 | CLI | The always-on rules, the skills for Copilot, and the files of a repository install. | Claude Code and Copilot. |
 
 Plugins cannot ship always-on rules, so every coding agent needs the CLI.
-`dotagents:factory` and the agents work only in Claude Code.
+`dotagents:implement-spec` and the agents work only in Claude Code.
 
 ## Setup options
 
@@ -185,7 +185,7 @@ The 20 skills in [`skills/`](skills/) and
 
 | Skill | Purpose |
 | ----- | ------- |
-| `dotagents:factory` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
+| `dotagents:implement-spec` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
 | `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
@@ -226,7 +226,7 @@ Version 3 removes skills that the new flow replaces. Skills have no alias.
 
 The skills form one flow: write the spec, split it into tasks, build and
 test each task, then review and commit. The [guide](docs/guide/README.md)
-teaches the flow, with `dotagents:factory` in Claude Code and by hand in Copilot.
+teaches the flow, with `dotagents:implement-spec` in Claude Code and by hand in Copilot.
 
 ## More information
 

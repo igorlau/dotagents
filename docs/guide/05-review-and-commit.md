@@ -1,11 +1,11 @@
 # Review and commit
 
-Review every change before you commit it. A `dotagents:factory` run reviews its
+Review every change before you commit it. A `dotagents:implement-spec` run reviews its
 change for you. For any other change, start the review yourself.
 
-## Read the review of dotagents:factory
+## Read the review of dotagents:implement-spec
 
-After the last task, `dotagents:factory` starts one `dotagents:reviewer` agent
+After the last task, `dotagents:implement-spec` starts one `dotagents:reviewer` agent
 for the whole change. To get a review earlier, ask for it during the build.
 A script picks the lenses from the changed files:
 
@@ -85,7 +85,7 @@ The agent splits the changes into small, logical commits, and shows each
 group and its message before it commits. It uses the commit convention of
 the repository, or Conventional Commits.
 
-After a `dotagents:factory` run, the Gate already ticked each task. When you build
+After a `dotagents:implement-spec` run, the Gate already ticked each task. When you build
 a task by hand, tick the task in the roadmap `README.md` after the commits:
 change `- [ ]` to `- [x]`. The next `dotagents:implement` run with the roadmap
 directory then picks the next task.

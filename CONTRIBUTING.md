@@ -50,7 +50,7 @@ directories. The Used by column shows who reads each directory:
 | ---- | ------- | ------- |
 | `.claude-plugin/plugin.json` | The plugin manifest | The plugin |
 | `skills/` | Portable skills, for Claude Code and Copilot | The plugin and the CLI |
-| `claude/skills/` | Skills for Claude Code only, such as `dotagents:factory` | The plugin |
+| `claude/skills/` | Skills for Claude Code only, such as `dotagents:implement-spec` | The plugin |
 | `claude/agents/` | Agents | The plugin |
 | `claude/hooks/` | `hooks.json`, the hook scripts, and `repo-commands.mjs` | The plugin |
 | `rules/` | Always-on rules | The CLI |
@@ -124,7 +124,7 @@ load this file. To add a hook, do these steps:
    untrusted.
 1. To find the check or the test command of the repository, import
    `checkCommand` or `testCommand` from `claude/hooks/repo-commands.mjs`.
-   The Gate script of `dotagents:factory` uses the same module.
+   The Gate script of `dotagents:implement-spec` uses the same module.
 1. Make sure that the hook cannot loop. For example, `check.mjs` allows the
    second stop, and shows the user a warning instead.
 1. For an event of Claude Code only, such as `SubagentStop`, make sure that

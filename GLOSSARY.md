@@ -63,16 +63,10 @@ The state of a ticket whose change is merged and not yet in production.
 The state of a ticket whose change is in production.
 _Avoid_: Using "done" for a change that is only committed or merged
 
-## Factory
+## Implement-spec
 
-**Run**:
-One pass of the factory from a problem to a staged change.
-
-**Track**:
-The kind of a run: spike, bug, small, or feature.
+**Integration branch**:
+The branch where `implement-spec` merges the tickets of a spec, and from which it opens the pull request.
 
 **Gate**:
-The script that proves that the change of a ticket passes the check and the tests.
-
-**Escalation**:
-A question that the rules of a run cannot answer, so the user answers it.
+The script that runs the check and the tests of a ticket branch before its merge.
