@@ -6,7 +6,7 @@ dotagents includes content from the following projects.
 
 The `dotagents:debug`, `dotagents:domain-modeling`, `dotagents:grilling`,
 `dotagents:handoff`, `dotagents:improve-codebase-architecture`,
-`dotagents:prototype`, `dotagents:research`, `dotagents:wayfinder`,
+`dotagents:prototype`, `dotagents:research`, `dotagents:retro`, `dotagents:wayfinder`,
 `dotagents:wizard`, and `dotagents:writing-for-agents` skills come from
 [mattpocock/skills](https://github.com/mattpocock/skills).
 The project is licensed under the MIT License:
@@ -67,8 +67,8 @@ SOFTWARE.
 
 ## cursor/plugins pstack
 
-The `dotagents:comments` and `dotagents:correct` skills, the comment policy in
-`rules/comments.md`, and the word and format rules in
+The `dotagents:comments` skill, the levels and the proof of
+`dotagents:retro`, the comment policy in `rules/comments.md`, and the word and format rules in
 `rules/writing.md` come from the
 `pstack` plugin in [cursor/plugins](https://github.com/cursor/plugins). The
 behavior test principle in the `dotagents:testing` skill, the rule to put

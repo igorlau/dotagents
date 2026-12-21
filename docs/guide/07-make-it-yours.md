@@ -3,16 +3,17 @@
 Change the workflow when it fails you. Put each lesson where the agent
 cannot skip it: in the code, the types, the checks, or a skill.
 
-## Stop a repeated mistake with dotagents:correct
+## Stop a repeated mistake with dotagents:retro
 
 When an agent makes the same mistake again, start
-[`dotagents:correct`](../../skills/correct/SKILL.md) with the mistake:
+[`dotagents:retro`](../../skills/retro/SKILL.md) with the mistake:
 
 ```text
-/dotagents:correct The agents add `as` casts to API responses again and again.
+/dotagents:retro The agents add `as` casts to API responses again and again.
 ```
 
-The agent names the class of mistake, then picks the highest level that can
+The agent names the class of mistake and shows the evidence. You choose what
+to fix. The agent then picks the highest level that can
 prevent it, in this order: architecture, a type, a lint rule, a test, then
 docs. It makes the change and shows that the check catches the mistake.
 

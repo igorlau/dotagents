@@ -34,6 +34,6 @@ lives in the skill where it applies:
 | Keep the reader load low | [`dotagents:code-review` Standards axis](../../skills/code-review/references/standards.md) |
 | Model the domain | The Standards axis |
 | Remove before you add | [`dotagents:spec`](../../skills/spec/SKILL.md), [`dotagents:tickets`](../../skills/tickets/SKILL.md), and the Standards axis |
-| Put a lesson into the structure | [`dotagents:correct`](../../skills/correct/SKILL.md) |
+| Put a lesson into the structure | [`dotagents:retro`](../../skills/retro/SKILL.md) |
 
 Next: [Make it yours](07-make-it-yours.md).

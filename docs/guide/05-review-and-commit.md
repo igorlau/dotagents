@@ -43,7 +43,7 @@ ticket. Each finding gives its severity, its `file:line`, and the smallest fix.
 
 The [report](../../skills/code-review/SKILL.md#4-report) ends
 with a "Make it impossible" section: a lint rule or a type that would prevent
-each class of finding. To add one, use `dotagents:correct`. See [Make it yours](07-make-it-yours.md).
+each class of finding. To add one, use `dotagents:retro`. See [Make it yours](07-make-it-yours.md).
 
 Ask the agent to fix the findings that you accept, then review again.
 

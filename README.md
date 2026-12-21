@@ -207,9 +207,9 @@ The 28 skills in [`skills/`](skills/) and
 | `dotagents:prototype` | Build a throwaway prototype to answer a question about logic or UI. |
 | `dotagents:improve-codebase-architecture` | Find shallow modules, show deepening candidates in an HTML report, then grill the one you pick. |
 | `dotagents:wizard` | Generate a bash wizard that walks a human through steps that only they can do. |
+| `dotagents:retro` | Find what misled agents in a session or in the history, then fix the chosen causes with a check that prevents them. |
 | `dotagents:close-pr` | Merge a pull request after the safety stops, remove its branch and worktree, and record the ticket as merged or done. |
 | `dotagents:debug` | Find the cause of a hard bug with a feedback loop. |
-| `dotagents:correct` | Change a mistake that agents repeat into a check that prevents it. |
 | `dotagents:handoff` | Give a summary of a conversation to another agent. |
 | `dotagents:docs-writing` | Give docs the structure and format of the Google developer documentation style. |
 | `dotagents:writing-for-agents` | Write skills, `AGENTS.md`, and `CLAUDE.md` files. |
@@ -229,6 +229,7 @@ Version 3 removes skills that the new flow replaces. Skills have no alias.
 | ------------ | ------ |
 | `plan` | Removed. Use `dotagents:spec`. |
 | `roadmap` | Removed. Use `dotagents:tickets`. |
+| `correct` | Removed. Use `dotagents:retro`. |
 
 ## Learn the flow
 

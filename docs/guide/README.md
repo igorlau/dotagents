@@ -20,7 +20,7 @@ order. Each page also stands alone.
    `dotagents:comments`, and `dotagents:commit`.
 1. [Rules and principles](06-rules-and-principles.md). The always-on rules,
    and the principles inside the skills.
-1. [Make it yours](07-make-it-yours.md). `dotagents:correct`, the `check` hook,
+1. [Make it yours](07-make-it-yours.md). `dotagents:retro`, the `check` hook,
    and your own skills.
 
 ## If you remember one thing
