@@ -180,12 +180,13 @@ smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 19 skills in [`skills/`](skills/) and
+The 20 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them:
 
 | Skill | Purpose |
 | ----- | ------- |
 | `dotagents:factory` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
+| `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
 | `dotagents:plan` | Plan a change as small, verifiable steps, with requirements and entity schemas. |
 | `dotagents:roadmap` | Split a plan into phases and tasks that each stand alone. |

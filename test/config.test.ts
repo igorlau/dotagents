@@ -139,3 +139,14 @@ test("doctor prints the configuration problems", () => {
   assert.equal(result.status, 1);
   assert.match(result.output, /local mode, but Git can see/);
 });
+
+test("the files that the setup skill describes pass the configuration check", () => {
+  const repo = box.repo();
+  const reference = fs.readFileSync(fileURLToPath(new URL("../skills/setup/references/files.md", import.meta.url)), "utf8");
+  const blocks = [...reference.matchAll(/^## `([\w-]+\.md)`\n[\s\S]*?```markdown\n([\s\S]*?)```/gm)];
+  assert.deepEqual(blocks.map((block) => block[1]).sort(), Object.keys(VALID));
+
+  writeConfig(repo, Object.fromEntries(blocks.map((block) => [block[1], block[2]])));
+
+  assert.deepEqual(findConfig(repo).problems, []);
+});
