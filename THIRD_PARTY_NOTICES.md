@@ -4,7 +4,8 @@ dotagents includes content from the following projects.
 
 ## mattpocock/skills
 
-The `dotagents:debug`, `dotagents:grilling`, `dotagents:handoff`, and `dotagents:writing-for-agents`
+The `dotagents:debug`, `dotagents:grilling`, `dotagents:handoff`, `dotagents:prototype`,
+`dotagents:research`, `dotagents:wayfinder`, and `dotagents:writing-for-agents`
 skills come from [mattpocock/skills](https://github.com/mattpocock/skills).
 The project is licensed under the MIT License:
 

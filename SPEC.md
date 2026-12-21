@@ -326,6 +326,9 @@ The following table gives the origin of each skill:
 | `dotagents:close-pr` | Original |
 | `dotagents:commit` | Original |
 | `dotagents:pr` | Original |
+| `dotagents:wayfinder` | Copied from `mattpocock/skills` (MIT), adapted |
+| `dotagents:research` | Copied from `mattpocock/skills` (MIT), adapted |
+| `dotagents:prototype` | Copied from `mattpocock/skills` (MIT), adapted |
 | `dotagents:docs-writing` | Original, based on the Google developer documentation style guide (CC BY 4.0) |
 | `dotagents:tickets` | Original, based on `to-tickets` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:grilling` | Copied from `mattpocock/skills` (MIT), adapted |
