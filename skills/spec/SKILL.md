@@ -6,9 +6,9 @@ argument-hint: "A title for the spec, if the conversation has none"
 
 # Spec
 
-A spec records the problem, the solution, the user stories, and the decisions of one effort. It synthesizes what the conversation already decided. Do not interview the user: the `dotagents:grilling` skill does that.
+A spec records the problem, the solution, the user stories, and the decisions of one effort. It synthesizes what the conversation already decided. The `dotagents:grilling` skill interviews the user, and this skill only writes down the result.
 
-**Agent call:** when an agent calls this skill, do not wait for the user in steps 4 and 5. Mark each unsettled decision as an open question, and return the spec in the shape of step 4, with no publish.
+**Agent call:** when an agent calls this skill, do not wait for the user in steps 3, 4, and 5. Mark each unsettled decision as an open question, and return the spec in the shape of step 4, with no publish.
 
 ## 1. Check that a spec is needed
 
@@ -20,7 +20,7 @@ Done when the change is not small, or the user asks for a spec.
 
 Read `.dotagents/issue-tracker.md` in the current checkout. In a linked worktree, read it in the main checkout. The first line is `Mode: github` or `Mode: local`.
 
-When the file is missing or its first line is wrong, stop and offer `dotagents:setup`. Do not guess the mode.
+When the file is missing or its first line is wrong, stop and offer `dotagents:setup`. Take the mode from the file only.
 
 Done when you know the mode.
 
@@ -30,7 +30,7 @@ Read the conversation for the decisions that the user made. Read the code, tests
 
 If a decision that the spec needs is still open, list it and suggest `dotagents:grilling` before you go on. Facts are your job: look them up, and do not ask the user for them.
 
-Choose the **seams**: the places where tests cover the feature. Prefer an existing seam to a new one, and the highest seam that works. One seam is the ideal. Show the seams to the user, and wait for the user to confirm them.
+Choose the **seams**: the places where tests cover the feature, such as a command or a public function. Prefer an existing seam to a new one, and the highest seam that works. One seam is the ideal. Show the seams to the user, and wait for the user to confirm them.
 
 Done when every decision has an answer, and the user confirmed the seams.
 
@@ -69,10 +69,10 @@ Use this shape:
 <Anything else, or none.>
 ```
 
-- Number the stories. Tickets and reviews cite the numbers, so do not renumber a published spec. Cover every actor and every path, such as errors and edge cases.
-- Write the decisions as behavior and interfaces. Do not name file paths or write code snippets, because they go stale. A prototype can add one snippet when prose cannot say the decision.
+- Number the stories. Tickets and reviews cite the numbers, so keep the numbers of a published spec. Cover every actor and every path, such as errors and edge cases.
+- Write the decisions as behavior and interfaces. Leave out file paths and code snippets, because they go stale. A prototype can add one snippet when prose cannot say the decision.
 - List the removal steps first in the decisions: the dead code, the redundant checks, and the stubs that the change makes unnecessary. Put the riskiest unknown next.
-- Do not write requirement IDs or entity schemas. Stories and decisions carry that content.
+- Let the stories and the decisions carry the requirements. Use no requirement IDs and no entity schemas.
 - Test external behavior, not implementation details.
 
 Show the spec to the user, and wait for the user to approve it. Change no file and publish nothing before that. Done when the user approves the spec.
