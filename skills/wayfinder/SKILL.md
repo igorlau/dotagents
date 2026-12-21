@@ -59,7 +59,7 @@ A ticket is HITL (a human takes part) or AFK (the agent works alone). In a HITL 
 - `research` (AFK). A fact that a decision waits on. Resolve it with a subagent that follows `dotagents:research`.
 - `prototype` (HITL). A rough artifact to react to, when the question is how it looks or behaves. Follow `dotagents:prototype`. Link the artifact.
 - `grilling` (HITL). Conversation, the default. Follow `dotagents:grilling`.
-- `task` (HITL or AFK). manual work that a decision waits on, such as a signup or moving data. Resolve it when the work is done, and record what you did and the facts that later tickets need.
+- `task` (HITL or AFK). Manual work that a decision waits on, such as a signup or moving data. Resolve it when the work is done, and record what you did and the facts that later tickets need.
 
 A ticket body is the question, sized for one session:
 
