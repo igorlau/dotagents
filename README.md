@@ -180,7 +180,7 @@ smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 21 skills in [`skills/`](skills/) and
+The 22 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them:
 
 | Skill | Purpose |
@@ -200,6 +200,7 @@ The 21 skills in [`skills/`](skills/) and
 | `dotagents:ui-review` | Review UI changes visually in a browser against a live preview, or report why the review cannot run. |
 | `dotagents:comments` | Delete the comments in a diff that no exception protects. |
 | `dotagents:commit` | Commit changes as small, logical commits. |
+| `dotagents:pr` | Write a pull request from the template of the repository, link its tickets, and open it after you confirm. |
 | `dotagents:close-pr` | Merge a pull request after the safety stops, remove its branch and worktree, and record the ticket as merged or done. |
 | `dotagents:debug` | Find the cause of a hard bug with a feedback loop. |
 | `dotagents:correct` | Change a mistake that agents repeat into a check that prevents it. |

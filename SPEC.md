@@ -325,6 +325,7 @@ The following table gives the origin of each skill:
 | `dotagents:code-review` | Original, with a maintainability pass adapted from `cursor-team-kit/skills/thermo-nuclear-code-quality-review` and principles from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:close-pr` | Original |
 | `dotagents:commit` | Original |
+| `dotagents:pr` | Original |
 | `dotagents:docs-writing` | Original, based on the Google developer documentation style guide (CC BY 4.0) |
 | `dotagents:tickets` | Original, based on `to-tickets` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:grilling` | Copied from `mattpocock/skills` (MIT), adapted |
