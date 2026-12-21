@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { packageRoot } from "../src/paths.ts";
+import { CITATION, PREFIX } from "../src/catalog.ts";
 import { parseFrontmatter } from "../src/frontmatter.ts";
 import { headingAnchors, withoutFences } from "./markdown.ts";
 
@@ -14,8 +15,6 @@ import { headingAnchors, withoutFences } from "./markdown.ts";
 const RULES_CHAR_BUDGET = 8000;
 // A SKILL.md loads in full when its skill runs; conditional content belongs in references/.
 const SKILL_CHAR_BUDGET = 8000;
-// A citation `dotagents:<name>` names a catalog entry. The CLI adds the dot- prefix for installs with no namespace.
-const CITATION = /(?<![\w-])dotagents:([a-z0-9]+(?:-[a-z0-9]+)*)/g;
 const MARKERS = new Set(["start", "end"]);
 // Limits from the Agent Skills specification.
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -76,7 +75,7 @@ for (const dir of skillDirs) {
   if (!data) continue;
   if (data.name !== name) fail(skillFile, `name "${data.name}" must match the directory name "${name}"`);
   if (!NAME_PATTERN.test(name) || name.length > NAME_MAX) fail(skillFile, `name must be lowercase words joined by hyphens, at most ${NAME_MAX} characters`);
-  if (name.startsWith("dot-")) fail(skillFile, "name must not start with \"dot-\"; the CLI adds the prefix");
+  if (name.startsWith(PREFIX)) fail(skillFile, `name must not start with "${PREFIX}"; the CLI adds the prefix`);
   if (!data.description) fail(skillFile, "missing description");
   else if (data.description.length > DESCRIPTION_MAX) fail(skillFile, `description exceeds ${DESCRIPTION_MAX} characters`);
   const userInvoked = data["disable-model-invocation"] === "true";
@@ -113,7 +112,6 @@ if (fs.existsSync(docsDir)) docFiles.push(...markdownFiles(docsDir));
 for (const file of docFiles) checkDoc(file);
 for (const dir of ["rules", "skills", "claude"]) for (const file of markdownFiles(path.join(packageRoot, dir))) checkCitations(file);
 
-/** Fails on a `dotagents:<name>` that is not in the catalog. The block markers are not names. */
 function checkCitations(file: string): void {
   const text = fs.readFileSync(file, "utf8");
   const catalog = new Set([...skillNames, ...agentNames]);

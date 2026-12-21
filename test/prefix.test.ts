@@ -82,3 +82,11 @@ test("lint fails on an unknown citation", () => {
     fs.rmSync(copy, { recursive: true, force: true });
   }
 });
+
+test("points the links between skills at the prefixed directories", () => {
+  box.run(["install"]);
+
+  const skill = read(p(".agents", "skills", "dot-security-changes", "SKILL.md"));
+  assert.match(skill, /\.\.\/dot-security-audit\//);
+  assert.doesNotMatch(skill, /\.\.\/security-audit\//);
+});

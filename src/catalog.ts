@@ -21,8 +21,8 @@ export interface Catalog {
   names: string[];
 }
 
-const PREFIX = "dot-";
-const CITATION = /dotagents:([a-z0-9]+(?:-[a-z0-9]+)*)/g;
+export const PREFIX = "dot-";
+export const CITATION = /(?<![\w-])dotagents:([a-z0-9]+(?:-[a-z0-9]+)*)/g;
 
 export function installedName(name: string): string {
   return PREFIX + name;
@@ -33,9 +33,9 @@ export function prefixCitations(text: string, names: string[]): string {
   return text.replace(CITATION, (citation, name: string) => (names.includes(name) ? installedName(name) : citation));
 }
 
-/** Gives a skill file the prefixed name and citations. */
+/** Gives a skill file the prefixed name, citations, and links to sibling skills. */
 export function prefixFile(file: SkillFile, names: string[]): string {
-  const content = prefixCitations(file.content, names);
+  const content = prefixCitations(file.content, names).replace(/\.\.\/([a-z0-9-]+)\//g, (link, name: string) => (names.includes(name) ? `../${installedName(name)}/` : link));
   if (file.rel !== "SKILL.md") return content;
   return content.replace(/^name: (.+)$/m, `name: ${PREFIX}$1`);
 }
