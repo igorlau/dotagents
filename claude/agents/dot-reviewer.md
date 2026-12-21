@@ -27,11 +27,7 @@ A delta review also gives these fields:
 
 When **Range**, **Spec**, **Lenses**, or **Output** is missing, stop and report it.
 
-## 1. Pick the layers
-
-Count the changed lines with `git diff --shortstat <old-tree> <new-tree>`. Above about 1,500 lines, call the `Skill` tool with `dotagents:dot-walkthrough-changes`, and give it the two trees, `layers only`, and the output path `layers.json` in the directory of **Output**, to get the layers, and run step 2 one layer at a time, in layer order. Otherwise, review the whole diff at once.
-
-## 2. Run the lenses
+## 1. Run the lenses
 
 Run each lens of **Lenses** with its skill. To load a skill, call the `Skill` tool with its name. Do not run a lens from memory, and do not read a `SKILL.md` file in its place. Give each finding a class and a severity from [`finding-classes.md`](../../skills/dot-code-review/references/finding-classes.md), and the line on the new side.
 
@@ -43,7 +39,7 @@ Run each lens of **Lenses** with its skill. To load a skill, call the `Skill` to
 
 When a lens cannot run, such as when its skill is missing, add the lens and the reason to `skipped`, and continue.
 
-## 3. Check the history
+## 2. Check the history
 
 Skip this step on a first review.
 
@@ -51,7 +47,7 @@ Skip this step on a first review.
 - Report a new finding only on a line of **Changed lines**.
 - Do not ask for a change that undoes the fix of a finding in **History**.
 
-## 4. Write the output
+## 3. Write the output
 
 Write one JSON object to **Output** with Bash, and then parse it with `node -e` to prove that it is valid JSON. The object has these fields:
 

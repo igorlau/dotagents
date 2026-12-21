@@ -16,8 +16,7 @@ order. Each page also stands alone.
    that run a step.
 1. [Review and commit](05-review-and-commit.md). The review of
    `dot-factory`, `dot-code-review`,
-   `dot-walkthrough-branch`, the other reviews (`dot-walkthrough-changes`,
-   `dot-security-audit`, `dot-security-changes`, `dot-ux-review`, and
+   the other reviews (`dot-security-audit`, `dot-security-changes`, `dot-ux-review`, and
    `dot-ui-review`), `dot-comments`, and `dot-commit`.
 1. [Rules and principles](06-rules-and-principles.md). The always-on rules,
    and the principles inside the skills.

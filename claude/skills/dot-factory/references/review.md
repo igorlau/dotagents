@@ -2,7 +2,7 @@
 
 This is the review step of [`dot-factory`](../SKILL.md). The review script makes every loop decision. Act only on its output.
 
-`<review dir>` is `<run dir>/review-<k>/`, where `<k>` counts the reviews of the run, from 1. It holds `ledger.json`, `review-<round>.json`, `apply-<round>.json`, `layers.json`, and the Gate logs of the fix rounds. Round 0 is the first review. Round `<r>` reviews the fix of fix round `<r>`.
+`<review dir>` is `<run dir>/review-<k>/`, where `<k>` counts the reviews of the run, from 1. It holds `ledger.json`, `review-<round>.json`, `apply-<round>.json`, and the Gate logs of the fix rounds. Round 0 is the first review. Round `<r>` reviews the fix of fix round `<r>`.
 
 ## 1. Pick the range
 
@@ -64,5 +64,4 @@ Done when the action is `done`, or the user answered `accept`.
 ## 4. Close the review
 
 1. Set the **Last review tree** of `state.md` to the `<new>` of the last round.
-2. When `<review dir>/layers.json` exists, run `node <skill dir>/../../../skills/dot-walkthrough-branch/scripts/page.mjs <review dir>/layers.json`. It prints the path of the layers page. Add the path to the build log.
-3. After a review that the user asked for during the build, continue the build with the next unticked task. After the last task, go to the report step.
+2. After a review that the user asked for during the build, continue the build with the next unticked task. After the last task, go to the report step.

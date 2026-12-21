@@ -21,9 +21,6 @@ The UI review with `dot-ui-review` runs in the main session. It needs a `dev`
 or `start` script in the repository and a browser tool in the session.
 Otherwise, the report says why it skipped.
 
-Above about 1,500 changed lines, the reviewer splits the diff into layers,
-and the report links an HTML page of the layers.
-
 The agent fixes every finding, and the review loop runs until no finding is
 open, or until it escalates. See
 [The flow](02-the-flow.md#the-review). At the end, the agent stages all
@@ -50,37 +47,10 @@ each class of finding. To add one, use `dot-correct`. See [Make it yours](07-mak
 
 Ask the agent to fix the findings that you accept, then review again.
 
-## Review a branch as a stack with dot-walkthrough-branch
-
-Start [`dot-walkthrough-branch`](../../skills/dot-walkthrough-branch/SKILL.md)
-with a head branch and a base branch, or with no arguments for the current
-branch against the default branch:
-
-```text
-/dotagents:dot-walkthrough-branch feat/my-change against main
-```
-
-Use it for a large branch. It groups the committed changes into layers by
-dependency, and reports the review of each layer in the order that you must
-read them.
-
-After the report, the agent offers an HTML page of the stack, with the diff
-of each file and its findings. To get the page without the offer, add `page`:
-
-```text
-/dotagents:dot-walkthrough-branch page
-```
-
-The agent writes the page to `.tmp/walkthrough/` in the repository, and
-prints its path. The page makes no network requests. Git must ignore `.tmp`,
-or the agent stops before it writes the page.
-
 ## Other reviews
 
 Each of these skills reviews one kind of problem:
 
-- [`dot-walkthrough-changes`](../../skills/dot-walkthrough-changes/SKILL.md):
-  walk through the uncommitted changes as a stack of layers.
 - [`dot-security-audit`](../../skills/dot-security-audit/SKILL.md): audit a
   whole codebase, a branch, or a path for security problems.
 - [`dot-security-changes`](../../skills/dot-security-changes/SKILL.md): check

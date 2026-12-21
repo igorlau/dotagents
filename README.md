@@ -180,7 +180,7 @@ smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 21 skills in [`skills/`](skills/) and
+The 19 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them:
 
 | Skill | Purpose |
@@ -192,8 +192,6 @@ The 21 skills in [`skills/`](skills/) and
 | `dot-implement` | Write the code of a change or roadmap task to the standards of the repository and the language. |
 | `dot-testing` | Write tests with a makeSut factory, alone or after `dot-implement`. |
 | `dot-code-review` | Review a diff for correctness bugs and maintainability problems. |
-| `dot-walkthrough-branch` | Review the commits of a branch as an ordered stack of dependency layers. |
-| `dot-walkthrough-changes` | Walk through the working-tree changes as an ordered stack of dependency layers. |
 | `dot-security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
 | `dot-security-changes` | Check the working-tree changes for security problems. |
 | `dot-ui` | Design and build a web interface, new or in a page that exists, with named rules for color, shape, motion, and effects. |
