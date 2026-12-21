@@ -4,6 +4,7 @@ import path from "node:path";
 import { apply, type ApplyOptions, type ApplyResult } from "./apply.ts";
 import { readBlock } from "./blocks.ts";
 import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
+import { findConfig } from "./config.ts";
 import { repoRoot } from "./git.ts";
 import {
   fromStored,
@@ -280,6 +281,10 @@ export function doctor(cwd: string): boolean {
       log(`  Installed version ${manifest.version} differs from this CLI (${version()}). Run \`dotagents update\`.`);
     }
   }
+
+  const config = findConfig(cwd);
+  if (config.dir && config.problems.length === 0) log(`Configuration: ${config.dir} (mode: ${config.mode})`);
+  issues.push(...config.problems);
 
   const checkRepos = readConfig().checkRepos ?? [];
   log(checkRepos.length > 0 ? `  The check hook runs in: ${checkRepos.join(", ")}` : "  The check hook runs in no repository. Run `dotagents check enable` in one.");
