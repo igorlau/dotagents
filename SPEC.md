@@ -331,6 +331,7 @@ The following table gives the origin of each skill:
 | `dotagents:prototype` | Copied from `mattpocock/skills` (MIT), adapted |
 | `dotagents:improve-codebase-architecture` | Copied from `mattpocock/skills` (MIT), adapted, with `codebase-design` as its reference files |
 | `dotagents:wizard` | Copied from `mattpocock/skills` (MIT), adapted |
+| `dotagents:explain-with-diagrams` | Original, with record defaults and a schema block from a file that the tldraw editor saved |
 | `dotagents:docs-writing` | Original, based on the Google developer documentation style guide (CC BY 4.0) |
 | `dotagents:tickets` | Original, based on `to-tickets` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:domain-modeling` | Copied from `mattpocock/skills` (MIT), adapted |
