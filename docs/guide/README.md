@@ -15,9 +15,9 @@ order. Each page also stands alone.
    with `dot-implement`, `dot-testing`, and the Gate script, and the agents
    that run a step.
 1. [Review and commit](05-review-and-commit.md). The review of
-   `dot-factory`, `dot-code-review`,
-   the other reviews (`dot-security-audit`, `dot-security-changes`, `dot-ux-review`, and
-   `dot-ui-review`), `dot-comments`, and `dot-commit`.
+   `dot-factory`, `dot-code-review`, the other reviews (`dot-security-audit`,
+   `dot-security-changes`, `dot-ux-review`, and `dot-ui-review`),
+   `dot-comments`, and `dot-commit`.
 1. [Rules and principles](06-rules-and-principles.md). The always-on rules,
    and the principles inside the skills.
 1. [Make it yours](07-make-it-yours.md). `dot-correct`, the `check` hook,
