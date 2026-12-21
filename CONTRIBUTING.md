@@ -6,11 +6,25 @@ the design and the reasons for it, see the
 
 ## Report a problem or propose a change
 
-This repository does not use issues. To report a problem or propose a
-change, fork the repository and open a pull request. For a problem without a
-fix, open a pull request that adds a test that fails, or that describes the
-problem in its description. The maintainer reviews every pull request.
-Workflows on pull requests from forks run only after approval.
+To report a problem or to propose a change, open an issue. Describe what you
+did, what you expected, and what happened. To send a fix, fork the repository
+and open a pull request. For a large change, open an issue first, so that the
+maintainer can agree on the approach before you write code. The maintainer
+reviews every pull request. Workflows on pull requests from forks run only
+after approval.
+
+## Specs and tickets
+
+This repository uses its own flow. A spec is an issue, and each of its tickets
+is a sub-issue, with blocking edges between the tickets. The configuration is
+in `.dotagents/`, in GitHub mode. A pull request cites the ticket that it
+implements with `Closes #n`.
+
+A ticket is `merged` when its change is on `main`, and `done` when a release
+ships it. The npm package reaches users only after the release, and the plugin
+reaches them at the merge. A new design decision goes to `docs/adr/` as an
+ADR. The decision table of the [design specification](SPEC.md) links to it. See the [glossary](GLOSSARY.md) for the
+terms.
 
 ## Set up
 
@@ -71,9 +85,13 @@ To add a skill, do these steps:
    such as a skill that starts a plugin agent. The CLI installs only
    `skills/`.
 1. Create `SKILL_NAME/SKILL.md` in that directory. Replace `SKILL_NAME` with
-   a name in lowercase words joined by hyphens, with no prefix. The
-   `name` field in the frontmatter must be the same name, and the name must
-   not be in the other directory.
+   a name in lowercase words joined by hyphens. Do not add the `dot-` prefix:
+   the CLI adds it for installs with no namespace. The `name` field in the
+   frontmatter must be the same name, and the name must not be in the other
+   directory.
+1. Cite another skill or agent in the text as `dotagents:NAME`. The content
+   lint fails on a citation that names nothing. See
+   [ADR 0002](docs/adr/0002-skill-names-without-prefix.md).
 1. Keep `SKILL.md` within 8,000 characters. Keep only what applies on every
    run. Move conditional content, such as a language, a mode, or a rare
    case, to `references/TOPIC.md`, behind a line that says when to read it.
@@ -88,7 +106,7 @@ To add a skill, do these steps:
 Only the plugin ships agents. To add an agent, do these steps:
 
 1. Create `claude/agents/AGENT_NAME.md`. Replace `AGENT_NAME` with a name
-   with no prefix. The `name` field in the frontmatter must be the
+   with no `dot-` prefix. The `name` field in the frontmatter must be the
    same name.
 1. Give the agent a `description` that says when to use it.
 1. Add `./claude/agents/AGENT_NAME.md` to `agents` in

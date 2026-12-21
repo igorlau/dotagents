@@ -1,4 +1,4 @@
-# Plan the change
+# Plan
 
 Plan before the code. A question costs one message now, and a wrong guess
 costs a rewrite later.
@@ -15,7 +15,32 @@ idea, in your own words. Give the goal and how you will know that it works:
 The agent asks its questions in rounds. Each round has every question that
 your earlier answers make possible, and a recommended answer for each. The
 agent finds the facts in the code itself, and asks you only for decisions.
+When `.dotagents/domain.md` says `Domain docs: yes`, the agent also builds
+the glossary and the ADRs with
+[`dotagents:domain-modeling`](../../skills/domain-modeling/SKILL.md).
 Stop when the answers no longer change the plan.
+
+## Chart a large idea with dotagents:wayfinder
+
+When the idea is too big for one session, start
+[`dotagents:wayfinder`](../../skills/wayfinder/SKILL.md):
+
+```text
+/dotagents:wayfinder Move the billing module to the new payment provider.
+```
+
+The agent charts a map of decisions in the issue tracker. Each open decision
+is a ticket of one of these types:
+
+| Type | Who works it | What it does |
+| ---- | ------------ | ------------ |
+| `research` | A subagent | Reads documentation and sources, and reports the facts. See [`dotagents:research`](../../skills/research/SKILL.md). |
+| `prototype` | You and the agent | Builds a throwaway artifact to react to. See [`dotagents:prototype`](../../skills/prototype/SKILL.md). |
+| `grilling` | You and the agent | Resolves the decision in a conversation. |
+| `task` | You or the agent | Does manual work that a decision waits on. |
+
+Each session resolves one ticket. Start the skill again with the map to work
+the next ticket. The map ends in a spec or a decision.
 
 ## Write the spec with dotagents:spec
 
@@ -43,10 +68,10 @@ For a spec with more than a few steps, start
 /dotagents:tickets
 ```
 
-The agent splits the spec into tickets. Each ticket has its goal, the numbers
-of its stories, its acceptance criteria, its test cases, the command that
-verifies it, and its blockers. The agent puts removals and prefactors first,
-then a tracer bullet.
+The agent splits the spec into tickets. Each ticket is a vertical slice.
+It has its goal, its story numbers, its acceptance criteria, its test cases,
+its verify command, and its blockers. The agent puts removals and
+prefactors first, then a tracer bullet.
 
 Approve the tickets. In GitHub mode, the agent creates sub-issues of the spec
 issue with native blocking edges. In local mode, it writes
@@ -54,4 +79,4 @@ issue with native blocking edges. In local mode, it writes
 test cases decide the behavior of each ticket before the code exists, so read
 them with care.
 
-Next: [Build a task](04-build.md).
+Next: [Build](05-build.md).

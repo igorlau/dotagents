@@ -1,9 +1,10 @@
 # Install dotagents
 
-dotagents has two parts. The plugin has the skills, `dotagents:implement-spec`, the
-agents, and the `check` hook. Claude Code gets `dotagents:implement-spec` and the agents
-only through the plugin. The CLI installs the always-on rules for both coding
-agents, and the skills for Copilot. Plugins cannot ship always-on rules, so
+dotagents has two parts. The plugin has the skills, `dotagents:implement-spec`,
+the `reviewer` agent, and the `check` hook. Claude Code gets
+`dotagents:implement-spec` and the agent only through the plugin. The CLI
+installs the always-on rules for both coding agents, and the skills for
+Copilot. Plugins cannot ship always-on rules, so
 every coding agent needs the CLI.
 
 ## Install with the wizard
@@ -78,7 +79,8 @@ To install the rules and the skills, run the following command:
 npx --yes @igorlau/dotagents install --agents copilot
 ```
 
-In Copilot, the skills have no namespace, such as `/plan`. The CLI does
+In Copilot, the skills have no namespace, so each name has the `dot-`
+prefix, such as `/dot-spec`. The CLI does
 not install `dotagents:implement-spec`, and Copilot does not start the dotagents agents.
 In Copilot, run each step of the flow yourself, in the main session.
 
@@ -135,7 +137,9 @@ npx --yes @igorlau/dotagents init
 You can also pick the repository in the install wizard. Commit the new
 files. In a team repository, use only the global install.
 
-To create the starter files, such as `AGENTS.md` and `CLAUDE.md`, run
+To record how the repository works, run `dotagents:setup`. See
+[Set up a repository](02-set-up-a-repository.md). To create the starter
+files, such as `AGENTS.md` and `CLAUDE.md`, run
 `npx --yes @igorlau/dotagents scaffold`. In a terminal, it asks which files to
 create.
 
@@ -174,4 +178,4 @@ To remove dotagents, run these commands in a terminal:
    confirmation. To remove a repository install, run the command in that
    repository.
 
-Next: [The flow](02-the-flow.md).
+Next: [Set up a repository](02-set-up-a-repository.md).

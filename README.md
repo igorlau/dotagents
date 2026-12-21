@@ -11,13 +11,13 @@ Copilot:
 
 | Part | What it installs | Coding agents |
 | ---- | ---------------- | ------------- |
-| Plugin | The skills, `dotagents:implement-spec`, the agents, and the `check` hook. | Claude Code. The Copilot CLI and VS Code can also load it. |
+| Plugin | The skills, `dotagents:implement-spec`, the `reviewer` agent, and the `check` hook. | Claude Code. The Copilot CLI and VS Code can also load it. |
 | CLI | The always-on rules, the skills for Copilot, and the files of a repository install. | Claude Code and Copilot. |
 
 Plugins cannot ship always-on rules, so every coding agent needs the CLI.
 `dotagents:implement-spec` and the agents work only in Claude Code.
 
-## Setup options
+## Install options
 
 You pick a coding agent and a scope. The scope is global or repository:
 
@@ -59,7 +59,7 @@ In scripts and CI, use the commands with flags, such as
 `--agents claude`. Without a terminal, no wizard opens. For all flags and
 wizard questions, see [Install dotagents](docs/guide/01-install.md).
 
-## Set up Claude Code
+## Install in Claude Code
 
 To set up Claude Code globally, run these commands in a terminal:
 
@@ -84,7 +84,7 @@ To set up Claude Code globally, run these commands in a terminal:
 The plugin skills have the `dotagents:` namespace, such as
 `/dotagents:spec`.
 
-## Set up Copilot
+## Install in Copilot
 
 To install the rules and the skills for Copilot globally, run the following
 command:
@@ -93,11 +93,15 @@ command:
 npx --yes @igorlau/dotagents install --agents copilot
 ```
 
-In Copilot, the skills have no namespace, such as `/plan`.
+In Copilot, the skills have no namespace, so each name has the `dot-`
+prefix, such as `/dot-spec`.
 
 ## Set up a repository
 
-Run these commands inside the repository:
+To record how a repository works, start `dotagents:setup` in Claude Code, or
+`dot-setup` in Copilot. It writes the `.dotagents/` configuration, in GitHub
+mode or in local mode. The other skills read it. Then run these commands
+inside the repository:
 
 | Command | Effect |
 | ------- | ------ |
@@ -181,7 +185,10 @@ smallest complete change from
 style, and writing.
 
 The 29 skills in [`skills/`](skills/) and
-[`claude/skills/`](claude/skills/) load when a task needs them:
+[`claude/skills/`](claude/skills/) load when a task needs them, or when you
+start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
+`dotagents:improve-codebase-architecture`, `dotagents:retro`,
+`dotagents:wayfinder`, and `dotagents:implement-spec`:
 
 | Skill | Purpose |
 | ----- | ------- |
@@ -224,24 +231,42 @@ axis of a review in a clean context, with a fixed model and effort:
 
 ## Upgrade from 2.x
 
-Version 3 removes skills that the new flow replaces. Skills have no alias.
+Version 3 renames the skills and the agent, and removes the skills that the
+new flow replaces. Old names have no alias. If your own files cite an old
+name, such as `dot-plan`, edit them by hand. In 2.x, the plugin gave each
+skill the prefix `dot-` after its namespace, and Copilot used the name
+with the prefix.
 
-| Skill in 2.x | In 3.0 |
-| ------------ | ------ |
-| `plan` | Removed. Use `dotagents:spec`. |
-| `roadmap` | Removed. Use `dotagents:tickets`. |
-| `correct` | Removed. Use `dotagents:retro`. |
+| In 2.x | In 3.0 |
+| ------ | ------ |
+| `dot-code-review`, `dot-comments`, `dot-commit`, `dot-debug`, `dot-docs-writing`, `dot-grilling`, `dot-handoff`, `dot-implement`, `dot-security-audit`, `dot-security-changes`, `dot-testing`, `dot-ui`, `dot-ui-review`, `dot-ux-review`, `dot-writing-for-agents` | Renamed. The plugin name drops the prefix, such as `dotagents:code-review`. Copilot keeps the prefix, such as `dot-code-review`. |
+| `dot-plan` | Removed. Use `dotagents:grilling` and `dotagents:spec`. |
+| `dot-roadmap` | Removed. Use `dotagents:tickets`. |
+| `dot-factory` | Replaced by `dotagents:implement-spec`, which builds the tickets of a spec. Claude Code only. |
+| `dot-correct` | Removed. Use `dotagents:retro`. |
+| `dot-walkthrough-branch`, `dot-walkthrough-changes` | Removed. Use `dotagents:explain-with-diagrams`. |
+| `dot-implementer`, `dot-tester` (agents) | Removed. `dotagents:implement` writes the code and the tests. |
+| `dot-reviewer` (agent) | Renamed to `dotagents:reviewer`. It reviews one axis. |
+
+New in 3.0: `dotagents:setup`, `dotagents:domain-modeling`, `dotagents:spec`,
+`dotagents:tickets`, `dotagents:pr`, `dotagents:close-pr`,
+`dotagents:wayfinder`, `dotagents:research`, `dotagents:prototype`,
+`dotagents:improve-codebase-architecture`, `dotagents:wizard`,
+`dotagents:retro`, and `dotagents:explain-with-diagrams`.
+
+A repository now keeps its configuration in `.dotagents/`. Run
+`dotagents:setup` once in each repository.
 
 ## Learn the flow
 
-The skills form one flow: write the spec, split it into tasks, build and
-test each task, then review and commit. The [guide](docs/guide/README.md)
-teaches the flow, with `dotagents:implement-spec` in Claude Code and by hand in Copilot.
+The skills form one flow: write the spec, split it into tickets, build each
+ticket, then review and ship. The [guide](docs/guide/README.md) teaches the
+flow, with `dotagents:implement-spec` in Claude Code and by hand in Copilot.
 
 ## More information
 
 - [Design specification](SPEC.md)
-- [Contributing guide](CONTRIBUTING.md): report problems and propose changes
-  with pull requests
+- [Contributing guide](CONTRIBUTING.md): report problems with issues, and
+  propose changes with pull requests
 - [Third-party notices](THIRD_PARTY_NOTICES.md)
 - [License (MIT)](LICENSE)

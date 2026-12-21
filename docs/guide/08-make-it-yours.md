@@ -53,4 +53,16 @@ To write a skill or an `AGENTS.md`, start
 To add a skill to dotagents itself, see
 [Add a skill](../../CONTRIBUTING.md#add-a-skill).
 
+## Other skills
+
+These skills stand outside the flow:
+
+- [`dotagents:explain-with-diagrams`](../../skills/explain-with-diagrams/SKILL.md)
+  draws a map or numbered steps of a repository, code, a refactor, or a spec
+  as a tldraw file in `.dotagents/diagrams/`.
+- [`dotagents:wizard`](../../skills/wizard/SKILL.md) generates a bash wizard
+  that walks a person through steps that only that person can do.
+- [`dotagents:handoff`](../../skills/handoff/SKILL.md) compacts a conversation
+  into a document for another agent.
+
 Back to the [guide index](README.md).
