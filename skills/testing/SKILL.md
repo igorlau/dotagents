@@ -40,6 +40,6 @@ Read each reference that applies to the tests:
 - [`references/typescript.md`](references/typescript.md): read when the tests use TypeScript with Vitest, Jest, or `node:test`.
 - [`references/http.md`](references/http.md): read when you write controller, integration, or end-to-end tests.
 - [`references/shared-state.md`](references/shared-state.md): read when the `sut` keeps mutable state between calls, or when the tests run concurrently.
-- [`references/after-implement.md`](references/after-implement.md): read when you write the tests of a change that `dotagents:implement` made, such as a roadmap task.
+- [`references/after-implement.md`](references/after-implement.md): read when you write the tests of a change that `dotagents:implement` made, such as a ticket.
 
 Done when every test you wrote or changed passes with the repository's test command, and you have shown the output.
