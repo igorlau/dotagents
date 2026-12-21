@@ -23,7 +23,7 @@ Merge methods: <allowed methods, and the preferred one>
 Never merge into: <branch list>
 Board step: <what to do on the board, or none>
 Production signal: <workflow or tag that shows a change is in production, or none>
-Auto-close of issues: <on or off, and who turned it off>
+Auto-close of issues: <off, or on with close-pr reopening the issue>
 Cleanup: <delete the branch, remove the worktree, or none>
 ```
 

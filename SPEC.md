@@ -319,6 +319,7 @@ The following table gives the origin of each skill:
 | Skill | Origin |
 | ------- | -------- |
 | `dotagents:factory` | Original |
+| `dotagents:setup` | Original |
 | `dotagents:plan` | Original, with principles from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:implement` | Original, based on the Google TypeScript style guide (CC BY 3.0) and `pstack/skills/typescript-best-practices` in `cursor/plugins` (MIT) |
 | `dotagents:testing` | Original, with a principle from `pstack` in `cursor/plugins` (MIT) |
