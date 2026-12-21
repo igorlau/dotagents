@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Implement a feature, fix, refactor, or roadmap task to the repository's and the language's standards. Use when the user asks to build or change code, or to work a task from a dotagents:roadmap roadmap.
+description: Implement a feature, fix, refactor, or ticket to the repository's and the language's standards. Use when the user asks to build or change code, or to work a ticket from dotagents:tickets.
 ---
 
 # Implement
@@ -11,7 +11,7 @@ Turn a request, an approved plan, or a roadmap task into a production code chang
 
 Identify the source of the work:
 
-- **Roadmap task**: a task file from `dotagents:roadmap`, or a roadmap directory. With only a directory, pick the lowest-id unticked task whose blockers are all ticked in its `README.md`. If a named task has an unticked blocker, stop and name it. Read the task file and the roadmap's requirements and decisions in full. The task's "Out of scope" is a hard boundary.
+- **Roadmap task**: a task file from `dotagents:tickets`, or a roadmap directory. With only a directory, pick the lowest-id unticked task whose blockers are all ticked in its `README.md`. If a named task has an unticked blocker, stop and name it. Read the task file and the roadmap's requirements and decisions in full. The task's "Out of scope" is a hard boundary.
 - **Approved plan**: the plan in this conversation, from the user.
 - **Request**: anything else.
 

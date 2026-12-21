@@ -33,7 +33,7 @@ lives in the skill where it applies:
 | Fix the root cause, and test the premise after two failed fixes | [`dotagents:debug`](../../skills/debug/SKILL.md) |
 | Keep the reader load low | [`dotagents:code-review` maintainability pass](../../skills/code-review/references/maintainability.md) |
 | Model the domain | The maintainability pass |
-| Remove before you add | [`dotagents:spec`](../../skills/spec/SKILL.md), [`dotagents:roadmap`](../../skills/roadmap/SKILL.md), and the maintainability pass |
+| Remove before you add | [`dotagents:spec`](../../skills/spec/SKILL.md), [`dotagents:tickets`](../../skills/tickets/SKILL.md), and the maintainability pass |
 | Put a lesson into the structure | [`dotagents:correct`](../../skills/correct/SKILL.md) |
 
 Next: [Make it yours](07-make-it-yours.md).

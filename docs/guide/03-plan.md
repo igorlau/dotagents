@@ -34,24 +34,24 @@ After your approval, the agent publishes the spec as an issue in GitHub mode,
 or writes `.dotagents/specs/<slug>/spec.md` in local mode. A small change
 needs no spec.
 
-## Split the plan with dotagents:roadmap
+## Split the spec with dotagents:tickets
 
-For a plan with more than a few steps, start
-[`dotagents:roadmap`](../../skills/roadmap/SKILL.md):
+For a spec with more than a few steps, start
+[`dotagents:tickets`](../../skills/tickets/SKILL.md):
 
 ```text
-/dotagents:roadmap
+/dotagents:tickets
 ```
 
-The agent splits the plan into phases, and each phase into task files. Each
-task has its requirements, its out-of-scope items, its acceptance criteria,
-its test cases, and the command that verifies it. The roadmap `README.md`
-records the requirements and the decisions, and has a checkbox for each
-task. Each task names the `FR` and `BR` IDs that it implements. The user
-needs and the non-negotiables apply to every task.
+The agent splits the spec into tickets. Each ticket has its goal, the numbers
+of its stories, its acceptance criteria, its test cases, the command that
+verifies it, and its blockers. The agent puts removals and prefactors first,
+then a tracer bullet.
 
-Approve the roadmap. The test cases decide the behavior of each task before
-the code exists, and `dotagents:testing` writes them as given, so read them with
-care.
+Approve the tickets. In GitHub mode, the agent creates sub-issues of the spec
+issue with native blocking edges. In local mode, it writes
+`.dotagents/specs/<slug>/tickets/NN-<slug>.md`, each with a `Status` line. The
+test cases decide the behavior of each ticket before the code exists, so read
+them with care.
 
 Next: [Build a task](04-build.md).

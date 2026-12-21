@@ -10,7 +10,7 @@ order. Each page also stands alone.
 1. [The flow](02-the-flow.md). `dotagents:factory` with its tracks, its stops, and
    its review, and the same steps by hand.
 1. [Plan the change](03-plan.md). `dotagents:grilling`, `dotagents:spec`, and
-   `dotagents:roadmap`.
+   `dotagents:tickets`.
 1. [Build a task](04-build.md). The build of `dotagents:factory`, the build by hand
    with `dotagents:implement`, `dotagents:testing`, and the Gate script, and the agents
    that run a step.

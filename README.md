@@ -189,8 +189,8 @@ The 20 skills in [`skills/`](skills/) and
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
 | `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
-| `dotagents:roadmap` | Split a plan into phases and tasks that each stand alone. |
-| `dotagents:implement` | Write the code of a change or roadmap task to the standards of the repository and the language. |
+| `dotagents:tickets` | Split a spec into tickets that each stand alone, with blockers, as sub-issues or local files. |
+| `dotagents:implement` | Write the code of a change or ticket to the standards of the repository and the language. |
 | `dotagents:testing` | Write tests with a makeSut factory, alone or after `dotagents:implement`. |
 | `dotagents:code-review` | Review a diff for correctness bugs and maintainability problems. |
 | `dotagents:security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
@@ -223,6 +223,7 @@ Version 3 removes skills that the new flow replaces. Skills have no alias.
 | Skill in 2.x | In 3.0 |
 | ------------ | ------ |
 | `plan` | Removed. Use `dotagents:spec`. |
+| `roadmap` | Removed. Use `dotagents:tickets`. |
 
 ## Learn the flow
 

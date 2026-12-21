@@ -68,8 +68,8 @@ word. The following table gives the tracks:
 A run stops for you at 2 points:
 
 1. The spec approval. The spec comes from
-   [`dotagents:roadmap`](../../skills/roadmap/SKILL.md), with the requirements,
-   the phases, the tasks, and their test cases.
+   [`dotagents:tickets`](../../skills/tickets/SKILL.md), with the stories,
+   the tickets, and their test cases.
 1. The final report. All changes are staged, and `report.md` lists each task,
    the findings, and the accepted risks. The run never commits.
 
@@ -111,8 +111,8 @@ Without `dotagents:factory`, and in Copilot, run these steps, in this order:
    questions in rounds until the plan is clear.
 1. [`dotagents:spec`](../../skills/spec/SKILL.md) writes the problem, the
    solution, the user stories, and the decisions as a spec.
-1. [`dotagents:roadmap`](../../skills/roadmap/SKILL.md) splits the spec
-   into phases and task files. Each task lists its test cases.
+1. [`dotagents:tickets`](../../skills/tickets/SKILL.md) splits the spec
+   into tickets. Each ticket lists its test cases.
 1. Run these three steps for each task. `dotagents:implement` starts `dotagents:testing`
    itself, unless an agent prompt limits it.
     1. [`dotagents:implement`](../../skills/implement/SKILL.md) writes

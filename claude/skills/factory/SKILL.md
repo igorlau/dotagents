@@ -17,7 +17,7 @@ Start every reply with the **phase line**: `**Phase:** <phase> | **Track:** <tra
 
 - `<skill dir>`: the base directory of this skill. Run its scripts from the repository root, as `node <skill dir>/scripts/<script>.mjs`.
 - `<run dir>`: `.tmp/factory/<slug>/`. It holds `state.md`, `research.md` or `spike.md`, the Gate logs, the review files, and `report.md`. The `<slug>` is the problem in 2 to 5 lowercase words, joined by hyphens.
-- `<spec dir>`: `.tmp/roadmaps/<slug>/`, the roadmap that `dotagents:roadmap` writes.
+- `<spec dir>`: `.tmp/roadmaps/<slug>/`, the roadmap of the run.
 
 `state.md` holds the run between sessions. The checkboxes of `<spec dir>/README.md` hold the build progress. Keep `state.md` in this form, and update **Phase** when the phase changes:
 
@@ -98,7 +98,7 @@ Done when `state.md` has the requirements and no decision is open.
 
 ## 5. Spec
 
-Use the `dotagents:roadmap` skill with `state.md` as the plan, and write the roadmap to `<spec dir>`. On the `bug` and `small` tracks, the roadmap has one task, `1.1`. The review step of `dotagents:roadmap` is the **spec approval**: wait until the user approves the breakdown.
+Split `state.md` into phases and task files, and write the roadmap to `<spec dir>`. On the `bug` and `small` tracks, the roadmap has one task, `1.1`. The review with the user is the **spec approval**: wait until the user approves the breakdown.
 
 Done when `<spec dir>/README.md` exists and the user approved it.
 

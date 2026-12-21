@@ -69,7 +69,7 @@ The `dotagents:comments` and `dotagents:correct` skills, the comment policy in
 `rules/writing.md` come from the
 `pstack` plugin in [cursor/plugins](https://github.com/cursor/plugins). The
 behavior test principle in the `dotagents:testing` skill, the rule to put
-removals first in the `dotagents:spec` and `dotagents:roadmap` skills, the reader load, domain model, and scope rules in the
+removals first in the `dotagents:spec` and `dotagents:tickets` skills, the reader load, domain model, and scope rules in the
 maintainability pass of `dotagents:code-review`, the root cause and premise rules
 in `dotagents:debug`, and parts of the TypeScript
 reference in `dotagents:implement` come from pstack's principle skills and its
