@@ -12,14 +12,14 @@ Turn a request, an approved plan, or a roadmap task into a production code chang
 Identify the source of the work:
 
 - **Roadmap task**: a task file from `dotagents:roadmap`, or a roadmap directory. With only a directory, pick the lowest-id unticked task whose blockers are all ticked in its `README.md`. If a named task has an unticked blocker, stop and name it. Read the task file and the roadmap's requirements and decisions in full. The task's "Out of scope" is a hard boundary.
-- **Approved plan**: the plan in this conversation, from `dotagents:plan` or the user.
+- **Approved plan**: the plan in this conversation, from the user.
 - **Request**: anything else.
 
 Done when you can state the goal, the scope boundary, and the check that proves the work is done.
 
 ## 2. Plan when needed
 
-A roadmap task or an approved plan is already the plan. For a request that spans several modules, or that has more than one reasonable design, use the `dotagents:plan` skill and wait for the user's approval before you change any file. Any other request goes straight to step 3.
+A roadmap task or an approved plan is already the plan. For a request that spans several modules, or that has more than one reasonable design, write a short plan of steps, each with a check, and wait for the user's approval before you change any file. Any other request goes straight to step 3.
 
 ## 3. Build
 

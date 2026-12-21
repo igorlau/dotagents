@@ -109,10 +109,9 @@ Without `dotagents:factory`, and in Copilot, run these steps, in this order:
 
 1. [`dotagents:grilling`](../../skills/grilling/SKILL.md) asks
    questions in rounds until the plan is clear.
-1. [`dotagents:plan`](../../skills/plan/SKILL.md) lists the
-   requirements, shows the entity schemas, then writes the plan as small,
-   verifiable steps.
-1. [`dotagents:roadmap`](../../skills/roadmap/SKILL.md) splits the plan
+1. [`dotagents:spec`](../../skills/spec/SKILL.md) writes the problem, the
+   solution, the user stories, and the decisions as a spec.
+1. [`dotagents:roadmap`](../../skills/roadmap/SKILL.md) splits the spec
    into phases and task files. Each task lists its test cases.
 1. Run these three steps for each task. `dotagents:implement` starts `dotagents:testing`
    itself, unless an agent prompt limits it.
@@ -134,9 +133,7 @@ points:
 
 | After | You approve |
 | ----- | ----------- |
-| The requirements of `dotagents:plan` | The user needs, functional requirements, business rules, and non-negotiables |
-| The entity schemas of `dotagents:plan` | The data model, before the steps |
-| The plan | The steps |
+| The spec of `dotagents:spec` | The stories and the decisions |
 | The roadmap | The phases, the tasks, and the test cases |
 | The review of `dotagents:code-review` | The findings to fix, or the change as it is |
 | Each commit group of `dotagents:commit` | The files and the message |

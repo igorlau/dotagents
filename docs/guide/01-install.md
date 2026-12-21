@@ -67,7 +67,7 @@ To install for Claude Code, run these commands in a terminal:
    ```
 
 The plugin skills have the `dotagents:` namespace, such as
-`/dotagents:plan`. Each commit is a new plugin version, because
+`/dotagents:spec`. Each commit is a new plugin version, because
 `plugin.json` has no version.
 
 ### Install for Copilot

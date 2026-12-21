@@ -17,36 +17,22 @@ your earlier answers make possible, and a recommended answer for each. The
 agent finds the facts in the code itself, and asks you only for decisions.
 Stop when the answers no longer change the plan.
 
-## Plan the steps with dotagents:plan
+## Write the spec with dotagents:spec
 
-Start [`dotagents:plan`](../../skills/plan/SKILL.md) in the same
+Start [`dotagents:spec`](../../skills/spec/SKILL.md) in the same
 conversation:
 
 ```text
-/dotagents:plan
+/dotagents:spec
 ```
 
-The agent first lists the requirements in four categories, each with an ID:
-
-- User needs (`UN`): who uses the change, and what they must be able to do.
-- Functional requirements (`FR`): the behavior that the system must have.
-- Business rules (`BR`): the domain constraints and policies.
-- Non-negotiables (`NN`): the hard limits that no trade-off can break.
-
-The agent takes the requirements from your request, the code, and the docs,
-and asks you only for the items that it cannot find. Approve the lists
-before the agent goes on.
-
-When the change adds or changes a domain entity, the agent then shows a
-schema for it: the full schema for a new entity, and a diff for a
-changed one. The schema has the form that the repository uses, such as a
-TypeScript type or SQL DDL, or JSON Schema when the repository has none. Approve the schemas before the steps. The schemas stay in the
-plan and the roadmap, not in committed files.
-
-The plan puts removal steps first, such as dead code or checks that the
-change makes unnecessary. The agent asks where to write the plan file, with
-`.tmp/plans/<plan-slug>/plan.md` as the default. Approve the plan, or ask
-for changes. After your approval, the agent writes the plan file.
+The agent shows the seams where tests cover the change. Approve the seams.
+It then writes the spec: the problem, the solution, the numbered user stories,
+and the decisions. The spec puts removal steps first, such as dead code or
+checks that the change makes unnecessary. Approve the spec, or ask for changes.
+After your approval, the agent publishes the spec as an issue in GitHub mode,
+or writes `.dotagents/specs/<slug>/spec.md` in local mode. A small change
+needs no spec.
 
 ## Split the plan with dotagents:roadmap
 

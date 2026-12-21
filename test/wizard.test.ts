@@ -130,7 +130,7 @@ test("the install wizard installs for the checked agents after the confirmation"
 
   assert.equal(ok, true, output.join("\n"));
   assert.deepEqual(prompts.asked, ["Which agents do you use?", "Proceed with installation?"]);
-  assert.ok(exists(p(".agents", "skills", "dot-plan", "SKILL.md")));
+  assert.ok(exists(p(".agents", "skills", "dot-spec", "SKILL.md")));
   assert.match(read(p(".copilot", "copilot-instructions.md")), /<!-- dotagents:start -->/);
   assert.ok(!exists(p(".claude")), "Claude Code was not checked");
   assert.deepEqual(JSON.parse(read(p(".config", "dotagents", "manifest.json"))).agents, ["copilot"]);
@@ -166,7 +166,7 @@ test("the install wizard writes nothing when the user cancels", async () => {
 });
 
 test("the install wizard reports a conflict and does not overwrite a file that dotagents did not write", async () => {
-  const foreign = p(".agents", "skills", "dot-plan", "SKILL.md");
+  const foreign = p(".agents", "skills", "dot-spec", "SKILL.md");
   write(foreign, "mine\n");
   const prompts = makePrompts({ proceed: true });
 
@@ -175,7 +175,7 @@ test("the install wizard reports a conflict and does not overwrite a file that d
   assert.equal(ok, false);
   assert.equal(read(foreign), "mine\n");
   assert.equal(prompts.notes.length, 1);
-  assert.match(prompts.notes[0] ?? "", /dot-plan[/\\]SKILL\.md: exists and wasn't written by dotagents/);
+  assert.match(prompts.notes[0] ?? "", /dot-spec[/\\]SKILL\.md: exists and wasn't written by dotagents/);
 });
 
 test("the install wizard skips the agents step when the agents are given", async () => {
@@ -192,8 +192,8 @@ const NO_CHANGES: ApplyResult = { changes: [], entries: [], problems: [] };
 
 test("the summary groups the skill files by target directory with a count for each action", () => {
   const changes: Change[] = [
-    { action: "create", path: p(".agents", "skills", "dot-plan", "SKILL.md") },
-    { action: "create", path: p(".agents", "skills", "dot-plan", "references", "example.md") },
+    { action: "create", path: p(".agents", "skills", "dot-spec", "SKILL.md") },
+    { action: "create", path: p(".agents", "skills", "dot-spec", "references", "example.md") },
     { action: "update", path: p(".agents", "skills", "dot-commit", "SKILL.md") },
     { action: "remove", path: p(".agents", "skills", "dot-old", "SKILL.md") },
     { action: "create", path: p(".claude", "rules", "dotagents.md") },
@@ -239,7 +239,7 @@ test("the install wizard installs into the repository when the user picks the re
   assert.equal(ok, true, output.join("\n"));
   assert.deepEqual(prompts.asked, [SCOPE_QUESTION, SETUP_QUESTION, "Proceed with installation?"]);
   assert.ok(exists(path.join(repo, ".dotagents.json")));
-  assert.ok(exists(path.join(repo, ".claude", "skills", "dot-plan", "SKILL.md")));
+  assert.ok(exists(path.join(repo, ".claude", "skills", "dot-spec", "SKILL.md")));
   assert.ok(!exists(globalManifest()));
   assert.ok(output.includes("Commit the new files so that collaborators get them too."));
 });
@@ -589,9 +589,9 @@ test("the uninstall wizard removes only the install that the user picks", async 
   assert.equal(ok, true, output.join("\n"));
   assert.deepEqual(prompts.asked, [REMOVE_QUESTION, "Remove these files?"]);
   assert.ok(!exists(path.join(repo, ".dotagents.json")));
-  assert.ok(!exists(path.join(repo, ".agents", "skills", "dot-plan", "SKILL.md")));
+  assert.ok(!exists(path.join(repo, ".agents", "skills", "dot-spec", "SKILL.md")));
   assert.ok(exists(globalManifest()));
-  assert.ok(exists(p(".agents", "skills", "dot-plan", "SKILL.md")));
+  assert.ok(exists(p(".agents", "skills", "dot-spec", "SKILL.md")));
 });
 
 test("the uninstall wizard asks no install question when only one install exists", async () => {

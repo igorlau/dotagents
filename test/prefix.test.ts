@@ -44,7 +44,7 @@ test("prefixes the skills and the rules of a project install", () => {
 test("ignores markers that are not catalog names", () => {
   const names = loadCatalog().names;
 
-  assert.equal(prefixCitations("<!-- dotagents:start --> and dotagents:plan", names), "<!-- dotagents:start --> and dot-plan");
+  assert.equal(prefixCitations("<!-- dotagents:start --> and dotagents:spec", names), "<!-- dotagents:start --> and dot-spec");
   assert.equal(prefixCitations("dotagents:unknown dotagents:code-review.", names), "dotagents:unknown dot-code-review.");
 });
 
@@ -73,7 +73,7 @@ test("lint fails on an unknown citation", () => {
     const run = () => spawnSync(process.execPath, [path.join(copy, "scripts", "lint-content.ts")], { cwd: copy, encoding: "utf8" });
     assert.equal(run().status, 0);
 
-    fs.appendFileSync(path.join(copy, "skills", "plan", "SKILL.md"), "\nSee `dotagents:nothing`.\n");
+    fs.appendFileSync(path.join(copy, "skills", "spec", "SKILL.md"), "\nSee `dotagents:nothing`.\n");
 
     const result = run();
     assert.equal(result.status, 1);

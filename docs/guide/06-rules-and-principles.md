@@ -32,8 +32,8 @@ lives in the skill where it applies:
 | Let the types carry the rules | [`dotagents:implement` TypeScript reference](../../skills/implement/references/typescript.md) |
 | Fix the root cause, and test the premise after two failed fixes | [`dotagents:debug`](../../skills/debug/SKILL.md) |
 | Keep the reader load low | [`dotagents:code-review` maintainability pass](../../skills/code-review/references/maintainability.md) |
-| Model the domain | [`dotagents:plan` entity schemas](../../skills/plan/references/entity-schemas.md) and the maintainability pass |
-| Remove before you add | [`dotagents:plan`](../../skills/plan/SKILL.md), [`dotagents:roadmap`](../../skills/roadmap/SKILL.md), and the maintainability pass |
+| Model the domain | The maintainability pass |
+| Remove before you add | [`dotagents:spec`](../../skills/spec/SKILL.md), [`dotagents:roadmap`](../../skills/roadmap/SKILL.md), and the maintainability pass |
 | Put a lesson into the structure | [`dotagents:correct`](../../skills/correct/SKILL.md) |
 
 Next: [Make it yours](07-make-it-yours.md).

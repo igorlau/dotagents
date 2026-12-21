@@ -15,7 +15,7 @@ A roadmap splits a plan into **phases**, and each phase into **tasks**. A phase 
 Take the plan from the first of these sources that exists:
 
 1. The path or URL that the user passed. Read it in full.
-2. The plan in this conversation, usually from `dotagents:plan`.
+2. The plan in this conversation.
 3. The plan files under `.tmp/plans/`. With one file, use it. With more than one, ask the user which one.
 
 Synthesize the plan. Do not interview the user. If the plan still has unsettled decisions, list them and suggest `dotagents:grilling` before you go on. Done when you can state the **destination** (what is true when the whole roadmap is done), the requirements with their IDs, and every decision the plan made.
@@ -77,7 +77,7 @@ Write to `.tmp/roadmaps/<roadmap-slug>/` at the repository root. First run `git 
     └── 01-<task-slug>.md
 ```
 
-`README.md` is the index and the single source of truth for requirements and decisions; task files link to it and do not restate them. Copy the requirements with their IDs from the plan, because the plan file can be deleted. Put the entity schemas that the user approved in `dotagents:plan` in the decisions:
+`README.md` is the index and the single source of truth for requirements and decisions; task files link to it and do not restate them. Copy the requirements with their IDs from the plan, because the plan file can be deleted. Put the entity schemas that the user approved in the decisions:
 
 ```markdown
 # <Roadmap title>

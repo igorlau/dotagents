@@ -82,7 +82,7 @@ To set up Claude Code globally, run these commands in a terminal:
    ```
 
 The plugin skills have the `dotagents:` namespace, such as
-`/dotagents:plan`.
+`/dotagents:spec`.
 
 ## Set up Copilot
 
@@ -188,7 +188,7 @@ The 20 skills in [`skills/`](skills/) and
 | `dotagents:factory` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
-| `dotagents:plan` | Plan a change as small, verifiable steps, with requirements and entity schemas. |
+| `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
 | `dotagents:roadmap` | Split a plan into phases and tasks that each stand alone. |
 | `dotagents:implement` | Write the code of a change or roadmap task to the standards of the repository and the language. |
 | `dotagents:testing` | Write tests with a makeSut factory, alone or after `dotagents:implement`. |
@@ -216,9 +216,17 @@ effort:
 | `dotagents:tester` | Write the tests of a task after the code exists. | `sonnet` | `medium` |
 | `dotagents:reviewer` | Review a range of two trees, and write the findings as JSON. | `sonnet` | `high` |
 
+## Upgrade from 2.x
+
+Version 3 removes skills that the new flow replaces. Skills have no alias.
+
+| Skill in 2.x | In 3.0 |
+| ------------ | ------ |
+| `plan` | Removed. Use `dotagents:spec`. |
+
 ## Learn the flow
 
-The skills form one flow: plan the change, split it into tasks, build and
+The skills form one flow: write the spec, split it into tasks, build and
 test each task, then review and commit. The [guide](docs/guide/README.md)
 teaches the flow, with `dotagents:factory` in Claude Code and by hand in Copilot.
 
