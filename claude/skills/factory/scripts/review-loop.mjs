@@ -7,7 +7,7 @@ const USAGE = `Usage:
   node review-loop.mjs apply --ledger <file> --review <file> --round <n> [--old <tree> --new <tree>]
   node review-loop.mjs history --ledger <file> --old <tree> --new <tree>
   node review-loop.mjs accept --ledger <file>`;
-const CLASSES = ["requirement-gap", "nn-breach", "logic", "edge-case", "error-handling", "concurrency", "type-safety", "api-contract", "performance", "security", "test-gap", "duplication", "naming", "complexity", "dead-code", "comment", "docs-accuracy", "docs-style", "accessibility", "ux", "visual"];
+const CLASSES = ["requirement-gap", "decision-breach", "logic", "edge-case", "error-handling", "concurrency", "type-safety", "api-contract", "performance", "security", "test-gap", "duplication", "naming", "complexity", "dead-code", "comment", "docs-accuracy", "docs-style", "accessibility", "ux", "visual"];
 const SEVERITIES = ["high", "medium", "low"];
 const STATUSES = ["fixed", "open", "regressed"];
 const UX_FILE = /\.(tsx|jsx|vue|svelte|html|css)$/;

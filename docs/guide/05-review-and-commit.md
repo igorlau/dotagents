@@ -36,12 +36,12 @@ a target, such as the uncommitted changes, a branch, or a pull request:
 /dotagents:code-review the uncommitted changes
 ```
 
-The review has two passes. The correctness pass finds bugs. The
-maintainability pass finds code that is harder to read or change than it
-must be, and its tone is direct. Each finding gives its severity, its
-`file:line`, and the smallest fix.
+The review has three axes, each in a new subagent. The Correctness axis finds bugs.
+The Standards axis finds code that is harder to read or change than it
+must be, and its tone is direct. The Spec axis checks the change against the
+ticket. Each finding gives its severity, its `file:line`, and the smallest fix.
 
-The [report](../../skills/code-review/SKILL.md#5-report) ends
+The [report](../../skills/code-review/SKILL.md#4-report) ends
 with a "Make it impossible" section: a lint rule or a type that would prevent
 each class of finding. To add one, use `dotagents:correct`. See [Make it yours](07-make-it-yours.md).
 

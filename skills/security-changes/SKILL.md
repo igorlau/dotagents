@@ -48,7 +48,7 @@ Done when you re-read the source of each candidate, searched for a control that 
 
 ## 4. Report
 
-Give the findings from most to least severe, in the format of [`dotagents:code-review`](../code-review/SKILL.md#5-report), which accepts only `high`, `medium`, and `low`. Use the **Scenario** line for the boundary: the principal, the input, and the result. Use the severity anchors of `dotagents:security-audit`, and give only a `confirmed` finding a severity. Map `critical` to `high` and `informational` to `low`. Put a `needs_validation` finding after the `confirmed` findings, and give it its missing fact and a safe check in place of a severity. Add the smallest fix, and a regression test idea.
+Give the findings from most to least severe, in the format of [`dotagents:code-review`](../code-review/SKILL.md#4-report), which accepts only `high`, `medium`, and `low`. Use the **Scenario** line for the boundary: the principal, the input, and the result. Use the severity anchors of `dotagents:security-audit`, and give only a `confirmed` finding a severity. Map `critical` to `high` and `informational` to `low`. Put a `needs_validation` finding after the `confirmed` findings, and give it its missing fact and a safe check in place of a severity. Add the smallest fix, and a regression test idea.
 
 ```markdown
 ### <high | medium | low> <one-line summary>

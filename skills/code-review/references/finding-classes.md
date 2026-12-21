@@ -4,8 +4,8 @@ Give each finding exactly one class from this list, and one severity. Pick the c
 
 | Class | Meaning |
 | ----- | ------- |
-| `requirement-gap` | A requirement or an acceptance criterion of the spec has no code or no test that meets it. |
-| `nn-breach` | The change breaks a non-negotiable (`NN`) of the spec. |
+| `requirement-gap` | A story or an acceptance criterion of the spec has no code or no test that meets it. |
+| `decision-breach` | The change breaks a decision of the spec or an ADR. |
 | `logic` | Wrong condition, operator, variable, or order, so the result is wrong. |
 | `edge-case` | Empty, null, zero, very large, duplicate, or Unicode input gives a wrong result. |
 | `error-handling` | An error is swallowed, a cleanup is missing, or a write can stop part of the way through. |
@@ -28,6 +28,6 @@ Give each finding exactly one class from this list, and one severity. Pick the c
 
 ## Severity
 
-- `high`: a wrong result, a crash, data loss, or a vulnerability in production. Also every `requirement-gap`, every `nn-breach`, and every presumed blocker of the maintainability pass.
-- `medium`: a defect with a narrow scenario, or a smell of the maintainability pass.
+- `high`: a wrong result, a crash, data loss, or a vulnerability in production. Also every `requirement-gap`, every `decision-breach`, and every presumed blocker of the Standards axis.
+- `medium`: a defect with a narrow scenario, or a smell of the Standards axis.
 - `low`: a cost for the reader only, such as `naming`, `comment`, and `docs-style`.

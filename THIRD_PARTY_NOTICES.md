@@ -70,7 +70,7 @@ The `dotagents:comments` and `dotagents:correct` skills, the comment policy in
 `pstack` plugin in [cursor/plugins](https://github.com/cursor/plugins). The
 behavior test principle in the `dotagents:testing` skill, the rule to put
 removals first in the `dotagents:spec` and `dotagents:tickets` skills, the reader load, domain model, and scope rules in the
-maintainability pass of `dotagents:code-review`, the root cause and premise rules
+Standards and Spec axes of `dotagents:code-review`, the root cause and premise rules
 in `dotagents:debug`, and parts of the TypeScript
 reference in `dotagents:implement` come from pstack's principle skills and its
 `typescript-best-practices` skill.
@@ -103,7 +103,7 @@ SOFTWARE.
 
 ## cursor/plugins cursor-team-kit
 
-The maintainability pass of the `dotagents:code-review` skill is adapted from the
+The Standards axis of the `dotagents:code-review` skill is adapted from the
 `thermo-nuclear-code-quality-review` skill of the `cursor-team-kit` plugin in
 [cursor/plugins](https://github.com/cursor/plugins). The plugin
 is licensed under the MIT License:

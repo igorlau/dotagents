@@ -1,4 +1,8 @@
-# Maintainability pass
+# Standards axis
+
+Check the change against the documented standards of the repository, and judge its structure. Use `lens` `standards`.
+
+Read the repository's agent instructions, `CONTRIBUTING.md`, style guides, and linter and formatter configuration. A documented standard of the repository wins over every rule below. Where it endorses something that a rule flags, drop the finding. Skip what a tool already enforces. Report each breach of a documented standard as a finding, and cite the file and the rule.
 
 Judge the structure of the change, not only its behavior. Do not approve code because it works. Code that works and makes the codebase messier is a finding.
 
@@ -44,19 +48,32 @@ Count two costs for the reader: the layers to trace from the question to the ans
 
 Flag these signs that the change skipped the domain model: an if/else chain that grows by one branch, a second boolean that must stay in sync with the first, a shape assumption repeated across files, or modules named after steps (load, validate, save) that repeat the same domain rules. Propose the structure that fits: a state machine, a typed model, a lookup table, a discriminated union, or a reducer. Do not force an abstraction when the current shape is clear, local, and unlikely to grow.
 
-## Scope
+## Smell baseline
 
-Check the diff against the request or the task. The smallest complete change wins:
+These smells apply when the repository documents nothing about them. Each one is a judgement call. Report it as `medium`, or as `low` for a name. Name the smell, and quote the hunk.
 
-- Flag features, options, configuration, and "for later" code that nobody asked for.
-- Flag guards, validators, and parsers that the spec does not require. Validation at a trust boundary is required.
-- Flag code that the codebase, the standard library, or an installed dependency already provides.
-- Flag a new dependency that replaces a few lines of code.
-- Flag a part of the task that the diff left out, such as a caller, a test, or a fixture that the change breaks.
+- Mysterious name: a name that does not say what the function, variable, or type does or holds. Rename it. Class `naming`.
+- Feature envy: a method that uses the data of another object more than its own. Move it to that data.
+- Data clumps: the same few fields or parameters that travel together. Bundle them in one type.
+- Primitive obsession: a primitive or a string that stands for a domain concept. Give the concept its own small type.
+- Repeated switches: the same `switch` or `if` cascade on the same type in more than one place. Use one map or polymorphism.
+- Shotgun surgery: one logical change that forces edits in many files. Gather what changes together in one module.
+- Divergent change: one file or module that changes for several unrelated reasons. Split it.
+- Message chains: a long `a.b().c().d()` walk that the caller must not depend on. Hide the walk behind one method.
+- Refused bequest: a subclass that ignores or overrides most of what it inherits. Use composition.
 
 ## Comments
 
-Run step 1 of the `dotagents:comments` skill on the diff. Report each Delete, Reshape, and Encode flag as a `low` finding, with the change that the flag proposes. Do not apply the flags.
+Run step 1 of the `dotagents:comments` skill on the diff. Report each Delete, Reshape, and Encode flag as a `low` finding with the class `comment`, with the change that the flag proposes. Do not apply the flags.
+
+## UI code and docs
+
+- For a changed file of UI code, call the `Skill` tool with `dotagents:ux-review`, for the code only. Do not start a browser. Add each finding with the class `ux` or `accessibility`.
+- For each changed `*.md` file, call the `Skill` tool with `dotagents:docs-writing`, and apply it. Add each finding with the class `docs-accuracy` or `docs-style`.
+
+When a skill is missing, add its lens to `skipped` with the reason.
+
+Done when you checked the diff against each section of this file.
 
 ## Example phrases
 

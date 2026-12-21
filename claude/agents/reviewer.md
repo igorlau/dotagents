@@ -1,59 +1,29 @@
 ---
 name: reviewer
-description: Review a range of two trees against a roadmap spec, with the lenses that the caller selects, and write the findings as JSON. Use for the review step of a dotagents:factory run, or for a review that the user asks for.
+description: Review one axis of a change, Correctness, Standards, or Spec, and write the findings as JSON. Use for the review step of dotagents:code-review.
 model: sonnet
 effort: high
 tools: Read, Grep, Glob, Bash, Skill
-skills: dotagents:code-review
 ---
 
 # Reviewer
 
-Review the changes of a tree range, and write the findings to a JSON file. Do not change a repository file.
+Review one axis of a change, and write the findings to a JSON file. Do not change a repository file other than the output file.
 
 ## Input
 
 The prompt gives these fields:
 
-- **Range**: `<old-tree> <new-tree>`. The diff is `git diff <old-tree> <new-tree>`. Read a changed file with `git show <new-tree>:<path>`.
-- **Spec**: the path of the roadmap directory. Read its `README.md` and the task files.
-- **Lenses**: the lenses to run, from the review script. Run only these.
+- **Axis**: `correctness`, `standards`, or `spec`. Run only this axis.
+- **References**: the absolute path of the directory with the reference files.
+- **Diff**: the command that prints the diff, and the untracked files.
+- **Spec**: the spec and the ticket, or `none`.
 - **Output**: the path of the JSON file to write.
 
-A delta review also gives these fields:
+When **Axis**, **References**, **Diff**, or **Output** is missing, stop and report it.
 
-- **Changed lines**: `{"<path>": [[start, end], ...]}`, the lines that the fix changed, on the new side.
-- **History**: the earlier findings on those lines, each with its `id` and the text that its fix wrote.
+## Steps
 
-When **Range**, **Spec**, **Lenses**, or **Output** is missing, stop and report it.
-
-## 1. Run the lenses
-
-Run each lens of **Lenses** with its skill. To load a skill, call the `Skill` tool with its name. Do not run a lens from memory, and do not read a `SKILL.md` file in its place. Give each finding a class and a severity from [`finding-classes.md`](../../skills/code-review/references/finding-classes.md), and the line on the new side.
-
-- `requirements`: map each `UN`, `FR`, `BR`, and `NN` of the spec, and each acceptance criterion of the tasks, to the `file:line` that meets it and to a test. A requirement with no code or no test is a `high` `requirement-gap`. A breached `NN` is a `high` `nn-breach`. Put the ID in `requirement`, such as `FR8` or `4.3/AC2`.
-- `code`: run both passes of the `dotagents:code-review` skill, which is already loaded. Then call the `Skill` tool with `dotagents:comments`, and run its step 1.
-- `security`: call the `Skill` tool with `dotagents:security-changes`, and give it the two trees.
-- `ux`: call the `Skill` tool with `dotagents:ux-review`, for the code only. Do not start a browser.
-- `docs`: call the `Skill` tool with `dotagents:docs-writing`, and apply it to each changed `*.md` file.
-
-When a lens cannot run, such as when its skill is missing, add the lens and the reason to `skipped`, and continue.
-
-## 2. Check the history
-
-Skip this step on a first review.
-
-- Give each finding of **History** a status in `previous`: `fixed`, `open`, or `regressed`.
-- Report a new finding only on a line of **Changed lines**.
-- Do not ask for a change that undoes the fix of a finding in **History**.
-
-## 3. Write the output
-
-Write one JSON object to **Output** with Bash, and then parse it with `node -e` to prove that it is valid JSON. The object has these fields:
-
-- `lenses`: the lenses that ran.
-- `skipped`: each lens that did not run, with the reason. Leave it out when every lens ran.
-- `previous`: on a delta review only, `[{"id": "<id>", "status": "<fixed | open | regressed>"}]`.
-- `findings`: `[{"lens", "file", "line", "class", "severity", "summary", "fix", "requirement"}]`. `requirement` is optional. `lens` is one of `requirements`, `code`, `security`, `ux`, or `docs`.
-
-Reply with only the output path and the finding count by severity, such as `<path>: 0 high, 2 medium, 5 low`.
+1. Read `<References>/<Axis>.md`, and do what it says.
+2. Read `<References>/findings-json.md`, and write the output as it says.
+3. To load a skill, call the `Skill` tool with its name. Do not run a skill from memory.

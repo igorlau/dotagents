@@ -58,19 +58,12 @@ The command exits with 0 on a pass, 1 on a failure, and 2 on a usage error.
 
 ## Run a step in an agent
 
-In Claude Code, the plugin has 3 agents. Two of them run one step each in a
-clean context: `dotagents:implementer` for the production code, and
-`dotagents:tester` for the tests. The third, `dotagents:reviewer`,
-reviews a range of two trees and writes the findings as JSON. Each agent
-preloads one skill, receives the always-on rules, and has a fixed model,
-effort, and tool list. No agent can start another agent. `dotagents:factory`
-starts only `dotagents:reviewer`. Copilot does not start the dotagents agents, so
-run the steps in the main session.
-
-Ask Claude Code to run the agent. Give
-`dotagents:implementer` the **Task** field, the path of the task file. Give
-`dotagents:tester` the **Task** field and the **Handoff** field, the handoff of
-`dotagents:implementer`.
+In Claude Code, the plugin has 1 agent. `dotagents:reviewer` reviews one axis of a
+change in a clean context and writes the findings as JSON. It receives the
+always-on rules, and has a fixed model, effort, and tool list. It cannot start
+another agent. `dotagents:code-review` starts it once for each axis. Copilot
+does not start the dotagents agents, so the skill starts the generic subagent
+with the session model. Write the production code and the tests in the main session.
 
 After an agent replies, run the type checker, the linter, and the tests
 yourself. The reply is not proof.

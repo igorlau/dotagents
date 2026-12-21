@@ -192,7 +192,7 @@ The 20 skills in [`skills/`](skills/) and
 | `dotagents:tickets` | Split a spec into tickets that each stand alone, with blockers, as sub-issues or local files. |
 | `dotagents:implement` | Write the code of a change or ticket to the standards of the repository and the language. |
 | `dotagents:testing` | Write tests with a makeSut factory, alone or after `dotagents:implement`. |
-| `dotagents:code-review` | Review a diff for correctness bugs and maintainability problems. |
+| `dotagents:code-review` | Review a change on three axes, Correctness, Standards, and Spec, each in a new subagent. |
 | `dotagents:security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
 | `dotagents:security-changes` | Check the working-tree changes for security problems. |
 | `dotagents:ui` | Design and build a web interface, new or in a page that exists, with named rules for color, shape, motion, and effects. |
@@ -206,15 +206,12 @@ The 20 skills in [`skills/`](skills/) and
 | `dotagents:docs-writing` | Give docs the structure and format of the Google developer documentation style. |
 | `dotagents:writing-for-agents` | Write skills, `AGENTS.md`, and `CLAUDE.md` files. |
 
-The plugin also has 3 agents in [`claude/agents/`](claude/agents/). Each
-agent runs one step of a task in a clean context, with a fixed model and
-effort:
+The plugin also has 1 agent in [`claude/agents/`](claude/agents/). It runs one
+axis of a review in a clean context, with a fixed model and effort:
 
 | Agent | Purpose | Model | Effort |
 | ----- | ------- | ----- | ------ |
-| `dotagents:implementer` | Write the production code of a task. | `sonnet` | `high` |
-| `dotagents:tester` | Write the tests of a task after the code exists. | `sonnet` | `medium` |
-| `dotagents:reviewer` | Review a range of two trees, and write the findings as JSON. | `sonnet` | `high` |
+| `dotagents:reviewer` | Review one axis of a change, and write the findings as JSON. | `sonnet` | `high` |
 
 ## Upgrade from 2.x
 

@@ -103,7 +103,7 @@ Only the plugin ships agents. To add an agent, do these steps:
    - `tools`: only the tools that the agent needs, such as
      `Read, Grep, Glob, Bash, Edit, Write`. Leave out `Agent`, so that the
      agent cannot start other agents. A review agent gets no `Edit` or
-     `Write`, and gets `Skill` to run the skill of each lens.
+     `Write`, and gets `Skill` to run the skills of its axis.
 1. Add the agent to the agents tables in the `README.md` and in the
    [design specification](SPEC.md#agents).
 1. Run `npm run lint:content`.

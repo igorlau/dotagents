@@ -31,9 +31,9 @@ lives in the skill where it applies:
 | Validate data at the trust boundary | [`dotagents:implement` TypeScript reference](../../skills/implement/references/typescript.md) |
 | Let the types carry the rules | [`dotagents:implement` TypeScript reference](../../skills/implement/references/typescript.md) |
 | Fix the root cause, and test the premise after two failed fixes | [`dotagents:debug`](../../skills/debug/SKILL.md) |
-| Keep the reader load low | [`dotagents:code-review` maintainability pass](../../skills/code-review/references/maintainability.md) |
-| Model the domain | The maintainability pass |
-| Remove before you add | [`dotagents:spec`](../../skills/spec/SKILL.md), [`dotagents:tickets`](../../skills/tickets/SKILL.md), and the maintainability pass |
+| Keep the reader load low | [`dotagents:code-review` Standards axis](../../skills/code-review/references/standards.md) |
+| Model the domain | The Standards axis |
+| Remove before you add | [`dotagents:spec`](../../skills/spec/SKILL.md), [`dotagents:tickets`](../../skills/tickets/SKILL.md), and the Standards axis |
 | Put a lesson into the structure | [`dotagents:correct`](../../skills/correct/SKILL.md) |
 
 Next: [Make it yours](07-make-it-yours.md).
