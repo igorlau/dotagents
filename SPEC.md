@@ -331,6 +331,7 @@ The following table gives the origin of each skill:
 | `dotagents:prototype` | Copied from `mattpocock/skills` (MIT), adapted |
 | `dotagents:docs-writing` | Original, based on the Google developer documentation style guide (CC BY 4.0) |
 | `dotagents:tickets` | Original, based on `to-tickets` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
+| `dotagents:domain-modeling` | Copied from `mattpocock/skills` (MIT), adapted |
 | `dotagents:grilling` | Copied from `mattpocock/skills` (MIT), adapted |
 | `dotagents:writing-for-agents` | Copied from `mattpocock/skills` (MIT), adapted |
 | `dotagents:debug` | Copied from `mattpocock/skills` as `diagnosing-bugs` (MIT), renamed and adapted, with principles from `pstack` in `cursor/plugins` (MIT) |

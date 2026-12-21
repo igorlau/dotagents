@@ -30,3 +30,11 @@ Facts are your job, never the user's. When a frontier question needs a fact from
 The session is done when the frontier is empty: you visited every branch of the design tree, you looked up every fact, and you assumed nothing in silence. Do not act on the result until the user confirms that you reached a shared understanding.
 
 Base your recommended answers on the conventions of the repository.
+
+## Domain model
+
+Read `.dotagents/domain.md` in the current checkout. In a linked worktree, read it in the main checkout.
+
+- When the first line is `Domain docs: yes`, call `dotagents:domain-modeling` at the start. Keep it active during the session. Settled terms and decisions then reach the glossary and the ADRs.
+- When the first line is `Domain docs: no`, skip it and write nothing to the glossary or the ADRs.
+- When the file is missing or its first line is wrong, do not call it. Tell the user once that `dotagents:setup` records the choice.

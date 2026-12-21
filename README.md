@@ -180,7 +180,7 @@ smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 25 skills in [`skills/`](skills/) and
+The 26 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them:
 
 | Skill | Purpose |
@@ -188,6 +188,7 @@ The 25 skills in [`skills/`](skills/) and
 | `dotagents:implement-spec` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
+| `dotagents:domain-modeling` | Build the glossary and the ADRs of a project while you design, when `.dotagents/domain.md` allows them. |
 | `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
 | `dotagents:tickets` | Split a spec into tickets that each stand alone, with blockers, as sub-issues or local files. |
 | `dotagents:implement` | Write the code of a change or ticket to the standards of the repository and the language. |
