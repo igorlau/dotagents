@@ -3,13 +3,13 @@
 Plan before the code. A question costs one message now, and a wrong guess
 costs a rewrite later.
 
-## Make the idea clear with dot-grilling
+## Make the idea clear with dotagents:grilling
 
-Start [`dot-grilling`](../../skills/dot-grilling/SKILL.md) with the
+Start [`dotagents:grilling`](../../skills/grilling/SKILL.md) with the
 idea, in your own words. Give the goal and how you will know that it works:
 
 ```text
-/dotagents:dot-grilling Export the invoices as CSV. A retry must not write a row twice.
+/dotagents:grilling Export the invoices as CSV. A retry must not write a row twice.
 ```
 
 The agent asks its questions in rounds. Each round has every question that
@@ -17,13 +17,13 @@ your earlier answers make possible, and a recommended answer for each. The
 agent finds the facts in the code itself, and asks you only for decisions.
 Stop when the answers no longer change the plan.
 
-## Plan the steps with dot-plan
+## Plan the steps with dotagents:plan
 
-Start [`dot-plan`](../../skills/dot-plan/SKILL.md) in the same
+Start [`dotagents:plan`](../../skills/plan/SKILL.md) in the same
 conversation:
 
 ```text
-/dotagents:dot-plan
+/dotagents:plan
 ```
 
 The agent first lists the requirements in four categories, each with an ID:
@@ -48,13 +48,13 @@ change makes unnecessary. The agent asks where to write the plan file, with
 `.tmp/plans/<plan-slug>/plan.md` as the default. Approve the plan, or ask
 for changes. After your approval, the agent writes the plan file.
 
-## Split the plan with dot-roadmap
+## Split the plan with dotagents:roadmap
 
 For a plan with more than a few steps, start
-[`dot-roadmap`](../../skills/dot-roadmap/SKILL.md):
+[`dotagents:roadmap`](../../skills/roadmap/SKILL.md):
 
 ```text
-/dotagents:dot-roadmap
+/dotagents:roadmap
 ```
 
 The agent splits the plan into phases, and each phase into task files. Each
@@ -65,7 +65,7 @@ task. Each task names the `FR` and `BR` IDs that it implements. The user
 needs and the non-negotiables apply to every task.
 
 Approve the roadmap. The test cases decide the behavior of each task before
-the code exists, and `dot-testing` writes them as given, so read them with
+the code exists, and `dotagents:testing` writes them as given, so read them with
 care.
 
 Next: [Build a task](04-build.md).

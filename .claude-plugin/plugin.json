@@ -12,9 +12,9 @@
     "./claude/skills/"
   ],
   "agents": [
-    "./claude/agents/dot-implementer.md",
-    "./claude/agents/dot-reviewer.md",
-    "./claude/agents/dot-tester.md"
+    "./claude/agents/implementer.md",
+    "./claude/agents/reviewer.md",
+    "./claude/agents/tester.md"
   ],
   "hooks": "./claude/hooks/hooks.json"
 }

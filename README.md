@@ -11,11 +11,11 @@ Copilot:
 
 | Part | What it installs | Coding agents |
 | ---- | ---------------- | ------------- |
-| Plugin | The skills, `dot-factory`, the agents, and the `check` hook. | Claude Code. The Copilot CLI and VS Code can also load it. |
+| Plugin | The skills, `dotagents:factory`, the agents, and the `check` hook. | Claude Code. The Copilot CLI and VS Code can also load it. |
 | CLI | The always-on rules, the skills for Copilot, and the files of a repository install. | Claude Code and Copilot. |
 
 Plugins cannot ship always-on rules, so every coding agent needs the CLI.
-`dot-factory` and the agents work only in Claude Code.
+`dotagents:factory` and the agents work only in Claude Code.
 
 ## Setup options
 
@@ -82,7 +82,7 @@ To set up Claude Code globally, run these commands in a terminal:
    ```
 
 The plugin skills have the `dotagents:` namespace, such as
-`/dotagents:dot-plan`.
+`/dotagents:plan`.
 
 ## Set up Copilot
 
@@ -93,7 +93,7 @@ command:
 npx --yes @igorlau/dotagents install --agents copilot
 ```
 
-In Copilot, the skills have no namespace, such as `/dot-plan`.
+In Copilot, the skills have no namespace, such as `/plan`.
 
 ## Set up a repository
 
@@ -185,25 +185,25 @@ The 19 skills in [`skills/`](skills/) and
 
 | Skill | Purpose |
 | ----- | ------- |
-| `dot-factory` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
-| `dot-grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
-| `dot-plan` | Plan a change as small, verifiable steps, with requirements and entity schemas. |
-| `dot-roadmap` | Split a plan into phases and tasks that each stand alone. |
-| `dot-implement` | Write the code of a change or roadmap task to the standards of the repository and the language. |
-| `dot-testing` | Write tests with a makeSut factory, alone or after `dot-implement`. |
-| `dot-code-review` | Review a diff for correctness bugs and maintainability problems. |
-| `dot-security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
-| `dot-security-changes` | Check the working-tree changes for security problems. |
-| `dot-ui` | Design and build a web interface, new or in a page that exists, with named rules for color, shape, motion, and effects. |
-| `dot-ux-review` | Review UI code for UX and accessibility rules by reading the code, against the Vercel web interface guidelines. |
-| `dot-ui-review` | Review UI changes visually in a browser against a live preview, or report why the review cannot run. |
-| `dot-comments` | Delete the comments in a diff that no exception protects. |
-| `dot-commit` | Commit changes as small, logical commits. |
-| `dot-debug` | Find the cause of a hard bug with a feedback loop. |
-| `dot-correct` | Change a mistake that agents repeat into a check that prevents it. |
-| `dot-handoff` | Give a summary of a conversation to another agent. |
-| `dot-docs-writing` | Give docs the structure and format of the Google developer documentation style. |
-| `dot-writing-for-agents` | Write skills, `AGENTS.md`, and `CLAUDE.md` files. |
+| `dotagents:factory` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
+| `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
+| `dotagents:plan` | Plan a change as small, verifiable steps, with requirements and entity schemas. |
+| `dotagents:roadmap` | Split a plan into phases and tasks that each stand alone. |
+| `dotagents:implement` | Write the code of a change or roadmap task to the standards of the repository and the language. |
+| `dotagents:testing` | Write tests with a makeSut factory, alone or after `dotagents:implement`. |
+| `dotagents:code-review` | Review a diff for correctness bugs and maintainability problems. |
+| `dotagents:security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
+| `dotagents:security-changes` | Check the working-tree changes for security problems. |
+| `dotagents:ui` | Design and build a web interface, new or in a page that exists, with named rules for color, shape, motion, and effects. |
+| `dotagents:ux-review` | Review UI code for UX and accessibility rules by reading the code, against the Vercel web interface guidelines. |
+| `dotagents:ui-review` | Review UI changes visually in a browser against a live preview, or report why the review cannot run. |
+| `dotagents:comments` | Delete the comments in a diff that no exception protects. |
+| `dotagents:commit` | Commit changes as small, logical commits. |
+| `dotagents:debug` | Find the cause of a hard bug with a feedback loop. |
+| `dotagents:correct` | Change a mistake that agents repeat into a check that prevents it. |
+| `dotagents:handoff` | Give a summary of a conversation to another agent. |
+| `dotagents:docs-writing` | Give docs the structure and format of the Google developer documentation style. |
+| `dotagents:writing-for-agents` | Write skills, `AGENTS.md`, and `CLAUDE.md` files. |
 
 The plugin also has 3 agents in [`claude/agents/`](claude/agents/). Each
 agent runs one step of a task in a clean context, with a fixed model and
@@ -211,15 +211,15 @@ effort:
 
 | Agent | Purpose | Model | Effort |
 | ----- | ------- | ----- | ------ |
-| `dot-implementer` | Write the production code of a task. | `sonnet` | `high` |
-| `dot-tester` | Write the tests of a task after the code exists. | `sonnet` | `medium` |
-| `dot-reviewer` | Review a range of two trees, and write the findings as JSON. | `sonnet` | `high` |
+| `dotagents:implementer` | Write the production code of a task. | `sonnet` | `high` |
+| `dotagents:tester` | Write the tests of a task after the code exists. | `sonnet` | `medium` |
+| `dotagents:reviewer` | Review a range of two trees, and write the findings as JSON. | `sonnet` | `high` |
 
 ## Learn the flow
 
 The skills form one flow: plan the change, split it into tasks, build and
 test each task, then review and commit. The [guide](docs/guide/README.md)
-teaches the flow, with `dot-factory` in Claude Code and by hand in Copilot.
+teaches the flow, with `dotagents:factory` in Claude Code and by hand in Copilot.
 
 ## More information
 

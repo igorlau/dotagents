@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, test } from "node:test";
 import { exists, read, sandbox, write, type Sandbox } from "./helpers.ts";
 
-const GATE = fileURLToPath(new URL("../claude/skills/dot-factory/scripts/gate.mjs", import.meta.url));
+const GATE = fileURLToPath(new URL("../claude/skills/factory/scripts/gate.mjs", import.meta.url));
 const PASS = "node -e \"console.log('passed')\"";
 const FAIL = "node -e \"console.error('failed'); process.exit(1)\"";
 const ROADMAP = "# Roadmap\n\n- [ ] [1.2 Add the thing](01/02-thing.md) (blocked by: none)\n- [ ] [1.3 Next](01/03-next.md)\n";

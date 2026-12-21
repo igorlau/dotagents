@@ -14,9 +14,9 @@ import { headingAnchors, withoutFences } from "./markdown.ts";
 const RULES_CHAR_BUDGET = 8000;
 // A SKILL.md loads in full when its skill runs; conditional content belongs in references/.
 const SKILL_CHAR_BUDGET = 8000;
-// Personal skills win name clashes in Claude Code, so the prefix keeps
-// dotagents skills from hiding a repository's own skills.
-const SKILL_PREFIX = "dot-";
+// A citation `dotagents:<name>` names a catalog entry. The CLI adds the dot- prefix for installs with no namespace.
+const CITATION = /(?<![\w-])dotagents:([a-z0-9]+(?:-[a-z0-9]+)*)/g;
+const MARKERS = new Set(["start", "end"]);
 // Limits from the Agent Skills specification.
 const NAME_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const NAME_MAX = 64;
@@ -34,7 +34,7 @@ const PROSE_PATTERNS: [RegExp, string][] = [
   [/\b(?:leverag\w*|utiliz\w*|delv\w*|pivotal|crucial|showcas\w*|serves? as|stands? as|boasts?)\b/gi, "word that writing.md replaces with a plain word"],
   [/\b(?:paradigms?|ratchet\w*|flywheels?)\b/gi, "metaphor noun that writing.md replaces with a concrete word"],
 ];
-// The word list of dot-docs-writing names the words to avoid.
+// The word list of dotagents:docs-writing names the words to avoid.
 const PROSE_EXEMPT = new Set(["word-list.md"]);
 
 const problems: string[] = [];
@@ -76,7 +76,7 @@ for (const dir of skillDirs) {
   if (!data) continue;
   if (data.name !== name) fail(skillFile, `name "${data.name}" must match the directory name "${name}"`);
   if (!NAME_PATTERN.test(name) || name.length > NAME_MAX) fail(skillFile, `name must be lowercase words joined by hyphens, at most ${NAME_MAX} characters`);
-  if (!name.startsWith(SKILL_PREFIX)) fail(skillFile, `name must start with "${SKILL_PREFIX}"`);
+  if (name.startsWith("dot-")) fail(skillFile, "name must not start with \"dot-\"; the CLI adds the prefix");
   if (!data.description) fail(skillFile, "missing description");
   else if (data.description.length > DESCRIPTION_MAX) fail(skillFile, `description exceeds ${DESCRIPTION_MAX} characters`);
   const userInvoked = data["disable-model-invocation"] === "true";
@@ -111,9 +111,19 @@ const readmeFile = path.join(packageRoot, "README.md");
 const docFiles = [readmeFile, ...["SPEC.md", "CONTRIBUTING.md"].map((name) => path.join(packageRoot, name))];
 if (fs.existsSync(docsDir)) docFiles.push(...markdownFiles(docsDir));
 for (const file of docFiles) checkDoc(file);
+for (const dir of ["rules", "skills", "claude"]) for (const file of markdownFiles(path.join(packageRoot, dir))) checkCitations(file);
+
+/** Fails on a `dotagents:<name>` that is not in the catalog. The block markers are not names. */
+function checkCitations(file: string): void {
+  const text = fs.readFileSync(file, "utf8");
+  const catalog = new Set([...skillNames, ...agentNames]);
+  for (const match of text.matchAll(CITATION)) {
+    if (!catalog.has(match[1]) && !MARKERS.has(match[1])) fail(file, `"${match[0]}" is not a skill or an agent`, lineOf(text, match.index));
+  }
+}
 
 /**
- * Checks a doc's links, that every dot-* name in code or a link target is a real skill or agent,
+ * Checks a doc's links, that every dotagents:<name> citation in code or a link target is a real skill or agent,
  * and that a count before "skills" or "agents" matches the catalog. The README must name every one.
  */
 function checkDoc(file: string): void {
@@ -124,9 +134,9 @@ function checkDoc(file: string): void {
   const named = new Set<string>();
   // Inline code spans and link targets.
   for (const span of text.matchAll(/`[^`\n]+`|\]\([^)\s]+\)/g)) {
-    for (const name of span[0].matchAll(/(?<![\w-])dot-[a-z0-9]+(?:-[a-z0-9]+)*/g)) {
-      named.add(name[0]);
-      if (!catalog.has(name[0])) fail(file, `"${name[0]}" is not a skill or an agent`, lineOf(text, span.index));
+    for (const name of span[0].matchAll(CITATION)) {
+      if (!MARKERS.has(name[1])) named.add(name[1]);
+      if (!catalog.has(name[1]) && !MARKERS.has(name[1])) fail(file, `"${name[0]}" is not a skill or an agent`, lineOf(text, span.index));
     }
   }
   if (file === readmeFile) {

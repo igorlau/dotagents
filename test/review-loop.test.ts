@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, test } from "node:test";
 import { git, read, sandbox, write, type Sandbox } from "./helpers.ts";
 
-const SCRIPT = fileURLToPath(new URL("../claude/skills/dot-factory/scripts/review-loop.mjs", import.meta.url));
+const SCRIPT = fileURLToPath(new URL("../claude/skills/factory/scripts/review-loop.mjs", import.meta.url));
 const BEFORE_FIX = "1\n2\n3\n4\n5\n";
 const AFTER_FIX = "1\nTWO\n3\n4\n5\n6\n7\n";
 
@@ -225,9 +225,9 @@ describe("apply and accept", () => {
     assert.deepEqual(JSON.parse(read(ledger)).entries.map((entry: { status: string }) => entry.status), ["accepted", "accepted"]);
   });
 
-  test("accepts the same finding classes as the dot-code-review class table", () => {
+  test("accepts the same finding classes as the code-review class table", () => {
     const script = fs.readFileSync(SCRIPT, "utf8");
-    const table = fs.readFileSync(fileURLToPath(new URL("../skills/dot-code-review/references/finding-classes.md", import.meta.url)), "utf8");
+    const table = fs.readFileSync(fileURLToPath(new URL("../skills/code-review/references/finding-classes.md", import.meta.url)), "utf8");
 
     const inScript = JSON.parse(/const CLASSES = (\[.*\]);/.exec(script)![1]);
     const inTable = [...table.matchAll(/^\| `([a-z-]+)` \|/gm)].map((match) => match[1]);

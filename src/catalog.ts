@@ -18,6 +18,26 @@ export interface Skill {
 export interface Catalog {
   rules: string;
   skills: Skill[];
+  names: string[];
+}
+
+const PREFIX = "dot-";
+const CITATION = /dotagents:([a-z0-9]+(?:-[a-z0-9]+)*)/g;
+
+export function installedName(name: string): string {
+  return PREFIX + name;
+}
+
+/** Turns each `dotagents:<name>` citation of a catalog name into the prefixed name, for installs with no namespace. */
+export function prefixCitations(text: string, names: string[]): string {
+  return text.replace(CITATION, (citation, name: string) => (names.includes(name) ? installedName(name) : citation));
+}
+
+/** Gives a skill file the prefixed name and citations. */
+export function prefixFile(file: SkillFile, names: string[]): string {
+  const content = prefixCitations(file.content, names);
+  if (file.rel !== "SKILL.md") return content;
+  return content.replace(/^name: (.+)$/m, `name: ${PREFIX}$1`);
 }
 
 export function loadCatalog(root: string = packageRoot): Catalog {
@@ -28,7 +48,14 @@ export function loadCatalog(root: string = packageRoot): Catalog {
     .filter((entry) => entry.isDirectory())
     .map((entry) => loadSkill(path.join(skillsDir, entry.name)))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { rules, skills };
+  return { rules, skills, names: [...skills.map((skill) => skill.name), ...listNames(path.join(root, "claude", "skills"), (entry) => entry.isDirectory()), ...listNames(path.join(root, "claude", "agents"), (entry) => entry.name.endsWith(".md"))] };
+}
+
+function listNames(dir: string, keep: (entry: fs.Dirent) => boolean): string[] {
+  return fs
+    .readdirSync(dir, { withFileTypes: true })
+    .filter(keep)
+    .map((entry) => path.basename(entry.name, ".md"));
 }
 
 // Joins rules/*.md, core first. Headings drop one level because the rules

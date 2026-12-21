@@ -27,13 +27,13 @@ lives in the skill where it applies:
 
 | Principle | Skill |
 | --------- | ----- |
-| Test the behavior, not the implementation | [`dot-testing`](../../skills/dot-testing/SKILL.md) |
-| Validate data at the trust boundary | [`dot-implement` TypeScript reference](../../skills/dot-implement/references/typescript.md) |
-| Let the types carry the rules | [`dot-implement` TypeScript reference](../../skills/dot-implement/references/typescript.md) |
-| Fix the root cause, and test the premise after two failed fixes | [`dot-debug`](../../skills/dot-debug/SKILL.md) |
-| Keep the reader load low | [`dot-code-review` maintainability pass](../../skills/dot-code-review/references/maintainability.md) |
-| Model the domain | [`dot-plan` entity schemas](../../skills/dot-plan/references/entity-schemas.md) and the maintainability pass |
-| Remove before you add | [`dot-plan`](../../skills/dot-plan/SKILL.md), [`dot-roadmap`](../../skills/dot-roadmap/SKILL.md), and the maintainability pass |
-| Put a lesson into the structure | [`dot-correct`](../../skills/dot-correct/SKILL.md) |
+| Test the behavior, not the implementation | [`dotagents:testing`](../../skills/testing/SKILL.md) |
+| Validate data at the trust boundary | [`dotagents:implement` TypeScript reference](../../skills/implement/references/typescript.md) |
+| Let the types carry the rules | [`dotagents:implement` TypeScript reference](../../skills/implement/references/typescript.md) |
+| Fix the root cause, and test the premise after two failed fixes | [`dotagents:debug`](../../skills/debug/SKILL.md) |
+| Keep the reader load low | [`dotagents:code-review` maintainability pass](../../skills/code-review/references/maintainability.md) |
+| Model the domain | [`dotagents:plan` entity schemas](../../skills/plan/references/entity-schemas.md) and the maintainability pass |
+| Remove before you add | [`dotagents:plan`](../../skills/plan/SKILL.md), [`dotagents:roadmap`](../../skills/roadmap/SKILL.md), and the maintainability pass |
+| Put a lesson into the structure | [`dotagents:correct`](../../skills/correct/SKILL.md) |
 
 Next: [Make it yours](07-make-it-yours.md).

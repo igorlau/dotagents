@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { apply, type ApplyOptions, type ApplyResult } from "./apply.ts";
 import { readBlock } from "./blocks.ts";
-import { loadCatalog, loadScaffold } from "./catalog.ts";
+import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
 import { repoRoot } from "./git.ts";
 import {
   fromStored,
@@ -85,7 +85,7 @@ function plan(scope: Scope, agents: Agent[], options: ApplyOptions, uninstall: b
   const catalog = loadCatalog();
   const ops = uninstall ? [] : planInstall(catalog, scope.mode, agents, scope.root, pending);
   const result = apply(ops, fromStored(previous?.entries ?? [], scope.root), options);
-  const skills = uninstall ? (previous?.skills ?? []) : catalog.skills.map((skill) => skill.name);
+  const skills = uninstall ? (previous?.skills ?? []) : catalog.skills.map((skill) => installedName(skill.name));
   return { result, skills };
 }
 
@@ -309,7 +309,7 @@ export function dotagentsPluginInstalled(): boolean {
 }
 
 export function list(): void {
-  for (const skill of loadCatalog().skills) log(`${skill.name}\n  ${skill.description}`);
+  for (const skill of loadCatalog().skills) log(`${installedName(skill.name)}\n  ${skill.description}`);
 }
 
 /** The user's settings. The plugin's `claude/hooks/check.mjs` reads `checkRepos` from the same file. */

@@ -3,13 +3,13 @@
 Change the workflow when it fails you. Put each lesson where the agent
 cannot skip it: in the code, the types, the checks, or a skill.
 
-## Stop a repeated mistake with dot-correct
+## Stop a repeated mistake with dotagents:correct
 
 When an agent makes the same mistake again, start
-[`dot-correct`](../../skills/dot-correct/SKILL.md) with the mistake:
+[`dotagents:correct`](../../skills/correct/SKILL.md) with the mistake:
 
 ```text
-/dotagents:dot-correct The agents add `as` casts to API responses again and again.
+/dotagents:correct The agents add `as` casts to API responses again and again.
 ```
 
 The agent names the class of mistake, then picks the highest level that can
@@ -48,7 +48,7 @@ come first in the always-on rules, so your skills and your `AGENTS.md`
 change how the dotagents skills work there.
 
 To write a skill or an `AGENTS.md`, start
-[`dot-writing-for-agents`](../../skills/dot-writing-for-agents/SKILL.md).
+[`dotagents:writing-for-agents`](../../skills/writing-for-agents/SKILL.md).
 To add a skill to dotagents itself, see
 [Add a skill](../../CONTRIBUTING.md#add-a-skill).
 

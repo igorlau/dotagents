@@ -50,7 +50,7 @@ directories. The Used by column shows who reads each directory:
 | ---- | ------- | ------- |
 | `.claude-plugin/plugin.json` | The plugin manifest | The plugin |
 | `skills/` | Portable skills, for Claude Code and Copilot | The plugin and the CLI |
-| `claude/skills/` | Skills for Claude Code only, such as `dot-factory` | The plugin |
+| `claude/skills/` | Skills for Claude Code only, such as `dotagents:factory` | The plugin |
 | `claude/agents/` | Agents | The plugin |
 | `claude/hooks/` | `hooks.json`, the hook scripts, and `repo-commands.mjs` | The plugin |
 | `rules/` | Always-on rules | The CLI |
@@ -65,13 +65,13 @@ repository root, next to `plugin.json`, and points to `./`.
 
 To add a skill, do these steps:
 
-1. Read the `dot-writing-for-agents` skill.
+1. Read the `dotagents:writing-for-agents` skill.
 1. Pick the directory. Use `skills/` for a skill that works in Claude Code
    and in Copilot. Use `claude/skills/` for a skill that needs Claude Code,
    such as a skill that starts a plugin agent. The CLI installs only
    `skills/`.
 1. Create `SKILL_NAME/SKILL.md` in that directory. Replace `SKILL_NAME` with
-   a name in lowercase words joined by hyphens, with the `dot-` prefix. The
+   a name in lowercase words joined by hyphens, with no prefix. The
    `name` field in the frontmatter must be the same name, and the name must
    not be in the other directory.
 1. Keep `SKILL.md` within 8,000 characters. Keep only what applies on every
@@ -88,13 +88,13 @@ To add a skill, do these steps:
 Only the plugin ships agents. To add an agent, do these steps:
 
 1. Create `claude/agents/AGENT_NAME.md`. Replace `AGENT_NAME` with a name
-   with the `dot-` prefix. The `name` field in the frontmatter must be the
+   with no prefix. The `name` field in the frontmatter must be the
    same name.
 1. Give the agent a `description` that says when to use it.
 1. Add `./claude/agents/AGENT_NAME.md` to `agents` in
    `.claude-plugin/plugin.json`.
 1. To preload skills, list them in the `skills` field with the plugin
-   namespace, such as `dotagents:dot-testing`. Claude Code loads a bare name
+   namespace, such as `dotagents:testing`. Claude Code loads a bare name
    from `~/.claude/skills/` first. A skill that sets
    `disable-model-invocation` cannot load into an agent.
 1. Set these 3 fields. `npm run lint:content` fails an agent without them:
@@ -124,7 +124,7 @@ load this file. To add a hook, do these steps:
    untrusted.
 1. To find the check or the test command of the repository, import
    `checkCommand` or `testCommand` from `claude/hooks/repo-commands.mjs`.
-   The Gate script of `dot-factory` uses the same module.
+   The Gate script of `dotagents:factory` uses the same module.
 1. Make sure that the hook cannot loop. For example, `check.mjs` allows the
    second stop, and shows the user a warning instead.
 1. For an event of Claude Code only, such as `SubagentStop`, make sure that

@@ -4,7 +4,7 @@ dotagents includes content from the following projects.
 
 ## mattpocock/skills
 
-The `dot-debug`, `dot-grilling`, `dot-handoff`, and `dot-writing-for-agents`
+The `dotagents:debug`, `dotagents:grilling`, `dotagents:handoff`, and `dotagents:writing-for-agents`
 skills come from [mattpocock/skills](https://github.com/mattpocock/skills).
 The project is licensed under the MIT License:
 
@@ -64,16 +64,16 @@ SOFTWARE.
 
 ## cursor/plugins pstack
 
-The `dot-comments` and `dot-correct` skills, the comment policy in
+The `dotagents:comments` and `dotagents:correct` skills, the comment policy in
 `rules/comments.md`, and the word and format rules in
 `rules/writing.md` come from the
 `pstack` plugin in [cursor/plugins](https://github.com/cursor/plugins). The
-behavior test principle in the `dot-testing` skill, the rule to put
-removals first in the `dot-plan` and `dot-roadmap` skills, the domain model rules
-in `dot-plan`, the reader load, domain model, and scope rules in the
-maintainability pass of `dot-code-review`, the root cause and premise rules
-in `dot-debug`, and parts of the TypeScript
-reference in `dot-implement` come from pstack's principle skills and its
+behavior test principle in the `dotagents:testing` skill, the rule to put
+removals first in the `dotagents:plan` and `dotagents:roadmap` skills, the domain model rules
+in `dotagents:plan`, the reader load, domain model, and scope rules in the
+maintainability pass of `dotagents:code-review`, the root cause and premise rules
+in `dotagents:debug`, and parts of the TypeScript
+reference in `dotagents:implement` come from pstack's principle skills and its
 `typescript-best-practices` skill.
 The project
 is licensed under the MIT License:
@@ -104,7 +104,7 @@ SOFTWARE.
 
 ## cursor/plugins cursor-team-kit
 
-The maintainability pass of the `dot-code-review` skill is adapted from the
+The maintainability pass of the `dotagents:code-review` skill is adapted from the
 `thermo-nuclear-code-quality-review` skill of the `cursor-team-kit` plugin in
 [cursor/plugins](https://github.com/cursor/plugins). The plugin
 is licensed under the MIT License:
@@ -135,7 +135,7 @@ SOFTWARE.
 
 ## Google developer documentation style guide
 
-The `dot-docs-writing` skill is adapted from the
+The `dotagents:docs-writing` skill is adapted from the
 [Google developer documentation style guide](https://developers.google.com/style)
 by Google, licensed under the
 [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).
@@ -143,7 +143,7 @@ The content was condensed, reorganized, and reworded for coding agents.
 
 ## cloudflare/security-audit-skill
 
-The `dot-security-audit` skill and its `references/` come from the
+The `dotagents:security-audit` skill and its `references/` come from the
 `security-audit` skill in
 [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill).
 The project is licensed under the MIT License:
@@ -174,7 +174,7 @@ SOFTWARE.
 
 ## vercel-labs/web-interface-guidelines
 
-The `dot-ux-review` skill reads
+The `dotagents:ux-review` skill reads
 `references/web-interface-guidelines.md`, a copy of `command.md` from
 [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines).
 The project is licensed under the MIT License:
@@ -205,7 +205,7 @@ SOFTWARE.
 
 ## OneRedOak/claude-code-workflows
 
-The `dot-ui-review` skill is a rewrite of the `design-review` workflow in
+The `dotagents:ui-review` skill is a rewrite of the `design-review` workflow in
 [OneRedOak/claude-code-workflows](https://github.com/OneRedOak/claude-code-workflows).
 The project is licensed under the MIT License:
 
@@ -235,7 +235,7 @@ SOFTWARE.
 
 ## heydamir/unslop
 
-Part of the rules in the `dot-ui` skill are adapted from
+Part of the rules in the `dotagents:ui` skill are adapted from
 [unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky
 ([@heydamir](https://x.com/heydamir)), licensed under the
 [Creative Commons Attribution 4.0 License](https://creativecommons.org/licenses/by/4.0/).

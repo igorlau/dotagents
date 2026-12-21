@@ -1,7 +1,7 @@
 # Install dotagents
 
-dotagents has two parts. The plugin has the skills, `dot-factory`, the
-agents, and the `check` hook. Claude Code gets `dot-factory` and the agents
+dotagents has two parts. The plugin has the skills, `dotagents:factory`, the
+agents, and the `check` hook. Claude Code gets `dotagents:factory` and the agents
 only through the plugin. The CLI installs the always-on rules for both coding
 agents, and the skills for Copilot. Plugins cannot ship always-on rules, so
 every coding agent needs the CLI.
@@ -67,7 +67,7 @@ To install for Claude Code, run these commands in a terminal:
    ```
 
 The plugin skills have the `dotagents:` namespace, such as
-`/dotagents:dot-plan`. Each commit is a new plugin version, because
+`/dotagents:plan`. Each commit is a new plugin version, because
 `plugin.json` has no version.
 
 ### Install for Copilot
@@ -78,8 +78,8 @@ To install the rules and the skills, run the following command:
 npx --yes @igorlau/dotagents install --agents copilot
 ```
 
-In Copilot, the skills have no namespace, such as `/dot-plan`. The CLI does
-not install `dot-factory`, and Copilot does not start the dotagents agents.
+In Copilot, the skills have no namespace, such as `/plan`. The CLI does
+not install `dotagents:factory`, and Copilot does not start the dotagents agents.
 In Copilot, run each step of the flow yourself, in the main session.
 
 The Copilot CLI and VS Code can also load the plugin. If you install both
