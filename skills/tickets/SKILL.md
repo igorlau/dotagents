@@ -98,12 +98,12 @@ Done when every story belongs to at least one ticket or to the out-of-scope list
 
 Publish the tickets in dependency order, blockers first, so that each blocker has its identifier.
 
-**GitHub mode**: create one issue for each ticket, with the shape above as its body. Make each issue a sub-issue of the spec issue. Set each blocker as a native blocking edge, not as text. The REST endpoints for sub-issues and dependencies take the issue id, which `gh api repos/<owner>/<repo>/issues/<number> --jq .id` prints. Apply the `ready-for-agent` label when the repository has it. Do not close or change the spec issue.
+**GitHub mode**: create one issue for each ticket, with the shape above as its body. Make each issue a sub-issue of the spec issue. Set each blocker as a native blocking edge, not as text. Use the `sub_issues` and `dependencies/blocked_by` endpoints of `gh api`. They take the issue id, which `gh api repos/<owner>/<repo>/issues/<number> --jq .id` prints. Apply the `ready-for-agent` label when the repository has it. Leave the spec issue as it is.
 
-**Local mode**: write each ticket to `.dotagents/specs/<slug>/tickets/NN-<ticket-slug>.md`, where `<slug>` is the folder of the spec and `NN` counts from `01` in dependency order. Start the file with the title and a `Status: open` line, then the shape above. Name each blocker by its file. When a file exists, stop and ask the user whether to replace it.
+**Local mode**: write each ticket to `.dotagents/specs/<slug>/tickets/NN-<ticket-slug>.md`, where `<slug>` is the folder of the spec and `NN` counts from `01` in dependency order. Start the file with the title and a `Status: open` line, then the shape above. The `Status` value is `open`, `merged`, or `done`. Name each blocker by its file. When a file exists, stop and ask the user whether to replace it.
 
 Done when every ticket exists. Tell the user the issue numbers or the paths, and the tickets that can start now.
 
-## Blockers
+## Blocker rule
 
-A blocker is **satisfied** when its ticket is `merged` or `done`, or when its commit is in the current branch. A ticket can start when all its blockers are satisfied. The skills that build tickets read this rule.
+A blocker is **satisfied** when its ticket is `merged` or `done`, or when its commit is in the current branch. A ticket can start when all its blockers are satisfied. The skills that build tickets read this rule. `merged` means the change is merged and not yet in production. `done` means the change is in production.

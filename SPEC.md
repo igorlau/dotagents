@@ -80,7 +80,7 @@ one Claude Code session. See decision 23.
 - A `spike` builds a prototype, writes `spike.md`, and stashes the prototype.
   It has no Gate and no review.
 - The other tracks write `research.md`, grill the open decisions, and write
-  the spec with `dotagents:tickets`. The `bug` and `small` tracks have one task.
+  the spec into a roadmap. The `bug` and `small` tracks have one task.
   The `bug` track writes a failing test first with `dotagents:debug`.
 - The run stops for the user at the spec approval and at the final report,
   and also at each escalation.

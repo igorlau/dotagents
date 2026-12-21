@@ -68,8 +68,8 @@ word. The following table gives the tracks:
 A run stops for you at 2 points:
 
 1. The spec approval. The spec comes from
-   [`dotagents:tickets`](../../skills/tickets/SKILL.md), with the stories,
-   the tickets, and their test cases.
+   the roadmap, with the requirements, the phases, the tasks, and their test
+   cases.
 1. The final report. All changes are staged, and `report.md` lists each task,
    the findings, and the accepted risks. The run never commits.
 
