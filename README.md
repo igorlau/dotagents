@@ -6,8 +6,7 @@ steps, verify each step, review the result, and ask for your decision.
 
 ## How dotagents is delivered
 
-dotagents has two parts. You need both in Claude Code, and only the CLI in
-Copilot:
+dotagents has two parts. Claude Code needs both. Copilot needs only the CLI.
 
 | Part | What it installs | Coding agents |
 | ---- | ---------------- | ------------- |
@@ -17,51 +16,12 @@ Copilot:
 Plugins cannot ship always-on rules, so every coding agent needs the CLI.
 `dotagents:implement-spec` and the agents work only in Claude Code.
 
-## Install options
+## 1. Install
 
-You pick a coding agent and a scope. The scope is global or repository:
+<details>
+<summary><b>Claude Code</b></summary>
 
-- A global install covers every project on your computer, and writes
-  nothing to your repositories. Use it for team repositories too.
-- A repository install writes the skills and rules into one repository that
-  you own. Commit the files, so collaborators get them without the plugin or
-  the CLI.
-
-The following table shows where each install puts the skills and the rules:
-
-| Scope | Claude Code | Copilot |
-| ----- | ----------- | ------- |
-| Global | Skills from the plugin. Rules in `~/.claude/rules/dotagents.md`. | Skills in `~/.agents/skills/`. Rules in a block of `~/.copilot/copilot-instructions.md`. |
-| Repository | Skills in `.claude/skills/`. Rules in `.claude/rules/dotagents.md`, or in a block of `AGENTS.md`. | Skills in `.agents/skills/`. Rules in a block of `AGENTS.md`. |
-
-A repository install already gives Claude Code the skills. If you also have
-the plugin, Claude Code lists each skill twice.
-
-## Run the CLI
-
-The CLI needs Node.js 20 or later. `npx` runs it without an install:
-
-```bash
-npx --yes @igorlau/dotagents
-```
-
-With no command, the CLI opens a wizard in a terminal. The wizard asks for
-your coding agents and the scope. For a global install with Claude Code, it
-offers to install the plugin. It writes nothing before you confirm.
-
-To run `dotagents` as a command in any terminal, install the CLI globally:
-
-```bash
-npm install --global @igorlau/dotagents
-```
-
-In scripts and CI, use the commands with flags, such as
-`--agents claude`. Without a terminal, no wizard opens. For all flags and
-wizard questions, see [Install dotagents](docs/guide/01-install.md).
-
-## Install in Claude Code
-
-To set up Claude Code globally, run these commands in a terminal:
+Run these commands in a terminal:
 
 1. Add the marketplace:
 
@@ -84,24 +44,72 @@ To set up Claude Code globally, run these commands in a terminal:
 The plugin skills have the `dotagents:` namespace, such as
 `/dotagents:spec`.
 
-## Install in Copilot
+</details>
 
-To install the rules and the skills for Copilot globally, run the following
-command:
+<details>
+<summary><b>GitHub Copilot</b> (CLI and VS Code)</summary>
+
+Run this command in a terminal:
 
 ```bash
 npx --yes @igorlau/dotagents install --agents copilot
 ```
 
-In Copilot, the skills have no namespace, so each name has the `dot-`
-prefix, such as `/dot-spec`.
+Copilot has no skill namespace, so each skill name has the `dot-` prefix,
+such as `/dot-spec`.
 
-## Set up a repository
+</details>
 
-To record how a repository works, start `dotagents:setup` in Claude Code, or
-`dot-setup` in Copilot. It writes the `.dotagents/` configuration, in GitHub
-mode or in local mode. The other skills read it. Then run these commands
-inside the repository:
+<details>
+<summary><b>Install scope</b> (global or repository)</summary>
+
+A global install covers every project on your computer, and writes nothing
+to your repositories. Use it for team repositories too.
+
+A repository install writes the skills and rules into one repository that
+you own. Commit the files, so collaborators get them without the plugin or
+the CLI.
+
+| Scope | Claude Code | Copilot |
+| ----- | ----------- | ------- |
+| Global | Skills from the plugin. Rules in `~/.claude/rules/dotagents.md`. | Skills in `~/.agents/skills/`. Rules in a block of `~/.copilot/copilot-instructions.md`. |
+| Repository | Skills in `.claude/skills/`. Rules in `.claude/rules/dotagents.md`, or in a block of `AGENTS.md`. | Skills in `.agents/skills/`. Rules in a block of `AGENTS.md`. |
+
+A repository install already gives Claude Code the skills. If you also have
+the plugin, Claude Code lists each skill twice.
+
+</details>
+
+<details>
+<summary><b>Run the CLI</b></summary>
+
+The CLI needs Node.js 20 or later. `npx` runs it without an install:
+
+```bash
+npx --yes @igorlau/dotagents
+```
+
+With no command, the CLI opens a wizard in a terminal. The wizard asks for
+your coding agents and the scope. For a global install with Claude Code, it
+offers to install the plugin. It writes nothing before you confirm.
+
+To run `dotagents` as a command in any terminal, install the CLI globally:
+
+```bash
+npm install --global @igorlau/dotagents
+```
+
+In scripts and CI, use the commands with flags, such as `--agents claude`.
+Without a terminal, no wizard opens. For all flags and wizard questions, see
+[Install dotagents](docs/guide/01-install.md).
+
+</details>
+
+## 2. Set up a repository
+
+Start `dotagents:setup` in Claude Code, or `dot-setup` in Copilot. It writes
+the `.dotagents/` configuration, in GitHub mode or in local mode, and the
+other skills read it. Then run these commands inside the repository:
 
 | Command | Effect |
 | ------- | ------ |
@@ -113,25 +121,76 @@ Run `scaffold` before `init`. `init` adds a block to `AGENTS.md`, and
 `scaffold` does not overwrite an `AGENTS.md` that exists.
 
 The `check` hook runs the `check` script of the repository at the end of
-each turn that changes files. The hook runs only in a repository that you
-enable, because the script is code of the repository.
+each turn that changes files. It runs only in a repository that you enable,
+because the script is code of the repository.
 
-## Update dotagents
+## 3. Update
 
-To update the plugin, run these commands, then restart Claude Code:
+The plugin and the CLI update separately. Update both, in this order, then
+restart Claude Code:
+
+1. Run `npx --yes @igorlau/dotagents doctor` to see the installed versions
+   and any problem.
+1. Update the plugin.
+1. Update the CLI rules and skills.
+1. Run `doctor` again. It must print "No problems found."
+
+<details>
+<summary><b>Plugin</b> (Claude Code)</summary>
 
 ```bash
 claude plugin marketplace update dotagents
 claude plugin update dotagents@dotagents
 ```
 
-The plugin has no fixed version, so each commit to `main` is a new plugin
-version. To update the rules and the CLI skills, run
-`npx --yes @igorlau/dotagents self-update`.
+The plugin has a fixed version. Claude Code updates it only when a new
+release is out, so a commit to `main` does not reach you before a release.
+If the second command reports no change, run the first command again, then
+restart Claude Code.
 
-## Remove dotagents
+</details>
 
-To remove dotagents, run these commands in a terminal:
+<details>
+<summary><b>CLI</b> (rules and Copilot skills)</summary>
+
+```bash
+npx --yes @igorlau/dotagents self-update
+```
+
+`self-update` fetches the latest release and runs `update`. A CLI that you
+installed with `npm install --global` updates itself first. `update` applies
+the catalog of the new version to the global install, and to the install of
+the repository that you run it in.
+
+To see the changes first, add `--dry-run`. dotagents does not overwrite a
+file that you changed or that it did not write. To overwrite the file, add
+`--force`.
+
+</details>
+
+<details>
+<summary><b>Repository installs</b></summary>
+
+Run `self-update` inside the repository, then review and commit the changed
+files, so collaborators get the update. A collaborator who uses the plugin
+updates it with the plugin commands above.
+
+</details>
+
+<details>
+<summary><b>Major versions</b></summary>
+
+Read the [Upgrade from 2.x](#upgrade-from-2x) table before you update across
+a major version. A major version can rename or remove skills, and old names
+have no alias. After the update, run `dotagents:setup` once in each
+repository.
+
+</details>
+
+## 4. Remove
+
+<details>
+<summary><b>Uninstall dotagents</b></summary>
 
 1. Uninstall the Claude Code plugin:
 
@@ -155,10 +214,14 @@ To remove dotagents, run these commands in a terminal:
    confirmation. To remove a repository install, run the command in that
    repository.
 
-## Commands
+</details>
 
-The following table gives a summary of the CLI commands. For the options,
-run `dotagents --help`:
+## Reference
+
+<details>
+<summary><b>CLI commands</b></summary>
+
+For the options, run `dotagents --help`.
 
 | Command | Description |
 | ------- | ----------- |
@@ -173,11 +236,10 @@ run `dotagents --help`:
 | `list` | List the skills. |
 | `uninstall` | Remove everything that dotagents installed. |
 
-dotagents does not overwrite a file that you changed or that it did not
-write. To overwrite the file, add `--force`. To see the changes first, add
-`--dry-run`.
+</details>
 
-## What is included
+<details>
+<summary><b>Skills</b> (29)</summary>
 
 The always-on rules in [`rules/`](rules/) cover working agreements, the
 smallest complete change from
@@ -188,7 +250,7 @@ The 29 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them, or when you
 start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 `dotagents:improve-codebase-architecture`, `dotagents:retro`,
-`dotagents:wayfinder`, and `dotagents:implement-spec`:
+`dotagents:wayfinder`, and `dotagents:implement-spec`.
 
 | Skill | Purpose |
 | ----- | ------- |
@@ -222,12 +284,19 @@ start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 | `dotagents:docs-writing` | Give docs the structure and format of the Google developer documentation style. |
 | `dotagents:writing-for-agents` | Write skills, `AGENTS.md`, and `CLAUDE.md` files. |
 
-The plugin also has 1 agent in [`claude/agents/`](claude/agents/). It runs one
-axis of a review in a clean context, with a fixed model and effort:
+</details>
+
+<details>
+<summary><b>Agent</b> (1)</summary>
+
+The plugin has 1 agent in [`claude/agents/`](claude/agents/). It runs one
+axis of a review in a clean context, with a fixed model and effort.
 
 | Agent | Purpose | Model | Effort |
 | ----- | ------- | ----- | ------ |
 | `dotagents:reviewer` | Review one axis of a change, and write the findings as JSON. | `sonnet` | `high` |
+
+</details>
 
 ## Upgrade from 2.x
 
@@ -236,6 +305,9 @@ new flow replaces. Old names have no alias. If your own files cite an old
 name, such as `dot-plan`, edit them by hand. In 2.x, the plugin gave each
 skill the prefix `dot-` after its namespace, and Copilot used the name
 with the prefix.
+
+<details>
+<summary><b>Renamed and removed skills</b></summary>
 
 | In 2.x | In 3.0 |
 | ------ | ------ |
@@ -247,6 +319,8 @@ with the prefix.
 | `dot-walkthrough-branch`, `dot-walkthrough-changes` | Removed. Use `dotagents:explain-with-diagrams`. |
 | `dot-implementer`, `dot-tester` (agents) | Removed. `dotagents:implement` writes the code and the tests. |
 | `dot-reviewer` (agent) | Renamed to `dotagents:reviewer`. It reviews one axis. |
+
+</details>
 
 New in 3.0: `dotagents:setup`, `dotagents:domain-modeling`, `dotagents:spec`,
 `dotagents:tickets`, `dotagents:pr`, `dotagents:close-pr`,

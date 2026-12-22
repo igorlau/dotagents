@@ -152,10 +152,11 @@ load this file. To add a hook, do these steps:
 
 ## Plugin version
 
-`plugin.json` has no `version` field. Without a version, Claude Code
-versions the plugin by commit, so every push to `main` reaches users. With a
-fixed version, Claude Code skips updates until the version changes.
-`npm run lint:content` fails when `plugin.json` has a version.
+`plugin.json` has a `version` field that equals the `version` of
+`package.json`. With a fixed version, Claude Code skips updates until the
+version changes, so a push to `main` does not reach users until a release.
+Release-please bumps both files in the release pull request.
+`npm run lint:content` fails when the two versions differ.
 
 ## Change the rules
 

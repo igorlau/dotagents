@@ -196,8 +196,8 @@ function checkManifests(): string | undefined {
   const entry = marketplace.plugins?.find((candidate: { source?: string }) => candidate.source === "./");
   if (!entry) fail(marketplaceFile, "no plugin entry whose source is ./");
   else if (entry.name !== plugin.name) fail(marketplaceFile, `plugin name "${entry.name}" must match plugin.json name "${plugin.name}"`);
-  // Claude Code skips updates while the version stays the same; without one, it versions by commit.
-  if ("version" in plugin) fail(pluginFile, "remove \"version\", so Claude Code updates the plugin on every commit");
+  const packageVersion = readJson(path.join(packageRoot, "package.json"))?.version;
+  if (plugin.version !== packageVersion) fail(pluginFile, `"version" must equal the package.json version "${packageVersion}"`);
   const listed = [...(Array.isArray(plugin.agents) ? plugin.agents : [])].sort();
   const expected = fs.readdirSync(agentsDir).filter((name) => name.endsWith(".md")).sort().map((name) => `./${path.relative(packageRoot, path.join(agentsDir, name))}`);
   if (JSON.stringify(listed) !== JSON.stringify(expected)) fail(pluginFile, `"agents" must list exactly ${JSON.stringify(expected)}`);

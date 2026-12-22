@@ -1,5 +1,6 @@
 {
   "name": "dotagents",
+  "version": "3.0.0",
   "description": "Skills, agents, and hooks for a planned, tested, and reviewed coding workflow.",
   "author": {
     "name": "igorlau"
