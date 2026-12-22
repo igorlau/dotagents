@@ -62,6 +62,21 @@ These smells apply when the repository documents nothing about them. Each one is
 - Message chains: a long `a.b().c().d()` walk that the caller must not depend on. Hide the walk behind one method.
 - Refused bequest: a subclass that ignores or overrides most of what it inherits. Use composition.
 
+## Reduction
+
+Look for lines that the change can delete without a loss of behavior. For each one, count the lines that the fix removes, and put the count in the `cost`. Report each one as `medium`, or as `low` when the saving is under 5 lines. Use the class in parentheses.
+
+- Dead code that the diff adds or leaves behind: unused functions, exports, parameters, branches, and flags (`dead-code`).
+- Copied logic in the diff, or logic that a function of the codebase already has (`duplication`).
+- Code that restates the platform, the language, or an installed dependency: a hand-written helper for what the standard library does (`complexity`).
+- Layers, options, and parameters that only one caller uses, or that no caller sets (`complexity`).
+- A test that no change of the code can fail: it asserts a mock, a constant, or the language, or it has no assertion (`test-redundancy`).
+- Two tests that fail for the same change, such as the same case with a different name, or a case that a broader test already covers. Keep the one that names the behavior (`test-redundancy`).
+- A test of a private detail, which breaks when the code is refactored and the behavior stays the same (`test-redundancy`).
+- Test setup and fixtures that repeat in each case. Move them to the factory of the suite (`duplication`).
+
+Do not report a test that covers an edge case, an error path, or a bug that was fixed. Check that no other test covers a behavior before you call a test redundant, and name the test that covers it.
+
 ## Comments
 
 Run step 1 of the `dotagents:comments` skill on the diff. Report each Delete, Reshape, and Encode flag as a `low` finding with the class `comment`, with the change that the flag proposes. Do not apply the flags.
@@ -73,7 +88,7 @@ Run step 1 of the `dotagents:comments` skill on the diff. Report each Delete, Re
 
 When a skill is missing, add its lens to `skipped` with the reason.
 
-Done when you checked the diff against each section of this file.
+Done when you checked the diff against each section of this file, including the Reduction section.
 
 ## Example phrases
 

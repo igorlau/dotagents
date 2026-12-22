@@ -10,7 +10,7 @@ Review the change on three axes, and give one report that shows the axes side by
 | Axis | Question | Reference | Model | Effort |
 | ---- | -------- | --------- | ----- | ------ |
 | Correctness | Does the change behave wrongly in production? | [`correctness.md`](references/correctness.md) | `opus` | `high` |
-| Standards | Does the change follow the standards of the repository, and keep the code easy to change? | [`standards.md`](references/standards.md) | `sonnet` | `high` |
+| Standards | Does the change follow the standards of the repository, and keep the code easy to change and small? | [`standards.md`](references/standards.md) | `sonnet` | `high` |
 | Spec | Does the change do what the spec and the ticket ask, and no more? | [`spec.md`](references/spec.md) | `sonnet` | `high` |
 
 Code that follows a repository convention is not a finding, even when general practice differs. Code that breaks one is a finding.

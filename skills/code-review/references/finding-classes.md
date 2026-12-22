@@ -15,6 +15,7 @@ Give each finding exactly one class from this list, and one severity. Pick the c
 | `performance` | Needless work, sequential work that can run in parallel, or a cost that grows with the input. |
 | `security` | A vulnerability: injection, a missing authorization check, a secret in code or logs, or path traversal. |
 | `test-gap` | Changed behavior has no test that fails when the change is wrong. |
+| `test-redundancy` | A test that no code change can fail, that repeats another test, or that checks a private detail. |
 | `duplication` | Copied logic, or a new helper next to an existing one that does the same job. |
 | `naming` | A name that does not say what the code does. |
 | `complexity` | Extra branches, layers, wrappers, or state that a simpler structure removes. |
