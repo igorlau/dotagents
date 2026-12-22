@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.1.0](https://github.com/igorlau/dotagents/compare/v3.0.0...v3.1.0) (2026-12-22)
+
+
+### Features
+
+* **plugin:** add a version that release-please bumps ([cb37b85](https://github.com/igorlau/dotagents/commit/cb37b8511c024a9f8b5daad58a3356ed8fbeb2c8))
+* **plugin:** add a version that release-please bumps ([f783db8](https://github.com/igorlau/dotagents/commit/f783db8302df2c5523122fdd6f1e42fb52443ab1))
+
+
+### Bug Fixes
+
+* **plugin:** match the 3.0.0 release ([9ba9f95](https://github.com/igorlau/dotagents/commit/9ba9f9586126b3510bd9bd78c855637936c5f96f))
+
 ## [3.0.0](https://github.com/igorlau/dotagents/compare/v2.3.0...v3.0.0) (2026-12-22)
 
 
