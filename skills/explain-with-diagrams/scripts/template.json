@@ -1,0 +1,236 @@
+{
+  "records": [
+    {
+      "gridSize": 10,
+      "id": "document:document",
+      "meta": {},
+      "name": "",
+      "typeName": "document"
+    }
+  ],
+  "samples": {
+    "arrow": {
+      "id": "shape:0-a0",
+      "index": "a2uP0G",
+      "isLocked": false,
+      "meta": {},
+      "opacity": 1,
+      "parentId": "page:page",
+      "props": {
+        "arrowheadEnd": "arrow",
+        "arrowheadStart": "none",
+        "bend": 0,
+        "color": "black",
+        "dash": "draw",
+        "elbowMidPoint": 0.5,
+        "end": {
+          "x": 2,
+          "y": 0
+        },
+        "fill": "none",
+        "font": "sans",
+        "kind": "arc",
+        "labelColor": "black",
+        "labelPosition": 0.5,
+        "richText": {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "then",
+                  "type": "text"
+                }
+              ],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "scale": 1,
+        "size": "s",
+        "start": {
+          "x": 0,
+          "y": 0
+        }
+      },
+      "rotation": 0,
+      "type": "arrow",
+      "typeName": "shape",
+      "x": 0,
+      "y": 0
+    },
+    "binding": {
+      "fromId": "shape:0-a1",
+      "id": "binding:XC3YwqyOBk9_0n4HvfY9I",
+      "meta": {},
+      "props": {
+        "isExact": false,
+        "isPrecise": false,
+        "normalizedAnchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "snap": "none",
+        "terminal": "start"
+      },
+      "toId": "shape:0-s2",
+      "type": "arrow",
+      "typeName": "binding"
+    },
+    "geo": {
+      "id": "shape:0-s1",
+      "index": "a1gxM",
+      "isLocked": false,
+      "meta": {},
+      "opacity": 1,
+      "parentId": "page:page",
+      "props": {
+        "align": "middle",
+        "color": "black",
+        "dash": "draw",
+        "fill": "none",
+        "flipX": false,
+        "flipY": false,
+        "font": "sans",
+        "geo": "rectangle",
+        "growY": 0,
+        "h": 90,
+        "labelColor": "black",
+        "richText": {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "1. Rename directories",
+                  "type": "text"
+                }
+              ],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "scale": 1,
+        "size": "s",
+        "url": "",
+        "verticalAlign": "middle",
+        "w": 220
+      },
+      "rotation": 0,
+      "type": "geo",
+      "typeName": "shape",
+      "x": 0,
+      "y": 0
+    },
+    "note": {
+      "id": "shape:xqbEvDiOROPuS0ctR3oZf",
+      "index": "aBDEE",
+      "isLocked": false,
+      "meta": {},
+      "opacity": 1,
+      "parentId": "page:page",
+      "props": {
+        "align": "middle",
+        "color": "yellow",
+        "font": "sans",
+        "fontSizeAdjustment": 1,
+        "growY": 0,
+        "labelColor": "black",
+        "richText": {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "An unknown name fails the build.",
+                  "type": "text"
+                }
+              ],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "scale": 1,
+        "size": "s",
+        "textLastEditedBy": null,
+        "url": "",
+        "verticalAlign": "middle"
+      },
+      "rotation": 0,
+      "type": "note",
+      "typeName": "shape",
+      "x": 1030,
+      "y": 140
+    },
+    "text": {
+      "id": "shape:4738Ta8N79-Tn0Kk777Bm",
+      "index": "a7EVA",
+      "isLocked": false,
+      "meta": {},
+      "opacity": 1,
+      "parentId": "page:page",
+      "props": {
+        "autoSize": true,
+        "color": "black",
+        "font": "sans",
+        "richText": {
+          "content": [
+            {
+              "content": [
+                {
+                  "text": "Key: a box is a step. A yellow note explains the step above it. A red note is a risk.",
+                  "type": "text"
+                }
+              ],
+              "type": "paragraph"
+            }
+          ],
+          "type": "doc"
+        },
+        "scale": 1,
+        "size": "s",
+        "textAlign": "start",
+        "w": 8
+      },
+      "rotation": 0,
+      "type": "text",
+      "typeName": "shape",
+      "x": 0,
+      "y": 400
+    }
+  },
+  "schema": {
+    "schemaVersion": 2,
+    "sequences": {
+      "com.tldraw.asset": 1,
+      "com.tldraw.asset.bookmark": 2,
+      "com.tldraw.asset.image": 6,
+      "com.tldraw.asset.video": 5,
+      "com.tldraw.binding.arrow": 1,
+      "com.tldraw.camera": 1,
+      "com.tldraw.document": 2,
+      "com.tldraw.instance": 26,
+      "com.tldraw.instance_page_state": 5,
+      "com.tldraw.instance_presence": 6,
+      "com.tldraw.page": 1,
+      "com.tldraw.pointer": 1,
+      "com.tldraw.shape": 4,
+      "com.tldraw.shape.arrow": 8,
+      "com.tldraw.shape.bookmark": 4,
+      "com.tldraw.shape.draw": 5,
+      "com.tldraw.shape.embed": 4,
+      "com.tldraw.shape.frame": 1,
+      "com.tldraw.shape.geo": 14,
+      "com.tldraw.shape.group": 0,
+      "com.tldraw.shape.highlight": 4,
+      "com.tldraw.shape.image": 7,
+      "com.tldraw.shape.line": 5,
+      "com.tldraw.shape.note": 15,
+      "com.tldraw.shape.text": 4,
+      "com.tldraw.shape.video": 6,
+      "com.tldraw.store": 5,
+      "com.tldraw.user": 1
+    }
+  },
+  "tldrawFileFormatVersion": 1
+}

@@ -1,0 +1,152 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+import { afterEach, beforeEach, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { findConfig } from "../src/config.ts";
+import { git, sandbox, write, type Sandbox } from "./helpers.ts";
+
+const HOOK = fileURLToPath(new URL("../claude/hooks/config.mjs", import.meta.url));
+
+let box: Sandbox;
+beforeEach(() => (box = sandbox()));
+afterEach(() => box.cleanup());
+
+const VALID = {
+  "close-process.md": "Production: merge\n",
+  "domain.md": "Domain docs: yes\n",
+  "issue-tracker.md": "Mode: github\n",
+};
+
+function writeConfig(repo: string, files: Record<string, string> = VALID): void {
+  for (const [name, content] of Object.entries(files)) write(path.join(repo, ".dotagents", name), content);
+}
+
+function exclude(repo: string, line = ".dotagents/"): void {
+  fs.appendFileSync(path.join(repo, ".git", "info", "exclude"), `${line}\n`);
+}
+
+function hook(cwd: string): { additionalContext?: string; systemMessage?: string } {
+  const result = spawnSync(process.execPath, [HOOK], { cwd, encoding: "utf8", input: "{}" });
+  const output = JSON.parse(result.stdout);
+  return { additionalContext: output.hookSpecificOutput?.additionalContext, systemMessage: output.systemMessage };
+}
+
+test("finds the configuration in the checkout", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+
+  const config = findConfig(repo);
+
+  assert.equal(config.dir, path.join(fs.realpathSync(repo), ".dotagents"));
+  assert.equal(config.mode, "github");
+  assert.deepEqual(config.problems, []);
+  assert.match(hook(repo).additionalContext ?? "", /\.dotagents \(mode: github\)/);
+});
+
+test("finds the configuration from a linked worktree", () => {
+  const repo = box.repo();
+  writeConfig(repo, { ...VALID, "issue-tracker.md": "Mode: local\n" });
+  exclude(repo);
+  const linked = path.join(path.dirname(repo), "linked");
+  git(repo, ["worktree", "add", "-q", linked, "-b", "feature"]);
+
+  const config = findConfig(linked);
+
+  assert.equal(config.dir, path.join(fs.realpathSync(repo), ".dotagents"));
+  assert.deepEqual(config.problems, []);
+  assert.match(hook(linked).additionalContext ?? "", /\.dotagents \(mode: local\)/);
+});
+
+test("reports an invalid configuration", () => {
+  const repo = box.repo();
+  writeConfig(repo, { "domain.md": "Domain docs: maybe\n", "issue-tracker.md": "Mode: github\n" });
+
+  const config = findConfig(repo);
+
+  assert.equal(config.problems.length, 2);
+  assert.match(config.problems.join("\n"), /close-process\.md: missing/);
+  assert.match(config.problems.join("\n"), /domain\.md: needs the line `Domain docs: yes`/);
+  assert.match(hook(repo).systemMessage ?? "", /offer the setup skill/);
+});
+
+test("reports a deleted folder with the exclusion line", () => {
+  const repo = box.repo();
+  exclude(repo);
+
+  const config = findConfig(repo);
+
+  assert.match(config.problems.join("\n"), /Someone deleted it/);
+  assert.match(hook(repo).systemMessage ?? "", /Someone deleted it/);
+});
+
+test("says nothing in a repository with no configuration", () => {
+  const repo = box.repo();
+
+  assert.deepEqual(findConfig(repo), { problems: [] });
+  assert.deepEqual(hook(repo), { additionalContext: undefined, systemMessage: undefined });
+});
+
+test("reports local files that Git can see", () => {
+  const repo = box.repo();
+  writeConfig(repo, { ...VALID, "issue-tracker.md": "Mode: local\n" });
+
+  assert.match(findConfig(repo).problems.join("\n"), /local mode, but Git can see/);
+
+  exclude(repo);
+  assert.deepEqual(findConfig(repo).problems, []);
+});
+
+test("reports GitHub mode with the configuration outside Git", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  exclude(repo);
+
+  assert.match(findConfig(repo).problems.join("\n"), /GitHub mode, but Git cannot track the configuration/);
+});
+
+test("reports GitHub mode with a nested repository in the configuration folder", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  git(path.join(repo, ".dotagents"), ["init", "-q"]);
+
+  assert.match(findConfig(repo).problems.join("\n"), /GitHub mode, but Git cannot track the configuration/);
+});
+
+test("the hook and doctor agree on a missing, an invalid, and a deleted configuration", () => {
+  const missingFile = box.repo();
+  writeConfig(missingFile, { "issue-tracker.md": "Mode: github\n" });
+  const invalid = box.repo();
+  writeConfig(invalid, { ...VALID, "domain.md": "Domain docs: maybe\n" });
+  const deleted = box.repo();
+  exclude(deleted);
+  const valid = box.repo();
+  writeConfig(valid);
+
+  for (const [repo, hasProblem] of [[missingFile, true], [invalid, true], [deleted, true], [valid, false]] as const) {
+    assert.equal(findConfig(repo).problems.length > 0, hasProblem, repo);
+    assert.equal(hook(repo).systemMessage !== undefined, hasProblem, repo);
+  }
+});
+
+test("doctor prints the configuration problems", () => {
+  const repo = box.repo();
+  writeConfig(repo, { ...VALID, "issue-tracker.md": "Mode: local\n" });
+
+  const result = box.run(["doctor"], repo);
+
+  assert.equal(result.status, 1);
+  assert.match(result.output, /local mode, but Git can see/);
+});
+
+test("the files that the setup skill describes pass the configuration check", () => {
+  const repo = box.repo();
+  const reference = fs.readFileSync(fileURLToPath(new URL("../skills/setup/references/files.md", import.meta.url)), "utf8");
+  const blocks = [...reference.matchAll(/^## `([\w-]+\.md)`\n[\s\S]*?```markdown\n([\s\S]*?)```/gm)];
+  assert.deepEqual(blocks.map((block) => block[1]).sort(), Object.keys(VALID));
+
+  writeConfig(repo, Object.fromEntries(blocks.map((block) => [block[1], block[2]])));
+
+  assert.deepEqual(findConfig(repo).problems, []);
+});

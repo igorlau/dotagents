@@ -17,7 +17,7 @@ test("install writes rules for every agent, and skills for every agent but Claud
   const result = box.run(["install"]);
   assert.equal(result.status, 0, result.output);
 
-  assert.ok(exists(p(".agents", "skills", "dot-plan", "SKILL.md")));
+  assert.ok(exists(p(".agents", "skills", "dot-spec", "SKILL.md")));
   assert.ok(exists(p(".agents", "skills", "dot-debug", "scripts", "hitl-loop.template.sh")));
   assert.ok(!exists(p(".claude", "skills")), "Claude Code gets skills from the plugin");
   const claudeRules = read(p(".claude", "rules", "dotagents.md"));
@@ -165,7 +165,7 @@ test("an existing file that dotagents didn't write is a conflict", () => {
 
 test("update skips locally modified files unless forced", () => {
   box.run(["install"]);
-  const file = p(".agents", "skills", "dot-plan", "SKILL.md");
+  const file = p(".agents", "skills", "dot-spec", "SKILL.md");
   write(file, "my edits");
 
   const result = box.run(["update"]);
@@ -174,7 +174,7 @@ test("update skips locally modified files unless forced", () => {
   assert.equal(read(file), "my edits");
 
   assert.equal(box.run(["update", "--force"]).status, 0);
-  assert.match(read(file), /name: dot-plan/);
+  assert.match(read(file), /name: dot-spec/);
 });
 
 test("update removes skills that left the catalog", () => {
@@ -195,25 +195,25 @@ test("update removes the Claude Code skills that an earlier version installed, a
   box.run(["install"]);
   const manifestFile = p(".config", "dotagents", "manifest.json");
   const manifest = JSON.parse(read(manifestFile));
-  const legacy = p(".claude", "skills", "dot-plan", "SKILL.md");
+  const legacy = p(".claude", "skills", "dot-spec", "SKILL.md");
   write(legacy, "legacy skill");
   manifest.entries.push({ path: legacy, kind: "file", hash: hash("legacy skill") });
   write(manifestFile, JSON.stringify(manifest));
 
   const result = box.run(["update"]);
   assert.equal(result.status, 0, result.output);
-  assert.ok(!exists(p(".claude", "skills", "dot-plan")));
+  assert.ok(!exists(p(".claude", "skills", "dot-spec")));
   assert.ok(exists(p(".claude", "rules", "dotagents.md")));
 });
 
 test("doctor warns when Claude Code has dotagents skills and the plugin", () => {
   box.run(["install"]);
-  write(p(".claude", "skills", "dot-plan", "SKILL.md"), "leftover");
+  write(p(".claude", "skills", "dot-spec", "SKILL.md"), "leftover");
   installPlugin();
 
   const result = box.run(["doctor"]);
   assert.equal(result.status, 1);
-  assert.match(result.output, /dot-plan: Claude Code also loads this skill from the dotagents plugin/);
+  assert.match(result.output, /dot-spec: Claude Code also loads this skill from the dotagents plugin/);
 });
 
 test("--dry-run writes nothing", () => {

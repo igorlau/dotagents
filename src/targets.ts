@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import type { Catalog, ScaffoldFile } from "./catalog.ts";
+import { installedName, prefixCitations, prefixFile, type Catalog, type ScaffoldFile } from "./catalog.ts";
 import { agentsHome, claudeHome, copilotHome } from "./paths.ts";
 
 export const AGENTS = ["claude", "copilot"] as const;
@@ -65,8 +65,8 @@ export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root 
       for (const file of skill.files) {
         add({
           kind: "file",
-          path: path.join(target.skillDirs[agent], skill.name, ...file.rel.split("/")),
-          content: file.content,
+          path: path.join(target.skillDirs[agent], installedName(skill.name), ...file.rel.split("/")),
+          content: prefixFile(file, catalog.names),
           executable: file.executable,
         });
       }
@@ -74,14 +74,16 @@ export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root 
   }
 
   const rules = catalog.rules.trim();
+  const prefixedRules = prefixCitations(rules, catalog.names);
   if (agents.includes("claude")) {
+    const claudeRules = mode === "global" ? rules : prefixedRules;
     add(
       target.claudeRulesInAgentsMd
-        ? { kind: "block", path: target.claudeRules, content: rules }
-        : { kind: "file", path: target.claudeRules, content: `${HEADER}\n\n${rules}\n` },
+        ? { kind: "block", path: target.claudeRules, content: claudeRules }
+        : { kind: "file", path: target.claudeRules, content: `${HEADER}\n\n${claudeRules}\n` },
     );
   }
-  if (agents.includes("copilot")) add({ kind: "block", path: target.copilotRules, content: rules });
+  if (agents.includes("copilot")) add({ kind: "block", path: target.copilotRules, content: prefixedRules });
 
   return [...ops.values()];
 }

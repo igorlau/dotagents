@@ -14,4 +14,4 @@ Apply these rules when you write, refactor, or review code:
 - If you are not sure that an exception applies, delete the comment.
 - Delete code instead of commenting it out. Git keeps the history.
 - When you change code, update or delete every comment that the change makes wrong.
-- To review the comments in a diff, use the `dot-comments` skill.
+- To review the comments in a diff, use the `dotagents:comments` skill.

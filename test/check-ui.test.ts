@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, test } from "node:test";
 import { sandbox, write, type Sandbox } from "./helpers.ts";
 
-const SCRIPT = fileURLToPath(new URL("../skills/dot-ui/scripts/check-ui.mjs", import.meta.url));
-const TOKENS = fileURLToPath(new URL("../skills/dot-ui/assets/tokens.css", import.meta.url));
+const SCRIPT = fileURLToPath(new URL("../skills/ui/scripts/check-ui.mjs", import.meta.url));
+const TOKENS = fileURLToPath(new URL("../skills/ui/assets/tokens.css", import.meta.url));
 
 let box: Sandbox;
 beforeEach(() => (box = sandbox()));
