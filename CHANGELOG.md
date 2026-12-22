@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.1](https://github.com/igorlau/dotagents/compare/v3.1.0...v3.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* ship the claude folder in the npm package ([a6e1c81](https://github.com/igorlau/dotagents/commit/a6e1c81355af5805331952f89544da789e95a001))
+* ship the claude folder in the npm package ([56282b3](https://github.com/igorlau/dotagents/commit/56282b3e918f597a46b94940ea9cd6117a4d0cd8))
+
 ## [3.1.0](https://github.com/igorlau/dotagents/compare/v3.0.0...v3.1.0) (2026-12-22)
 
 
