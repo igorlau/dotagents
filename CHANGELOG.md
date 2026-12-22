@@ -1,5 +1,51 @@
 # Changelog
 
+## [3.0.0](https://github.com/igorlau/dotagents/compare/v2.3.0...v3.0.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **skills:** replace correct with retro
+* **skills:** dotagents:factory, its review loop, and its tracks are removed. Use dotagents:implement-spec.
+* **skills:** dotagents:implement writes the tests with dotagents:testing, runs one dotagents:code-review, fixes the findings, and leaves the commit to the user. It no longer hands off to a separate test step.
+* **skills:** dotagents:code-review runs the axes Correctness, Standards, and Spec, each in a new dotagents:reviewer subagent. The agents implementer and tester are removed. The finding class nn-breach is now decision-breach.
+* **skills:** add the tickets skill and drop roadmap
+* **skills:** the plan skill no longer exists. Use the spec skill.
+* **skills:** skills are cited as dotagents:<name>, and the agents are now implementer, reviewer, and tester. The dot- prefix remains only in installs with no namespace.
+* **skills:** the skills dot-walkthrough-branch and dot-walkthrough-changes no longer exist, and nothing replaces them.
+
+### Features
+
+* **cli:** find the configuration and check it with doctor ([88cbb98](https://github.com/igorlau/dotagents/commit/88cbb984f1fe1c9a2a3179dee9f86a617b790a19))
+* **skills:** add close-pr to merge a pull request with safety stops ([ef515bb](https://github.com/igorlau/dotagents/commit/ef515bb2d91fa7966d6da59316a85e95d1647132)), closes [#42](https://github.com/igorlau/dotagents/issues/42)
+* **skills:** add domain-modeling and call it from grilling ([adbbf7e](https://github.com/igorlau/dotagents/commit/adbbf7e2e7605a20b1250d211df52f8160b06351)), closes [#46](https://github.com/igorlau/dotagents/issues/46)
+* **skills:** add explain-with-diagrams ([37353bd](https://github.com/igorlau/dotagents/commit/37353bd0fc94ebca656e9c931287386b122444ee)), closes [#49](https://github.com/igorlau/dotagents/issues/49)
+* **skills:** add implement-spec and drop factory ([c20eb47](https://github.com/igorlau/dotagents/commit/c20eb4737ce0e8c0eee6fa574c163158d205b81a))
+* **skills:** add improve-codebase-architecture and wizard ([506621d](https://github.com/igorlau/dotagents/commit/506621d740d8c27f0df5eb05cd87d6182abc7b9f)), closes [#47](https://github.com/igorlau/dotagents/issues/47)
+* **skills:** add pr to open a pull request from the repository template ([a8fbda3](https://github.com/igorlau/dotagents/commit/a8fbda3ef8baca5405a453e3f6a44b210ddcc357)), closes [#44](https://github.com/igorlau/dotagents/issues/44)
+* **skills:** add the setup skill ([685f2da](https://github.com/igorlau/dotagents/commit/685f2da04b56116b2c304aa687f9d1fd4232cbb6))
+* **skills:** add the spec skill and drop plan ([699af1a](https://github.com/igorlau/dotagents/commit/699af1aa728bc30e1fddd91bae85b5e8b5d00f13))
+* **skills:** add the tickets skill and drop roadmap ([9ab51cb](https://github.com/igorlau/dotagents/commit/9ab51cbf9ad44c77b9969a47973e06c8ab7367aa))
+* **skills:** add wayfinder, research, and prototype ([f48afe7](https://github.com/igorlau/dotagents/commit/f48afe79df9250dea748061d303e7388f7f8d85d)), closes [#45](https://github.com/igorlau/dotagents/issues/45)
+* **skills:** find code and test reductions in code-review ([399b4cc](https://github.com/igorlau/dotagents/commit/399b4cceaee847ab2453b8b53ac5b3455ca249f5))
+* **skills:** move implement to tests, one review, and fixes ([7f97ecb](https://github.com/igorlau/dotagents/commit/7f97ecb2de711d16c6a9b1b6d33bb4eb3088d953))
+* **skills:** name skills and agents without a prefix ([a3747b8](https://github.com/igorlau/dotagents/commit/a3747b8ede89781bb7a90a0ce6cafa06d151810a))
+* **skills:** record merged and done states in close-pr ([7d472be](https://github.com/igorlau/dotagents/commit/7d472bedc2facce44aff48a2e811191a1bab5a81)), closes [#43](https://github.com/igorlau/dotagents/issues/43)
+* **skills:** remove the walkthrough skills ([3ada191](https://github.com/igorlau/dotagents/commit/3ada191f737932d9d91578442aadd18d9fec4762))
+* **skills:** replace correct with retro ([af4d3c1](https://github.com/igorlau/dotagents/commit/af4d3c10040e0b97856d2c3aed84aa8370a1abbb)), closes [#48](https://github.com/igorlau/dotagents/issues/48)
+* **skills:** review on three axes with the reviewer agent ([042398e](https://github.com/igorlau/dotagents/commit/042398eefa0a435580ce3b404dcc61483a73cb68))
+
+
+### Bug Fixes
+
+* **cli:** point skill links at the prefixed directories ([5915651](https://github.com/igorlau/dotagents/commit/59156518181a48115521dba3ba4ccc0d18fd687c))
+* **cli:** report a configuration that Git cannot track ([664e672](https://github.com/igorlau/dotagents/commit/664e6727657e941a823a63778a92e69fd8caada7))
+* correct the merge and production lines of close-process ([29908f7](https://github.com/igorlau/dotagents/commit/29908f724869a364d732e38b8baf9117ae2d0ec4))
+* **skills:** capitalize the task type line in wayfinder ([1144c0d](https://github.com/igorlau/dotagents/commit/1144c0d438371ac0b8eb2c70302fa1513d3600a3))
+* **skills:** complete the agent call and the notices of the spec skill ([a2a7efd](https://github.com/igorlau/dotagents/commit/a2a7efde079171983dcdd8dcb95b7da8bf3f30d7))
+* **skills:** complete the mode change and auto-close steps of setup ([fe46499](https://github.com/igorlau/dotagents/commit/fe46499985cee561bac4fb65c59f7d6169bad009))
+* **skills:** define the status values and the endpoints of the tickets skill ([66e1e9c](https://github.com/igorlau/dotagents/commit/66e1e9cd016f4f9c961d29268b3e9c37b7f8299e))
+
 ## [2.3.0](https://github.com/igorlau/dotagents/compare/v2.2.0...v2.3.0) (2026-12-18)
 
 
