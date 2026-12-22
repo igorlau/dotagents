@@ -16,6 +16,7 @@
     "dotagents": "dist/cli.js"
   },
   "files": [
+    "claude",
     "dist",
     "skills",
     "rules",
