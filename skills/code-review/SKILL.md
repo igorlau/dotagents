@@ -41,7 +41,7 @@ When there is no spec, skip the Spec axis, and say so in the report.
 
 Standards runs on every review, and Spec runs when there is a spec. Correctness runs only when the user asks for it, or for a search for bugs, or when the diff touches one of these:
 
-- authentication or permissions, money, personal or health data
+- authentication or permissions, money, personal or health data, untrusted input
 - migrations or data deletion, concurrency or retries, a public API
 
 Create a temporary directory with `mktemp -d`. Start one reviewer for each axis that runs, in the foreground and in parallel. Give each one this prompt:
