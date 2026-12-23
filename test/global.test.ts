@@ -256,6 +256,103 @@ test("doctor reports a missing managed block", () => {
   assert.match(result.output, /copilot-instructions\.md: dotagents block missing\. Run `dotagents update`\./);
 });
 
+const toCrlf = (file: string) => write(file, read(file).replaceAll("\n", "\r\n"));
+const padBlock = (file: string) =>
+  write(file, read(file).replace("<!-- dotagents:start -->\n", "$&\n  \n").replace("<!-- dotagents:end -->", "\n\n$&"));
+const skillFile = () => p(".agents", "skills", "dot-spec", "SKILL.md");
+const copilotFile = () => p(".copilot", "copilot-instructions.md");
+
+function recordOldVersion(file: string, content: string): void {
+  write(file, content.replaceAll("\n", "\r\n"));
+  const manifest = JSON.parse(read(manifestPath()));
+  manifest.entries.find((entry: { path: string }) => entry.path === file).hash = hash(content);
+  write(manifestPath(), JSON.stringify(manifest));
+}
+
+test("doctor accepts files and blocks that were converted to CRLF", () => {
+  box.run(["install"]);
+  installPlugin();
+  toCrlf(skillFile());
+  toCrlf(copilotFile());
+
+  const result = box.run(["doctor"]);
+
+  assert.equal(result.status, 0, result.output);
+});
+
+test("update writes a new version of a file that was converted to CRLF", () => {
+  box.run(["install"]);
+  const latest = read(skillFile());
+  recordOldVersion(skillFile(), "old\nversion\n");
+
+  const result = box.run(["update"]);
+
+  assert.equal(result.status, 0, result.output);
+  assert.equal(read(skillFile()), latest);
+});
+
+test("uninstall removes files that were converted to CRLF", () => {
+  box.run(["install"]);
+  toCrlf(skillFile());
+  toCrlf(copilotFile());
+
+  const result = box.run(["uninstall"]);
+
+  assert.equal(result.status, 0, result.output);
+  assert.ok(!exists(skillFile()));
+  assert.ok(!exists(copilotFile()));
+});
+
+test("doctor and update accept blank lines at the edges of a block", () => {
+  box.run(["install"]);
+  installPlugin();
+  padBlock(copilotFile());
+  const padded = read(copilotFile());
+
+  const doctor = box.run(["doctor"]);
+  const update = box.run(["update"]);
+
+  assert.equal(doctor.status, 0, doctor.output);
+  assert.equal(update.status, 0, update.output);
+  assert.equal(read(copilotFile()), padded);
+});
+
+test("update keeps an edited file that was converted to CRLF", () => {
+  box.run(["install"]);
+  write(skillFile(), "my\r\nedits\r\n");
+
+  const result = box.run(["update"]);
+
+  assert.equal(result.status, 1);
+  assert.match(result.output, /SKILL\.md: modified locally, skipped/);
+  assert.equal(read(skillFile()), "my\r\nedits\r\n");
+});
+
+test("update accepts an unlisted file that differs only in line endings", () => {
+  box.run(["install"]);
+  toCrlf(skillFile());
+  const converted = read(skillFile());
+  fs.rmSync(manifestPath());
+
+  const result = box.run(["install"]);
+  const update = box.run(["update"]);
+
+  assert.equal(result.status, 0, result.output);
+  assert.equal(update.status, 0, update.output);
+  assert.equal(read(skillFile()), converted);
+});
+
+test("update --force rewrites a file that was converted to CRLF", () => {
+  box.run(["install"]);
+  const latest = read(skillFile());
+  toCrlf(skillFile());
+
+  const result = box.run(["update", "--force"]);
+
+  assert.equal(result.status, 0, result.output);
+  assert.equal(read(skillFile()), latest);
+});
+
 test("check enable and disable change only the repository list in the config", () => {
   box.run(["install", "--source", "github:me/dotagents"]);
   const repo = box.repo();

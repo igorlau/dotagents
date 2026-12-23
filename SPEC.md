@@ -273,6 +273,8 @@ With the hashes, dotagents can tell its own files from your edits:
   it, unless you add `--force`.
 - dotagents reports a conflict for a file that exists and that it did not
   write, unless the content is already the same.
+- A difference in line endings is not a change. Blank space at the start or
+  end of a managed block is not a change.
 - `update` removes the files of skills that left the catalog.
 
 ## Content
