@@ -43,11 +43,13 @@ Give a reason to each standard that is not possible or needs adaptation, also in
 
 A **divergence** is a convention of the repository that goes against a standard, in any group. Note each one with the file and line that show the convention.
 
-Done when each standard of the catalog has one group, with its reason and its divergences.
+Count the old violations of each lint rule. Run it on a copy of the repository outside it, and add the new rules and plugins only there.
+
+Done when each standard of the catalog has one group, with its reason, its divergences, and its count.
 
 ## 3. Show and confirm
 
-Show each group with its standards. For each standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason, and show each divergence with the standard and the convention side by side. Show the earlier decision of the record next to its standard.
+Show each group with its standards. For each standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason and the old violations of its lint rule. Show each divergence with the standard and the convention side by side. Show the earlier decision of the record next to its standard.
 
 In `local` mode, stop here, because each file of step 4 can reach the team.
 
@@ -56,6 +58,7 @@ Then ask the user these questions:
 - **Each divergence**: one question, the standard or the convention. Offer both sides as equals, with no recommendation, so that the user picks. The answer also decides the standard.
 - **Each other adaptation and optional standard**: one question, accept or decline.
 - **All other standards that are possible**: one question, which ones to decline.
+- **Each accepted rule with old violations**: one question, fix them, block only new ones, or decline the rule.
 
 Ask for the reason of each decline. Then ask the user to confirm the full list of decisions.
 
@@ -99,7 +102,7 @@ Done when each lint rule passes, or its standard is an instruction.
 
 ## 6. Check and report
 
-Run the check and test commands of the repository. When a new rule fails on old code, report the count and the files, and leave that code unchanged.
+For a rule with old violations, first read [`references/old-violations.md`](references/old-violations.md) and apply the choice. Then run the check and test commands of the repository.
 
 Report these items:
 
@@ -107,6 +110,7 @@ Report these items:
 - each lint rule with the output of its proof
 - each rule that failed its proof and moved to the agent instructions
 - the standards that no tool checks
+- each rule with old violations, with its count and the choice
 - the result of each check, and a check command that does not run the linter
 
 Leave the commit to the user, and suggest `dotagents:commit`.
