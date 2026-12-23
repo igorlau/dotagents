@@ -87,3 +87,7 @@ End the report with this section. Write one line for each class of finding in th
 ```
 
 Change code only when the user asks for fixes.
+
+## 5. Comment on the pull request
+
+Post comments only when the user asks. Before you write a comment, read [`pr-comments.md`](references/pr-comments.md): every comment follows its structure.
