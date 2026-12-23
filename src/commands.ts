@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { apply, type ApplyOptions, type ApplyResult } from "./apply.ts";
-import { readBlock } from "./blocks.ts";
+import { type ApplyOptions, type ApplyResult, apply, duplicateBlocks } from "./apply.ts";
+import { readBlocks } from "./blocks.ts";
 import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
 import { findConfig } from "./config.ts";
 import { repoRoot } from "./git.ts";
@@ -268,7 +268,12 @@ export function doctor(cwd: string): boolean {
         continue;
       }
       const content = fs.readFileSync(entry.path, "utf8");
-      const owned = entry.kind === "file" ? content : readBlock(content);
+      const blocks = entry.kind === "file" ? [] : readBlocks(content);
+      if (blocks.length > 1) {
+        issues.push(duplicateBlocks(entry.path));
+        continue;
+      }
+      const owned = entry.kind === "file" ? content : blocks[0];
       if (owned === undefined) issues.push(`${entry.path}: dotagents block missing. Run \`dotagents update\`.`);
       else if (hash(entry.kind === "file" ? owned : owned.trim()) !== entry.hash) issues.push(`${entry.path}: modified since dotagents wrote it.`);
     }

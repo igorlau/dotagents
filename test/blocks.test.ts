@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BLOCK_END, BLOCK_START, readBlock, removeBlock, upsertBlock } from "../src/blocks.ts";
+import { BLOCK_END, BLOCK_START, readBlocks, removeBlock, upsertBlock } from "../src/blocks.ts";
 
 const CRLF_FILE = ["# Mine", "", BLOCK_START, "one", "two", BLOCK_END, "after", ""].join("\r\n");
 
 test("reads the block of a CRLF file with LF line endings", () => {
-  assert.equal(readBlock(CRLF_FILE), "one\ntwo");
+  assert.deepEqual(readBlocks(CRLF_FILE), ["one\ntwo"]);
 });
 
 test("updates the one block of a CRLF file and keeps CRLF", () => {

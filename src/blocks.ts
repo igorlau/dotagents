@@ -6,12 +6,8 @@ export const BLOCK_END = "<!-- dotagents:end -->";
 
 const BLOCK_PATTERN = new RegExp(`${escape(BLOCK_START)}\\r?\\n([\\s\\S]*?)(?:\\r?\\n)?${escape(BLOCK_END)}(?:\\r?\\n)?`);
 
-export function readBlock(text: string): string | undefined {
-  return BLOCK_PATTERN.exec(text)?.[1]?.replaceAll("\r\n", "\n");
-}
-
-export function countBlocks(text: string): number {
-  return [...text.matchAll(new RegExp(BLOCK_PATTERN, "g"))].length;
+export function readBlocks(text: string): string[] {
+  return [...text.matchAll(new RegExp(BLOCK_PATTERN, "g"))].map((match) => match[1]!.replaceAll("\r\n", "\n"));
 }
 
 export function upsertBlock(text: string | undefined, body: string): string {

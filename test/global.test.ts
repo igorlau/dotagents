@@ -352,7 +352,10 @@ test("update and uninstall leave a file with two blocks, and say why", () => {
 
   const update = box.run(["update", "--force"]);
   const uninstall = box.run(["uninstall", "--force"]);
+  const doctor = box.run(["doctor"]);
 
+  assert.equal(doctor.status, 1);
+  assert.match(doctor.output, /more than one dotagents block/);
   assert.match(update.output, /more than one dotagents block/);
   assert.match(uninstall.output, /more than one dotagents block/);
   assert.equal(read(file), before);
