@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findConfig } from "../src/config.ts";
+import { findConfig } from "../shared/config.mjs";
 import { git, sandbox, write, type Sandbox } from "./helpers.ts";
 
 const HOOK = fileURLToPath(new URL("../claude/hooks/config.mjs", import.meta.url));
