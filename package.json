@@ -21,6 +21,7 @@
     "skills",
     "rules",
     "scaffold",
+    "shared",
     "THIRD_PARTY_NOTICES.md"
   ],
   "engines": {
