@@ -260,7 +260,7 @@ start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 | `dotagents:standards` | Compare the repository with the coding standards, and adopt the ones that you confirm as proven lint rules or agent instructions. In an empty repository, create an application skeleton first. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
 | `dotagents:domain-modeling` | Build the glossary and the ADRs of a project while you design, when `.dotagents/domain.md` allows them. |
-| `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
+| `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as a comment on an existing issue or as a local file. |
 | `dotagents:tickets` | Split a spec into tickets that each stand alone, with blockers, as sub-issues or local files. |
 | `dotagents:implement` | Write the code of a change or ticket to the standards of the repository and the language. |
 | `dotagents:testing` | Write tests with a makeSut factory, alone or after `dotagents:implement`. |

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readBlocks, removeBlock, upsertBlock } from "./blocks.ts";
+import { readBlocks, removeBlock, toLf, upsertBlock } from "./blocks.ts";
 import { hash, type Entry } from "./manifest.ts";
 import type { Op } from "./targets.ts";
 
@@ -20,6 +20,29 @@ export interface ApplyResult {
   entries: Entry[];
   changes: Change[];
   problems: string[];
+}
+
+export type EntryState = "unchanged" | "missing file" | "missing block" | "modified" | "duplicate blocks";
+
+export function entryState(entry: Entry): EntryState {
+  return contentState(entry, read(entry.path));
+}
+
+function contentState(entry: Entry, current: string | undefined): EntryState {
+  if (current === undefined) return "missing file";
+  if (entry.kind === "file") return matches(entry.hash, current) ? "unchanged" : "modified";
+  const [block, ...others] = readBlocks(current);
+  if (block === undefined) return "missing block";
+  if (others.length > 0) return "duplicate blocks";
+  return matches(entry.hash, block.trim()) ? "unchanged" : "modified";
+}
+
+function matches(expected: string, content: string): boolean {
+  return hash(content) === expected || contentHash(content) === expected;
+}
+
+function contentHash(content: string): string {
+  return hash(toLf(content));
 }
 
 // Directories that agents expect to exist; pruning empty parents stops here.
@@ -58,7 +81,7 @@ function write(file: string, content: string, options: ApplyOptions, executable 
 }
 
 function applyFile(op: Extract<Op, { kind: "file" }>, owned: Entry | undefined, options: ApplyOptions, result: ApplyResult): Entry | undefined {
-  const entry: Entry = { path: op.path, kind: "file", hash: hash(op.content) };
+  const entry: Entry = { path: op.path, kind: "file", hash: contentHash(op.content) };
   const current = read(op.path);
   if (current === undefined) {
     write(op.path, op.content, options, op.executable);
@@ -67,11 +90,12 @@ function applyFile(op: Extract<Op, { kind: "file" }>, owned: Entry | undefined, 
   }
   if (current === op.content) return entry;
   if (!options.force) {
+    if (contentState(entry, current) === "unchanged") return entry;
     if (!owned) {
       result.problems.push(`${op.path}: exists and wasn't written by dotagents (use --force to overwrite)`);
       return undefined;
     }
-    if (hash(current) !== owned.hash) {
+    if (contentState(owned, current) === "modified") {
       result.problems.push(`${op.path}: modified locally, skipped (use --force to overwrite)`);
       return owned;
     }
@@ -83,7 +107,7 @@ function applyFile(op: Extract<Op, { kind: "file" }>, owned: Entry | undefined, 
 
 function applyBlock(op: Extract<Op, { kind: "block" }>, owned: Entry | undefined, options: ApplyOptions, result: ApplyResult): Entry | undefined {
   const body = op.content.trim();
-  const entry: Entry = { path: op.path, kind: "block", hash: hash(body) };
+  const entry: Entry = { path: op.path, kind: "block", hash: contentHash(body) };
   const current = read(op.path);
   const blocks = current === undefined ? [] : readBlocks(current);
   const block = blocks[0];
@@ -93,7 +117,8 @@ function applyBlock(op: Extract<Op, { kind: "block" }>, owned: Entry | undefined
     return owned;
   }
   if (block === body) return entry;
-  if (owned && block !== undefined && hash(block) !== owned.hash && !options.force) {
+  if (!options.force && contentState(entry, current) === "unchanged") return entry;
+  if (!options.force && owned && contentState(owned, current) === "modified") {
     result.problems.push(`${op.path}: dotagents block modified locally, skipped (use --force to overwrite)`);
     return owned;
   }
@@ -105,13 +130,19 @@ function applyBlock(op: Extract<Op, { kind: "block" }>, owned: Entry | undefined
 // Returns true when the entry no longer needs tracking.
 function removeEntry(entry: Entry, options: ApplyOptions, result: ApplyResult): boolean {
   const current = read(entry.path);
-  if (current === undefined) return true;
+  const state = contentState(entry, current);
+  if (current === undefined || state === "missing block") return true;
+  if (state === "duplicate blocks") {
+    result.problems.push(duplicateBlocks(entry.path));
+    return false;
+  }
+  if (state === "modified" && !options.force) {
+    const subject = entry.kind === "file" ? "" : "dotagents block ";
+    result.problems.push(`${entry.path}: ${subject}modified locally, not removed (use --force to remove)`);
+    return false;
+  }
 
   if (entry.kind === "file") {
-    if (hash(current) !== entry.hash && !options.force) {
-      result.problems.push(`${entry.path}: modified locally, not removed (use --force to remove)`);
-      return false;
-    }
     if (!options.dryRun) {
       fs.rmSync(entry.path);
       prune(path.dirname(entry.path));
@@ -120,17 +151,6 @@ function removeEntry(entry: Entry, options: ApplyOptions, result: ApplyResult): 
     return true;
   }
 
-  const blocks = readBlocks(current);
-  if (blocks.length > 1) {
-    result.problems.push(duplicateBlocks(entry.path));
-    return false;
-  }
-  const block = blocks[0];
-  if (block === undefined) return true;
-  if (hash(block) !== entry.hash && !options.force) {
-    result.problems.push(`${entry.path}: dotagents block modified locally, not removed (use --force to remove)`);
-    return false;
-  }
   const rest = removeBlock(current);
   if (rest === "" && entry.created) {
     if (!options.dryRun) fs.rmSync(entry.path);

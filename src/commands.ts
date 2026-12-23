@@ -5,13 +5,11 @@ import { readRecords } from "../shared/compress-records.mjs";
 import { findConfig } from "../shared/config.mjs";
 import { repoRoot } from "../shared/git.mjs";
 import { claudeHome, configDir, optedInRepository, readSettings, readSettingsFile, settingsFile, type Settings } from "../shared/user-files.mjs";
-import { type ApplyOptions, type ApplyResult, apply, duplicateBlocks } from "./apply.ts";
-import { readBlocks } from "./blocks.ts";
+import { type ApplyOptions, type ApplyResult, type EntryState, apply, duplicateBlocks, entryState } from "./apply.ts";
 import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
 import {
   fromStored,
   globalManifestPath,
-  hash,
   projectManifestPath,
   readManifest,
   toStored,
@@ -249,6 +247,14 @@ function describe(scope: Scope): string {
   return scope.root ? `the project install in ${scope.root}` : "the global install";
 }
 
+const STATE_ISSUES: Record<EntryState, ((file: string) => string) | undefined> = {
+  "duplicate blocks": duplicateBlocks,
+  "missing block": (file) => `${file}: dotagents block missing. Run \`dotagents update\`.`,
+  "missing file": (file) => `${file}: missing. Run \`dotagents update\`.`,
+  modified: (file) => `${file}: modified since dotagents wrote it.`,
+  unchanged: undefined,
+};
+
 export function doctor(cwd: string): boolean {
   const scopes = selectScopes(cwd, undefined);
   const issues: string[] = [];
@@ -265,19 +271,8 @@ export function doctor(cwd: string): boolean {
       }
     }
     for (const entry of entries) {
-      if (!fs.existsSync(entry.path)) {
-        issues.push(`${entry.path}: missing. Run \`dotagents update\`.`);
-        continue;
-      }
-      const content = fs.readFileSync(entry.path, "utf8");
-      const blocks = entry.kind === "file" ? [] : readBlocks(content);
-      if (blocks.length > 1) {
-        issues.push(duplicateBlocks(entry.path));
-        continue;
-      }
-      const owned = entry.kind === "file" ? content : blocks[0];
-      if (owned === undefined) issues.push(`${entry.path}: dotagents block missing. Run \`dotagents update\`.`);
-      else if (hash(entry.kind === "file" ? owned : owned.trim()) !== entry.hash) issues.push(`${entry.path}: modified since dotagents wrote it.`);
+      const issue = STATE_ISSUES[entryState(entry)];
+      if (issue) issues.push(issue(entry.path));
     }
     if (scope.mode === "global" && manifest.agents.includes("claude")) {
       issues.push(...(dotagentsPluginInstalled() ? duplicateClaudeSkills() : [PLUGIN_HINT]));

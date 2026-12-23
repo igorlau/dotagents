@@ -55,9 +55,9 @@ The agent shows the seams where tests cover the change. Approve the seams.
 It then writes the spec: the problem, the solution, the numbered user stories,
 and the decisions. The spec puts removal steps first, such as dead code or
 checks that the change makes unnecessary. Approve the spec, or ask for changes.
-After your approval, the agent publishes the spec as an issue in GitHub mode,
-or writes `.dotagents/specs/<slug>/spec.md` in local mode. A small change
-needs no spec.
+After your approval, the agent adds the spec as a comment on your issue in GitHub
+mode. It never creates an issue for a spec, so give it the issue number. In local
+mode, it writes `.dotagents/specs/<slug>/spec.md`. A small change needs no spec.
 
 ## Split the spec with dotagents:tickets
 
