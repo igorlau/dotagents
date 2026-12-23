@@ -181,11 +181,15 @@ test("the rules hook stays silent when a repository install provides the rules i
   assert.deepEqual(runHook(repo, {}, undefined, RULES_HOOK), {});
 });
 
-test("the rules hook stays silent when CLAUDE.md is a link to the AGENTS.md block", () => {
-  const repo = box.repo({ "AGENTS.md": `${BLOCK_START}\nrules\n${BLOCK_END}\n` });
+test("init writes the rules once, and the rules hook stays silent, when CLAUDE.md is a link to AGENTS.md", () => {
+  const repo = box.repo({ "AGENTS.md": "# Mine\n" });
   fs.symlinkSync("AGENTS.md", path.join(repo, "CLAUDE.md"));
   fs.mkdirSync(path.join(box.home, ".claude"));
 
+  const init = box.run(["init"], repo);
+
+  assert.equal(init.status, 0);
+  assert.equal(fs.existsSync(path.join(repo, ".claude", "rules", "dotagents.md")), false);
   assert.deepEqual(runHook(repo, {}, undefined, RULES_HOOK), {});
 });
 

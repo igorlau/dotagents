@@ -98,18 +98,21 @@ export function projectClaudeRulesFile(root: string): string {
 function claudeReadsAgentsMd(root: string, pending: Op[]): boolean {
   const claudeMdPath = path.join(root, "CLAUDE.md");
   const claudeMd = pending.find((op) => op.path === claudeMdPath)?.content ?? readIfExists(claudeMdPath);
-  if (claudeMd !== undefined) return importsAgentsMd(claudeMd);
+  if (claudeMd !== undefined) return loadsAgentsMd(root, claudeMd);
   return !["CLAUDE.local.md", path.join(".claude", "CLAUDE.md")].some((rel) => fs.existsSync(path.join(root, rel)));
 }
 
 /** Reports whether the repository at `root` has a CLAUDE.md that does not import AGENTS.md. */
 export function claudeMdSkipsAgentsMd(root: string): boolean {
   const claudeMd = readIfExists(path.join(root, "CLAUDE.md"));
-  return claudeMd !== undefined && !importsAgentsMd(claudeMd);
+  return claudeMd !== undefined && !loadsAgentsMd(root, claudeMd);
 }
 
-function importsAgentsMd(claudeMd: string | undefined): boolean {
-  return claudeMd !== undefined && /(?<!\S)@(\.\/)?AGENTS\.md(?!\S)/.test(claudeMd);
+/** Reports whether CLAUDE.md imports AGENTS.md, or is a link to it. */
+function loadsAgentsMd(root: string, claudeMd: string): boolean {
+  if (/(?<!\S)@(\.\/)?AGENTS\.md(?!\S)/.test(claudeMd)) return true;
+  const [own, agents] = ["CLAUDE.md", "AGENTS.md"].map((name) => path.join(root, name));
+  return fs.existsSync(own!) && fs.existsSync(agents!) && fs.realpathSync(own!) === fs.realpathSync(agents!);
 }
 
 function readIfExists(file: string): string | undefined {
