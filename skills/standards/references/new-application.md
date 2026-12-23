@@ -27,10 +27,10 @@ Create each application with the official generator of its framework at its late
 
 - Read the `--help` of the generator first, and answer each prompt with a flag, because your shell cannot answer a prompt.
 - Decline each offer to link an outside service, such as a deploy platform, a hosted database, or telemetry. Remove what the generator added for one or for a deploy, such as a script, a dependency, or a part of a document.
-- Run the generator in a new temporary folder, then copy its files, without `.git`, into the repository, because a generator can refuse a folder with files. Merge `.gitignore`, and keep the other files of the repository.
+- Run the generator in a new temporary folder, because a generator can refuse a folder with files. Then copy its files, without `.git`, into the repository. Merge `.gitignore`, and keep the other files of the repository.
 - With more than one application, use workspaces of the package manager, with each application in `apps/NAME`.
 
-The choice of the user wins over the default of a generator. When the generator ships another linter or test runner, remove it with its configuration and dependencies, and set up the chosen one with its recommended rules.
+The choice of the user wins over the default of a generator. When the generator ships another linter or test runner, remove it with its configuration and dependencies. Then set up the chosen one with its recommended rules.
 
 Then add what the generator left out:
 

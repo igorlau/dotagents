@@ -67,28 +67,11 @@ In `github` mode, ask the user these questions, only about new or changed standa
 
 Ask for the reason of each decline. Then ask the user to confirm the full list of decisions.
 
-Done when each possible new or changed standard has an answer of the user, and the user has confirmed, or when there is nothing to confirm.
+Done when each possible new or changed standard has an answer, and the user has confirmed. With nothing to confirm, the step is done.
 
 ## 4. Write
 
-Write each accepted standard. A declined standard gets only its record entry.
-
-- **Lint rules**: set each rule to `error`, so that the check fails. When the configuration already sets that rule, merge the options, because a second setting replaces the first.
-- **Custom rules**: keep each rule and its test in the repository. The test holds the `Bad` and `Good` examples, and the test command of the repository runs it.
-- **Instructions**: add each one where the repository keeps its agent instructions, in the format of that file. With no such file, write `AGENTS.md`, and a `CLAUDE.md` with the line `@AGENTS.md`. State the `Avoid` and `Instead` text, so that a collaborator without dotagents can follow it.
-- **Divergences**: when the user picks the standard, change the text or the setting that states the convention, so that the repository states one rule. When the user keeps the convention, record `declined`.
-- **Record**: write one entry in `.dotagents/standards.md` for each new or changed standard, and keep the other entries unchanged:
-
-```markdown
-# Standards
-
-## <name>
-
-- Avoid: <the `Avoid` text of the catalog, unchanged>
-- Instead: <the `Instead` text of the catalog, unchanged>
-- Decision: <`lint`, `instruction`, `declined`, or `not possible`>
-- Reason: <one sentence. For `declined`, the reason of the user, or `no reason given`. For an adapted or `not possible` standard, the reason from step 2>
-```
+Read [`references/write.md`](references/write.md), then write what the user confirmed.
 
 Done when each accepted standard has a rule or an instruction, and each standard has a record entry.
 
@@ -96,24 +79,28 @@ Done when each accepted standard has a rule or an instruction, and each standard
 
 Prove the lint rule of each accepted standard, from this run or an earlier one, also a rule that was already in place. Use the examples as the catalog writes them.
 
-1. Write the `Bad` and `Good` examples to two new files beside the real source, where the linter configuration applies.
-2. Run the linter on both files.
-3. The rule passes when the linter reports it for each case in the `Bad` file, and never in the `Good` file. A parse error or the report of another rule proves nothing.
-4. Delete the two files.
+1. Make a new folder inside the linted source, so that the linter configuration applies.
+2. Write the `Bad` and `Good` examples to files in it. Use the file names that an example states.
+3. Run the linter on these files.
+4. The rule passes when the linter reports it for each case in the `Bad` file, and never in the `Good` file. A parse error or the report of another rule proves nothing.
+5. Delete the folder.
 
-Correct a rule that fails, and prove it again. When it still fails, remove the rule and its test. Write the standard as an instruction, and record `instruction` with the failed proof as the reason.
+What happens to a rule that fails depends on who wrote it, which the `Added` line of the record states:
 
-Done when each lint rule passes, or its standard is an instruction.
+- **This skill**: correct the rule, and prove it again. When it still fails, remove it and its test. Write the standard as an instruction, and record `instruction` with the failed proof as the reason.
+- **The repository**: keep the rule, with its earlier options. Report the failed proof, and ask the user what to do.
+
+Done when each lint rule passes, its standard is an instruction, or the user has answered about it.
 
 ## 6. Check and report
 
-For each rule with a choice for its old violations, first read [`references/old-violations.md`](references/old-violations.md) and apply the choice. Then run the check and test commands of the repository.
+For each rule with a choice for its old violations, first read [`references/old-violations.md`](references/old-violations.md) and apply the choice. Then run the type checker and the check and test commands of the repository.
 
 Report these items:
 
 - each standard with its group and its decision
 - each lint rule with the output of its proof
-- each rule that failed its proof and moved to the agent instructions
+- each rule that failed its proof, and where its standard is now
 - the standards that no tool checks
 - each rule with a choice for its old violations, with its count and that choice
 - the result of each check, and a check command that does not run the linter
