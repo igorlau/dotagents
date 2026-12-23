@@ -258,6 +258,17 @@ test("check enable and disable change only the repository list in the config", (
   assert.deepEqual(JSON.parse(read(configFile)), { checkRepos: [], source: "github:me/dotagents" });
 });
 
+test("check enable replaces a checkRepos value that is not a list", () => {
+  const repo = box.repo();
+  const configFile = p(".config", "dotagents", "config.json");
+  write(configFile, JSON.stringify({ checkRepos: "/some/repo" }));
+
+  const result = box.run(["check", "enable"], repo);
+
+  assert.equal(result.status, 0, result.output);
+  assert.deepEqual(JSON.parse(read(configFile)), { checkRepos: [fs.realpathSync(repo)] });
+});
+
 test("check enable --dry-run leaves the config unchanged", () => {
   const repo = box.repo();
   const result = box.run(["check", "enable", "--dry-run"], repo);
