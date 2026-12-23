@@ -6,16 +6,15 @@ The repository's conventions and its compiler and linter configuration come firs
 
 ## Types
 
-- Use `unknown` for values of unknown type, and narrow it with `typeof`, `instanceof`, `in`, or a type guard before use. Reach for `any` only where no type can express the value, such as a test mock, and keep it inside a typed test factory so `any` stays out of the tests.
+- Use `unknown` for values of unknown type, and narrow it with `typeof`, `instanceof`, `in`, or a type guard before use. Leave out `any`.
 - Validate data that crosses a trust boundary at the boundary: `JSON.parse` output, request bodies, environment variables, and file contents. Parse it into a typed value once, and trust the type inside the system without a second check.
 - Use the schema library of the repository for that parse, and infer the type from the schema, such as `z.infer`. When the repository has no schema library, write a parse function. Do not add a schema library.
-- In production code, use a type assertion (`as`) only after a validation that proves the type. Prefer a runtime check to a non-null assertion (`!`). When an assertion is safe for a reason that the code does not show, move it into a type guard that checks the claim, or a helper whose name states that reason.
-- Write assertions with `as`, never `<T>value`.
-- Brand the primitives that mean different things, such as IDs and domain values: `string & { readonly __brand: "UserId" }`. Create a branded value only in a parse function or a type guard that checks it.
+- Leave out type assertions, except `as const`, and non-null assertions (`!`). Prove the type with a runtime check, a parse function, or a type guard.
+- Brand the primitives that mean different things, such as IDs and domain values: `string & { readonly __brand: "UserId" }`. Narrow a value to a branded type only with a type guard that checks it.
 - Model variants as a union with a `kind` field, not as one object with optional fields and booleans, so that the type cannot hold an illegal state.
 - Type a list that must have an item as a non-empty tuple, `[T, ...T[]]`, when a plain `T[]` would force a `!` or a check at each use.
 - Annotate object literals with their type (`const foo: Foo = {...}`) or check them with `satisfies`, instead of an assertion with `as Foo`. An annotation catches misspelled and stale fields where the literal is declared.
-- Fix compiler errors at their cause. Leave out `@ts-ignore` and `@ts-nocheck`, and give each `@ts-expect-error` a reason. In a test that must pass an unchecked value, cast it once inside a typed test factory whose name states the invalid value, such as `makeUserWithoutEmail`.
+- Fix compiler errors at their cause. Leave out `@ts-ignore` and `@ts-nocheck`, and give each `@ts-expect-error` a reason.
 - Leave out annotations the compiler infers trivially, such as `const x = 5`. Annotate when inference would produce `unknown` or a wider type than intended, or when a complex return type is hard to read.
 - Sort the properties of object types alphabetically.
 - Declare a structural implementation's type where you create it (`const horse: Animal = {...}`), so a mismatch fails there instead of at a distant call site.
@@ -58,10 +57,10 @@ The repository's conventions and its compiler and linter configuration come firs
 - Use `this` only in constructors, methods, and arrow functions inside them. Never use it in a static context.
 - Use rest parameters and spread instead of `arguments` and `Function.prototype.apply`.
 - Keep default parameter values free of side effects.
-- Mark properties that are never reassigned after the constructor `readonly`. Use parameter properties instead of code that copies constructor arguments by hand.
+- Mark properties that are never reassigned after the constructor `readonly`.
 - Initialize every class property in its declaration or the constructor, and set optional ones to `undefined`, so the object's shape never changes.
-- Keep visibility as narrow as possible. Leave out the `public` modifier except on a mutable parameter property, and never use `obj['name']` to get around `private`.
-- Put a function or a constant in the class whose data it uses, when that class is its main caller. Make it an instance method when it reads `this`, and `static` when it does not. Make it `private` when only the class calls it.
+- Keep visibility as narrow as possible. Leave out the `public` modifier, and never use `obj['name']` to get around `private`.
+- Put a function or a constant in the class whose data it uses, when that class is its main caller. In a class with state, make each method an instance method. In a class with no state, make each method `static`. Make a method `private` when only the class calls it.
 - Keep getters free of side effects, and skip accessors that only pass a property through.
 - Leave prototypes and built-in objects unmodified.
 
@@ -69,7 +68,7 @@ The repository's conventions and its compiler and linter configuration come firs
 
 - Wrap every `if`, `for`, and `while` body in braces. Keep assignments out of conditions.
 - When a `switch` or early returns cover every member of a union, assign the remaining value to a `never` variable, so a new member fails the type check.
-- Give each `switch` a final `default` group, and end every non-empty `case` with `break`, `return`, or `throw`.
+- End every non-empty `case` with `break`, `return`, or `throw`. Give a `switch` on a value that is not a union a final `default` group.
 - Throw only `Error` objects or subclasses, created with `new`, and reject promises only with `Error`s. Prefer a throw to a returned error object.
 - Treat a caught value as an `Error`, and add no defensive code for non-`Error` throws unless a dependency actually throws them.
 - Handle a caught error, or ignore it through a helper whose name states the case, such as `ignoreMissingFile`; never leave a `catch` block empty and silent.
