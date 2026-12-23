@@ -12,7 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { checkCommand, treeHash } from "../../shared/repo-commands.mjs";
-import { readSettings } from "../../shared/user-files.mjs";
+import { optedInRepository } from "../../shared/user-files.mjs";
 
 const MAX_OUTPUT = 4000;
 
@@ -44,16 +44,8 @@ if (root) {
 console.log(JSON.stringify(decision));
 
 function optedInRepositoryRoot() {
-  const top = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    cwd,
-    encoding: "utf8",
-  });
-  if (top.status !== 0) {
-    return undefined;
-  }
   try {
-    const repo = fs.realpathSync(top.stdout.trim());
-    return readSettings().checkRepos?.includes(repo) ? repo : undefined;
+    return optedInRepository(cwd);
   } catch {
     return undefined;
   }

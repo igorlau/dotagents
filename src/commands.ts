@@ -4,7 +4,7 @@ import path from "node:path";
 import { readRecords } from "../shared/compress-records.mjs";
 import { findConfig } from "../shared/config.mjs";
 import { repoRoot } from "../shared/git.mjs";
-import { readSettings, settingsFile, type Settings } from "../shared/user-files.mjs";
+import { claudeHome, configDir, optedInRepository, readSettings, readSettingsFile, settingsFile, type Settings } from "../shared/user-files.mjs";
 import { type ApplyOptions, type ApplyResult, apply, duplicateBlocks } from "./apply.ts";
 import { readBlocks } from "./blocks.ts";
 import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
@@ -18,7 +18,7 @@ import {
   writeManifest,
   type Manifest,
 } from "./manifest.ts";
-import { claudeHome, configDir, packageRoot } from "./paths.ts";
+import { packageRoot } from "./paths.ts";
 import { planInstall, planScaffold, projectClaudeRulesFile, type Agent, type Mode, type Op } from "./targets.ts";
 
 export interface Options {
@@ -326,7 +326,7 @@ export function list(): void {
 
 function writeSettings(changes: Settings): void {
   fs.mkdirSync(configDir(), { recursive: true });
-  fs.writeFileSync(settingsFile(), JSON.stringify({ ...readSettings(), ...changes }, null, 2) + "\n");
+  fs.writeFileSync(settingsFile(), JSON.stringify({ ...readSettingsFile(), ...changes }, null, 2) + "\n");
 }
 
 export function readSource(): string {
@@ -339,8 +339,7 @@ export function saveSource(source: string): void {
 
 /** Reports whether the plugin's `check` hook runs in the repository that contains `cwd`. */
 export function checkHookEnabled(cwd: string): boolean {
-  const root = repoRoot(cwd);
-  return root !== undefined && (readSettings().checkRepos ?? []).includes(fs.realpathSync(root));
+  return optedInRepository(cwd) !== undefined;
 }
 
 /** Enables or disables the plugin's `check` hook for the repository that contains `cwd`. Throws outside a repository. */

@@ -6,6 +6,8 @@ export interface Settings {
 
 export function claudeHome(): string;
 export function configDir(): string;
+export function optedInRepository(cwd: string): string | undefined;
 export function readSettings(): Settings;
+export function readSettingsFile(): Settings;
 export function settingsFile(): string;
 export function stateDir(): string;
