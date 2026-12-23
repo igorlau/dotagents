@@ -109,7 +109,7 @@ export function claudeMdSkipsAgentsMd(root: string): boolean {
 }
 
 function importsAgentsMd(claudeMd: string | undefined): boolean {
-  return claudeMd !== undefined && /^@(\.\/)?AGENTS\.md\s*$/m.test(claudeMd);
+  return claudeMd !== undefined && /(?<!\S)@(\.\/)?AGENTS\.md(?!\S)/.test(claudeMd);
 }
 
 function readIfExists(file: string): string | undefined {

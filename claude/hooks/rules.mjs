@@ -57,7 +57,13 @@ function repositoryHasRules() {
   if (!read("AGENTS.md")?.includes("<!-- dotagents:start -->")) return false;
   // Claude Code reads AGENTS.md only without its own file, or through an import.
   const claudeMd = read("CLAUDE.md");
-  if (claudeMd !== undefined) return /^@(\.\/)?AGENTS\.md\s*$/m.test(claudeMd);
+  if (claudeMd !== undefined) {
+    // A CLAUDE.md that is a link to AGENTS.md holds the block itself.
+    return (
+      claudeMd.includes("<!-- dotagents:start -->") ||
+      /(?<!\S)@(\.\/)?AGENTS\.md(?!\S)/.test(claudeMd)
+    );
+  }
   return (
     read("CLAUDE.local.md") === undefined &&
     read(".claude", "CLAUDE.md") === undefined
