@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.2](https://github.com/igorlau/dotagents/compare/v3.2.1...v3.2.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* stop close-pr when the pull request has open checkboxes ([#85](https://github.com/igorlau/dotagents/issues/85)) ([dc2caa6](https://github.com/igorlau/dotagents/commit/dc2caa6b082aa07dc26e662f04375d8e4d0425a4)), closes [#84](https://github.com/igorlau/dotagents/issues/84)
+
 ## [3.2.1](https://github.com/igorlau/dotagents/compare/v3.2.0...v3.2.1) (2026-12-23)
 
 
