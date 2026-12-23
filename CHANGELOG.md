@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.3.0](https://github.com/igorlau/dotagents/compare/v3.2.3...v3.3.0) (2026-12-23)
+
+
+### Features
+
+* **skills:** start fewer subagents in implement-spec and code-review ([#95](https://github.com/igorlau/dotagents/issues/95)) ([8fb8b64](https://github.com/igorlau/dotagents/commit/8fb8b642c71359b8f8215848af8e4342253ce53a))
+
 ## [3.2.3](https://github.com/igorlau/dotagents/compare/v3.2.2...v3.2.3) (2026-12-23)
 
 
