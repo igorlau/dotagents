@@ -114,6 +114,11 @@ test("the compress hook does nothing after compress disable, or with Copilot inp
   assert.deepEqual(runHook({ toolArgs: "{}", toolName: "bash", toolResult: { textResultForLlm: FAILING_RUN } }), {});
 });
 
+test("the compress hook stays on when config.json is not valid JSON", () => {
+  write(path.join(box.home, ".config", "dotagents", "config.json"), '{ "compress": false');
+  assert.ok(bash("npm test", FAILING_RUN).hookSpecificOutput);
+});
+
 test("the compress hook asks for page text once in each session, only after a browser screenshot", () => {
   const session = randomUUID();
   const screenshot = [{ data: "iVBORw0KGgo=", mimeType: "image/png", type: "image" }];
