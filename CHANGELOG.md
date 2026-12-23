@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.1](https://github.com/igorlau/dotagents/compare/v3.2.0...v3.2.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* correct managed blocks, hooks, agent names, and self-update ([#82](https://github.com/igorlau/dotagents/issues/82)) ([25a2e71](https://github.com/igorlau/dotagents/commit/25a2e7171e4134e898615786f26f3eb2250cd33f))
+
 ## [3.2.0](https://github.com/igorlau/dotagents/compare/v3.1.1...v3.2.0) (2026-12-23)
 
 
