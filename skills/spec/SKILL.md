@@ -1,7 +1,7 @@
 ---
 name: spec
 description: Write a spec from what the conversation decided, and publish it as an issue comment or a local file. Use after grilling, when the user asks for a spec, or before a change that spans several modules. A small change needs no spec.
-argument-hint: "A title for the spec, if the conversation has none"
+argument-hint: "The issue number or URL (GitHub mode), and a title if the conversation has none"
 ---
 
 # Spec
@@ -81,7 +81,7 @@ Show the spec to the user, and wait for the user to approve it. Change no file a
 
 **GitHub mode**: add the spec as a comment on the existing issue of the effort. Never create an issue. Take the issue from the number or URL that the user gave. When there is none, ask the user for it.
 
-Start the comment with the line `# Spec: <title>`. Post it with `gh issue comment <number> --body-file <file>`. A changed spec is a new comment, and the newest spec comment counts. Apply the `ready-for-agent` label to the issue when the repository has it. Tell the user the comment URL.
+Start the comment with the line `# Spec: <title>`. Post it with `gh issue comment <number> --body-file <file>`. A changed spec is a new comment. The spec comment rule in step 2 of `dotagents:tickets` says which comment counts. Apply the `ready-for-agent` label to the issue when the repository has it. Tell the user the comment URL.
 
 **Local mode**: write the spec to `.dotagents/specs/<slug>/spec.md`, where `<slug>` is the title in lowercase words joined by hyphens. Create the folder when it does not exist. When the file exists, stop and ask the user whether to replace it. Tell the user the path.
 
