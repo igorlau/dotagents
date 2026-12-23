@@ -115,7 +115,7 @@ Record each ticket in production as done:
 
 When all the tickets of a spec are `done`, close the spec.
 
-- GitHub mode: the spec is the parent issue of the ticket. Its sub-issues are closed and have no `merged` label. Close the parent issue.
+- GitHub mode: the parent issue of the ticket holds the spec. Its sub-issues are closed and have no `merged` label. Close the parent issue.
 - Local mode: add the line `Status: done` under the title of `spec.md`.
 
 Done when each ticket in production is `done`, or waits for the user on open items.

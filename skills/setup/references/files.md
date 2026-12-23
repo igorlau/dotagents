@@ -12,7 +12,7 @@ Default branch: <branch>
 Board: <name or none>
 ```
 
-The first line is `Mode: github` or `Mode: local`. In local mode, specs and tickets are files in `.dotagents/specs/<slug>/`. In GitHub mode, a spec is an issue and a ticket is a sub-issue.
+The first line is `Mode: github` or `Mode: local`. In local mode, specs and tickets are files in `.dotagents/specs/<slug>/`. In GitHub mode, a spec is a comment on an issue, and a ticket is a sub-issue of that issue.
 
 ## `close-process.md`
 

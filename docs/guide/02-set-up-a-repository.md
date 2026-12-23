@@ -40,7 +40,7 @@ mode, because `dotagents:implement-spec` keeps its worktrees there.
 
 | Mode | Specs and tickets | The `.dotagents/` folder |
 | ---- | ----------------- | ------------------------ |
-| `github` | Issues. A ticket is a sub-issue of its spec, with native blocking edges. | Committed with the repository. |
+| `github` | Issues. A spec is a comment on an issue, and each ticket is a sub-issue of that issue, with native blocking edges. | Committed with the repository. |
 | `local` | Files in `.dotagents/specs/<slug>/`. | Excluded with `.git/info/exclude`, with its own Git history. |
 
 Use `local` when the team must not see your specs, your tickets, or the

@@ -22,7 +22,7 @@ Done when you know the mode.
 
 Take the spec from the first of these sources that exists:
 
-1. The issue number, URL, or path that the user passed. Read its body and its comments in full.
+1. The issue number, URL, or path that the user passed. Read its body and its comments in full. In GitHub mode, the spec is the newest comment that starts with `# Spec:`. An issue without that comment holds the spec in its body.
 2. The spec in this conversation.
 3. In local mode, the files under `.dotagents/specs/`. With one spec, use it. With more than one, ask the user which one.
 

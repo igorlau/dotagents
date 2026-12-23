@@ -15,8 +15,8 @@ after approval.
 
 ## Specs and tickets
 
-This repository uses its own flow. A spec is an issue, and each of its tickets
-is a sub-issue, with blocking edges between the tickets. The configuration is
+This repository uses its own flow. A spec is a comment on an issue, and each of its
+tickets is a sub-issue of that issue, with blocking edges between the tickets. The configuration is
 in `.dotagents/`, in GitHub mode. A pull request cites the ticket that it
 implements with `Closes #n`.
 

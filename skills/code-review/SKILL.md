@@ -32,7 +32,7 @@ State the target in one line. Stop when the diff is empty.
 Look for the spec in this order:
 
 1. The ticket or spec that the user named.
-2. An issue number in the commit messages or the pull request. In GitHub mode, read the ticket and its parent spec issue.
+2. An issue number in the commit messages or the pull request. In GitHub mode, read the ticket and its parent issue with `gh issue view <number> --json body,comments`. The spec is the newest comment of the parent that starts with `# Spec:`, or else its body.
 3. In local mode, the files under `.dotagents/specs/` that match the branch.
 
 When there is no spec, skip the Spec axis, and say so in the report.
