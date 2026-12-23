@@ -41,12 +41,16 @@ changes first, because a run starts from a clean tree. Git must ignore
 In local mode, give it the slug of the spec. A run does these steps:
 
 1. It loads the spec and its tickets, and shows the order of the build.
-1. It creates the integration branch `spec/<slug>`.
+1. It creates the integration branch `spec/<slug>`. For 3 small tickets or
+   fewer, one subagent builds them in sequence on that branch, in your checkout,
+   and the Gate runs once for all of them. The next two steps are for larger
+   specs.
 1. For each ready ticket, it creates a worktree and starts one subagent that
    uses `dotagents:implement`. Tickets that do not depend on each other build
    in parallel.
 1. It merges the tickets into the integration branch, one at a time. Before
-   each merge, the Gate script runs the `check` script and the tests.
+   each merge, the Gate script runs the `check` script and the tests. A merge subagent
+   starts only when Git reports a conflict.
 1. It runs one review of the whole change with `dotagents:code-review`, and
    fixes the findings in one round.
 1. It pushes the branch and opens a draft pull request. In GitHub mode, the

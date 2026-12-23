@@ -13,13 +13,17 @@ a target, such as the uncommitted changes, a branch, or a pull request:
 /dotagents:code-review the uncommitted changes
 ```
 
-The review has three axes, each in a new subagent:
+The review has up to three axes, each in a new subagent:
 
 | Axis | What it checks |
 | ---- | -------------- |
-| Correctness | Bugs. |
+| Correctness | Bugs. It runs on request, or for a risky change. |
 | Standards | Code that is harder to read or change than it must be. |
 | Spec | The change against the ticket or the spec. |
+
+Correctness runs when you ask for it, or when the diff touches authentication,
+permissions, money, personal or health data, migrations, data deletion,
+concurrency, retries, or a public API. The report says when it did not run.
 
 Each finding gives its severity, its `file:line`, and the smallest fix. In
 Claude Code, each axis runs in the `dotagents:reviewer` agent, which has a

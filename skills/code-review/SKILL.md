@@ -1,17 +1,17 @@
 ---
 name: code-review
-description: Review a change on three axes, Correctness, Standards, and Spec, each in a new subagent. Use when the user asks to review code, a commit, a branch, or a pull request, or before you commit a non-trivial change.
+description: Review a change on Standards, Spec, and, for risky changes or on request, Correctness, each in a new subagent. Use when the user asks to review code, a commit, a branch, or a pull request, or before you commit a non-trivial change.
 ---
 
 # Code review
 
-Review the change on three axes, and give one report that shows the axes side by side. Each axis runs in a new subagent with no history of the implementation. Never start a reviewer as a fork of this session.
+Review the change on up to three axes, and give one report that shows the axes side by side. Each axis runs in a new subagent with no history of the implementation. Never start a reviewer as a fork of this session.
 
-| Axis | Question | Reference | Model | Effort |
-| ---- | -------- | --------- | ----- | ------ |
-| Correctness | Does the change behave wrongly in production? | [`correctness.md`](references/correctness.md) | `opus` | `high` |
-| Standards | Does the change follow the standards of the repository, and keep the code easy to change and small? | [`standards.md`](references/standards.md) | `sonnet` | `high` |
-| Spec | Does the change do what the spec and the ticket ask, and no more? | [`spec.md`](references/spec.md) | `sonnet` | `high` |
+| Axis | Question | Reference |
+| ---- | -------- | --------- |
+| Correctness | Does the change behave wrongly in production? | [`correctness.md`](references/correctness.md) |
+| Standards | Does the change follow the standards of the repository, and keep the code easy to change and small? | [`standards.md`](references/standards.md) |
+| Spec | Does the change do what the spec and the ticket ask, and no more? | [`spec.md`](references/spec.md) |
 
 Code that follows a repository convention is not a finding, even when general practice differs. Code that breaks one is a finding.
 
@@ -39,7 +39,12 @@ When there is no spec, skip the Spec axis, and say so in the report.
 
 ## 3. Start the reviewers
 
-Create a temporary directory with `mktemp -d`. Start one reviewer for each axis, in the foreground and in parallel. Give each one this prompt:
+Standards runs on every review, and Spec runs when there is a spec. Correctness runs only when the user asks for it, or for a search for bugs, or when the diff touches one of these:
+
+- authentication or permissions, money, personal or health data
+- migrations or data deletion, concurrency or retries, a public API
+
+Create a temporary directory with `mktemp -d`. Start one reviewer for each axis that runs, in the foreground and in parallel. Give each one this prompt:
 
 ```text
 Axis: <correctness | standards | spec>
@@ -49,9 +54,9 @@ Spec: <the spec and the ticket, or "none">
 Output: <temporary directory>/<axis>.json
 ```
 
-- In Claude Code with the dotagents plugin, start the `dotagents:reviewer` agent. Pass the `model` of the axis from the table. The agent pins the effort.
+- In Claude Code with the dotagents plugin, start the `dotagents:reviewer` agent. The agent pins the model and the effort.
 - Without that agent, as in Copilot, start the generic subagent for each axis with the session model. Add this line to the prompt: "Read `<References>/<axis>.md` and `<References>/findings-json.md`, do what they say, and change no file except Output." Write in the report that the reviewers ran as generic subagents with the session model.
-- When this session cannot start subagents and did not write the code, run the axes in sequence in this session, and write that in the report. Otherwise stop, and ask the user to run the review in a new session.
+- When this session cannot start subagents and did not write the code, run those axes in sequence in this session, and write that in the report. Otherwise stop, and ask the user to run the review in a new session.
 
 Done when each axis has its JSON file.
 
@@ -69,7 +74,7 @@ Read each JSON file. Do not merge the axes, and do not rank a finding against a 
 **Fix:** <smallest change that removes the problem>
 ```
 
-Start the report with the reviewers that ran: the agent and the model of each axis, "generic subagents, session model", or "this session, in sequence". Add each check of `skipped` with its reason. When an axis has no finding, write that it found no defects, and list what it checked.
+Start the report with the reviewers that ran: the agent and the model of each axis, "generic subagents, session model", or "this session, in sequence". When Correctness did not run, write that here, with the reason. Write also that its security check did not run, and that the user can ask for the axis. Add each check of `skipped` with its reason. When an axis has no finding, write that it found no defects, and list what it checked.
 
 Then write one line: the number of findings for each axis, and the worst finding within each axis.
 

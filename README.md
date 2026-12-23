@@ -255,7 +255,7 @@ start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 
 | Skill | Purpose |
 | ----- | ------- |
-| `dotagents:implement-spec` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
+| `dotagents:implement-spec` | Build all the tickets of a spec, and open a draft pull request. Claude Code only. |
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
 | `dotagents:standards` | Compare the repository with the coding standards, and adopt the ones that you confirm as proven lint rules or agent instructions. In an empty repository, create an application skeleton first. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
@@ -264,7 +264,7 @@ start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 | `dotagents:tickets` | Split a spec into tickets that each stand alone, with blockers, as sub-issues or local files. |
 | `dotagents:implement` | Write the code of a change or ticket to the standards of the repository and the language. |
 | `dotagents:testing` | Write tests with a makeSut factory, alone or after `dotagents:implement`. |
-| `dotagents:code-review` | Review a change on three axes, Correctness, Standards, and Spec, each in a new subagent. |
+| `dotagents:code-review` | Review a change on Standards and Spec, and on Correctness for risky changes or on request, each in a new subagent. |
 | `dotagents:security-audit` | Audit the whole codebase of a branch, or a path, for security vulnerabilities. |
 | `dotagents:security-changes` | Check the working-tree changes for security problems. |
 | `dotagents:ui` | Design and build a web interface, new or in a page that exists, with named rules for color, shape, motion, and effects. |

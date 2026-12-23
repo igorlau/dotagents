@@ -102,7 +102,7 @@ Publish the tickets in dependency order, blockers first, so that each blocker ha
 
 **Local mode**: write each ticket to `.dotagents/specs/<slug>/tickets/NN-<ticket-slug>.md`, where `<slug>` is the folder of the spec and `NN` counts from `01` in dependency order. Start the file with the title and a `Status: open` line, then the shape above. The `Status` value is `open`, `merged`, or `done`. Name each blocker by its file. When a file exists, stop and ask the user whether to replace it.
 
-Done when every ticket exists. Tell the user the issue numbers or the paths, and the tickets that can start now.
+Done when every ticket exists. Tell the user the issue numbers or the paths, and the tickets that can start now. In Claude Code, also tell the user to run `/clear` before `dotagents:implement-spec`.
 
 ## Blocker rule
 

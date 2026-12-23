@@ -78,7 +78,7 @@ The saved choices of one repository about each standard.
 ## Implement-spec
 
 **Integration branch**:
-The branch where `implement-spec` merges the tickets of a spec, and from which it opens the pull request.
+The branch where `implement-spec` collects the tickets of a spec, and from which it opens the pull request.
 
 **Gate**:
-The script that runs the check and the tests of a ticket branch before its merge.
+The script that runs the check and the tests of a change before `implement-spec` accepts it.
