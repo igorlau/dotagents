@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { installedName, prefixCitations, prefixFile, type Catalog, type ScaffoldFile } from "./catalog.ts";
-import { agentsHome, claudeHome, copilotHome } from "./paths.ts";
+import { claudeHome } from "../shared/user-files.mjs";
+import { agentsHome, copilotHome } from "./paths.ts";
 
 export const AGENTS = ["claude", "copilot"] as const;
 export type Agent = (typeof AGENTS)[number];

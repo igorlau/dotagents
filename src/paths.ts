@@ -2,8 +2,6 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export { claudeHome, configDir } from "../shared/user-files.mjs";
-
 export function homeDir(): string {
   return os.homedir();
 }

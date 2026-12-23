@@ -10,9 +10,9 @@ import { installedRule } from "../../shared/rules.mjs";
 import { claudeHome } from "../../shared/user-files.mjs";
 
 const rulesDir = fileURLToPath(new URL("../../rules", import.meta.url));
-const home = claudeHome();
+const claudeDir = claudeHome();
 const input = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
-const installedFile = path.join(home, "rules", "dotagents.md");
+const installedFile = path.join(claudeDir, "rules", "dotagents.md");
 
 let message;
 try {
@@ -32,7 +32,7 @@ try {
   }
 } catch {
   // Without Claude Code's directory, another coding agent runs the plugin, and its rules are in another file.
-  if (fs.existsSync(home) && !repositoryHasRules()) {
+  if (fs.existsSync(claudeDir) && !repositoryHasRules()) {
     message =
       "The dotagents plugin needs the dotagents rules. Run `npx @igorlau/dotagents install`.";
   }
