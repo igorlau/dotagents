@@ -25,7 +25,7 @@ Done when you can name each one, or say that the repository has none.
 
 ## 2. Sort the standards
 
-Read [`references/catalog.md`](references/catalog.md), and with React, DDD, or feature folders also [`references/catalog-conditional.md`](references/catalog-conditional.md). Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
+Read [`references/catalog.md`](references/catalog.md) and each topic file that it lists. Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
 
 For each standard, decide what can hold it, in this order:
 
