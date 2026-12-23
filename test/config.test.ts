@@ -184,6 +184,16 @@ test("the session hook stays silent when Git cannot start", { skip: process.plat
   assert.deepEqual(hook(repo, { PATH: bin }), { additionalContext: undefined, systemMessage: undefined });
 });
 
+test("the session hook reports a configuration file that it cannot read", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  const file = path.join(repo, ".dotagents", "domain.md");
+  fs.rmSync(file);
+  fs.mkdirSync(file);
+
+  assert.match(hook(repo).systemMessage ?? "", /EISDIR/);
+});
+
 test("doctor prints the configuration problems", () => {
   const repo = box.repo();
   writeConfig(repo, { ...VALID, "issue-tracker.md": "Mode: local\n" });
