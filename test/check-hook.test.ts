@@ -169,3 +169,27 @@ test("the check hook checks the whole repository from a subdirectory", () => {
   assert.equal(result.decision, "block");
   assert.match(result.reason, /type error in a\.ts/);
 });
+
+for (const [install, files] of [
+  ["the .claude/rules file", { "CLAUDE.md": "# Mine\n" }],
+  ["the AGENTS.md block", {}],
+  ["the imported AGENTS.md block", { "CLAUDE.md": "@AGENTS.md\n" }],
+] satisfies [string, Record<string, string>][]) {
+  test(`the rules hook stays silent when a repository install provides the rules in ${install}`, () => {
+    const repo = box.repo(files);
+    fs.mkdirSync(path.join(box.home, ".claude"));
+    assert.equal(box.run(["init"], repo).status, 0);
+
+    assert.deepEqual(runHook(repo, {}, undefined, RULES_HOOK), {});
+  });
+}
+
+for (const own of ["CLAUDE.md", "CLAUDE.local.md", ".claude/CLAUDE.md"]) {
+  test(`the rules hook warns when ${own} keeps Claude Code from the AGENTS.md block`, () => {
+    const repo = box.repo({ [own]: "# Mine\n" });
+    fs.mkdirSync(path.join(box.home, ".claude"));
+    assert.equal(box.run(["init", "--agents", "copilot"], repo).status, 0);
+
+    assert.match(runHook(repo, {}, undefined, RULES_HOOK).systemMessage, /dotagents install/);
+  });
+}
