@@ -42,6 +42,7 @@ Give the findings in the `dotagents:code-review` format, from most to least seve
 ### <high | medium | low> <one-line summary>
 `path/to/file.tsx:42` (ux)
 **Cost:** <what the user or the next change pays>
+**Proof:** <the rule that the change breaks, or the failure that you saw>
 **Fix:** <smallest change that removes the problem>
 ```
 

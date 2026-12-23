@@ -36,8 +36,16 @@ impossible" section: a lint rule or a type that would prevent each class of
 finding. To add one, use `dotagents:retro`. See
 [Make it yours](08-make-it-yours.md).
 
-Ask the agent to fix the findings that you accept. Do not loop: one review,
-then the fixes, then the checks.
+A finding has a proof, such as a failure scenario or a documented rule. An item
+without a proof is a suggestion. A fix covers each finding. It covers a
+suggestion only when you pick it.
+
+A review of the working tree or of the current branch saves its result in the
+Git directory. A review of a pull request by number saves nothing. The next
+review of the branch checks the saved findings and the changes since the saved
+review. It reads the whole diff again after a rebase or a merge, or when its
+target holds commits that no review read. You can also ask for a full review.
+An axis that did not run before reads the whole diff.
 
 ## Other reviews
 

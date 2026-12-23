@@ -27,6 +27,8 @@ For option 2 or 3, add each untracked file from `git ls-files --others --exclude
 
 State the target in one line. Stop when the diff is empty.
 
+For option 2 or 3 on a named branch, the skill saves each review. Read [`follow-up-review.md`](references/follow-up-review.md) now. Do its steps together with steps 2 to 4 of this skill.
+
 ## 2. Find the spec
 
 Look for the spec in this order:
@@ -71,8 +73,11 @@ Read each JSON file. Do not merge the axes, and do not rank a finding against a 
 `path/to/file.ts:42` (<class>)
 **Scenario:** <inputs or state>, then <wrong result>
 **Cost:** <what a reader or the next change pays>
+**Proof:** <the proof of the finding>
 **Fix:** <smallest change that removes the problem>
 ```
+
+After the findings of an axis, list its suggestions under `### Suggestions`, one line each with `path:line`.
 
 Start the report with the reviewers that ran: the agent and the model of each axis, "generic subagents, session model", or "this session, in sequence". When Correctness did not run, write that here, with the reason. Write also that its security check did not run, and that the user can ask for the axis. Add each check of `skipped` with its reason. When an axis has no finding, write that it found no defects, and list what it checked.
 
@@ -86,7 +91,7 @@ End the report with this section. Write one line for each class of finding in th
 - <finding class>: <the type, lint rule, or check that prevents it, or "none">
 ```
 
-Change code only when the user asks for fixes.
+Change code only when the user asks for fixes. A fix covers each finding, of every severity. A suggestion changes only when the user picks it.
 
 ## 5. Comment on the pull request
 

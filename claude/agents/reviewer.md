@@ -19,6 +19,7 @@ The prompt gives these fields:
 - **Diff**: the command that prints the diff, and the untracked files.
 - **Spec**: the spec and the ticket, or `none`.
 - **Output**: the path of the JSON file to write.
+- **Previous**: only in a follow-up review, the file of the saved review.
 
 When **Axis**, **References**, **Diff**, or **Output** is missing, stop and report it.
 

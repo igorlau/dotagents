@@ -14,7 +14,7 @@ Each finding is a failure scenario: concrete inputs or state that lead to a wron
 - Concurrency: races, deadlocks, shared mutable state, assumptions about order.
 - Tests: changed behavior without a test that fails when the change is wrong.
 
-Prove each candidate: trace the code path with the input that fails, or write and run a test that fails. Drop a candidate that has no concrete scenario, or report it as a question. Report a style problem only when it hides a bug.
+Prove each candidate: trace the code path with the input that fails, or write and run a test that fails. Drop a candidate that has no concrete scenario, or report it as a suggestion. Report a style problem only when it hides a bug.
 
 ## Security
 

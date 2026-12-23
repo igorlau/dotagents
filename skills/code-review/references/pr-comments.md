@@ -13,6 +13,6 @@ Additional Context:
     <further information for an LLM>
 ```
 
-Keep the first two sentences free of code detail that a person does not need. Under Additional Context, put what an agent needs to fix the finding: the axis, the severity, the class, `path:line`, the Scenario or the Cost, and the related topics.
+Keep the first two sentences free of code detail that a person does not need. Under Additional Context, put what an agent needs to fix the finding: the axis, the severity, the class, `path:line`, the Scenario or the Cost, the Proof, and the related topics.
 
 When there is no finding, post no comment, and tell the user.
