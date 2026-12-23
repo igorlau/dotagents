@@ -1,14 +1,14 @@
-// Hook for the start of a session. It tells the agent where `.dotagents/` is,
-// or what is wrong with it.
 import fs from "node:fs";
 import { findConfig } from "../../shared/config.mjs";
 
 const input = JSON.parse(fs.readFileSync(0, "utf8") || "{}");
-const { dir, mode, problems } = findConfig(input.cwd ?? process.cwd());
+try {
+  console.log(JSON.stringify(report(findConfig(input.cwd ?? process.cwd()))));
+} catch {
+  console.log("{}");
+}
 
-console.log(JSON.stringify(report()));
-
-function report() {
+function report({ dir, mode, problems }) {
   if (problems.length > 0) {
     const text = `The dotagents configuration has a problem. A skill that needs it must stop and offer the setup skill. ${problems.join(" ")}`;
     return { hookSpecificOutput: { additionalContext: text, hookEventName: "SessionStart" }, systemMessage: text };

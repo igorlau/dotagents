@@ -27,9 +27,8 @@ function exclude(repo: string, line = ".dotagents/"): void {
   fs.appendFileSync(path.join(repo, ".git", "info", "exclude"), `${line}\n`);
 }
 
-function hook(cwd: string): { additionalContext?: string; systemMessage?: string } {
-  const env = { PATH: process.env.PATH, HOME: box.home, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
-  const result = spawnSync(process.execPath, [HOOK], { cwd, env, encoding: "utf8", input: "{}" });
+function hook(cwd: string, overrides: NodeJS.ProcessEnv = {}): { additionalContext?: string; systemMessage?: string } {
+  const result = spawnSync(process.execPath, [HOOK], { cwd, env: { ...box.env, ...overrides }, encoding: "utf8", input: "{}" });
   const output = JSON.parse(result.stdout);
   return { additionalContext: output.hookSpecificOutput?.additionalContext, systemMessage: output.systemMessage };
 }
@@ -168,6 +167,21 @@ test("the session hook stays silent outside a Git repository", () => {
   writeConfig(box.home, { "issue-tracker.md": "Mode: local\n" });
 
   assert.deepEqual(hook(box.home), { additionalContext: undefined, systemMessage: undefined });
+});
+
+test("throws when Git fails to start for a reason other than a missing install", { skip: process.platform === "win32" }, () => {
+  const repo = box.repo();
+
+  assert.throws(() => findConfig(path.join(repo, ".git", "config")), /ENOTDIR/);
+});
+
+test("the session hook stays silent when Git cannot start", { skip: process.platform === "win32" }, () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  const bin = path.join(box.home, "bin");
+  write(path.join(bin, "git"), "");
+
+  assert.deepEqual(hook(repo, { PATH: bin }), { additionalContext: undefined, systemMessage: undefined });
 });
 
 test("doctor prints the configuration problems", () => {

@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 
 export interface Sandbox {
+  env: NodeJS.ProcessEnv;
   home: string;
   run(args: string[], cwd?: string, overrides?: NodeJS.ProcessEnv): { status: number; output: string };
   repo(files?: Record<string, string>): string;
@@ -27,6 +28,7 @@ export function sandbox(): Sandbox {
   let repos = 0;
 
   return {
+    env,
     home,
     run(args, cwd = home, overrides = {}) {
       const result = spawnSync(process.execPath, [CLI, ...args], { cwd, env: { ...env, ...overrides }, encoding: "utf8" });
