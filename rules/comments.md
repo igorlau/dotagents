@@ -6,7 +6,7 @@ Apply these rules when you write, refactor, or review code:
   - Legal and license headers.
   - A gotcha forced by an external dependency, platform, or protocol that you cannot change.
   - Formatter-ignore markers, such as `// prettier-ignore`.
-  - Doc comments on a public API, in the language's convention, such as `/** */` in TypeScript.
+  - Doc comments on the public API of a published library.
   - An issue or RFC link for a constraint that the code cannot express.
   - The ponytail `shortcut:` comment.
 - When your own code would surprise a reader, rename, extract, or retype it until it needs no comment.
