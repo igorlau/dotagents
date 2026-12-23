@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import * as clack from "@clack/prompts";
+import { repoRoot } from "../shared/git.mjs";
 import { checkCommand } from "../shared/repo-commands.mjs";
 import type { ApplyResult, ChangeAction } from "./apply.ts";
 import {
@@ -22,7 +23,6 @@ import {
   uninstall,
   UP_TO_DATE,
 } from "./commands.ts";
-import { repoRoot } from "./git.ts";
 import { homeDir } from "./paths.ts";
 import { AGENTS, claudeMdSkipsAgentsMd, type Agent, type Mode } from "./targets.ts";
 

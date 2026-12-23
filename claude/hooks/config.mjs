@@ -1,6 +1,5 @@
 // Hook for the start of a session. It tells the agent where `.dotagents/` is,
-// or what is wrong with it. The npm package does not ship claude/, so this
-// repeats the lookup of src/config.ts.
+// or what is wrong with it. It repeats the lookup of shared/config.mjs.
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";

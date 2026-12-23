@@ -1,12 +1,12 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { findConfig } from "../shared/config.mjs";
+import { repoRoot } from "../shared/git.mjs";
+import { readSettings, settingsFile, type Settings } from "../shared/user-files.mjs";
 import { type ApplyOptions, type ApplyResult, apply, duplicateBlocks } from "./apply.ts";
 import { readBlocks } from "./blocks.ts";
 import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
-import { readSettings, settingsFile, type Settings } from "../shared/user-files.mjs";
-import { findConfig } from "./config.ts";
-import { repoRoot } from "./git.ts";
 import {
   fromStored,
   globalManifestPath,
