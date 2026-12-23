@@ -257,7 +257,7 @@ start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 | ----- | ------- |
 | `dotagents:implement-spec` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
-| `dotagents:standards` | Compare the repository with the coding standards, and adopt the ones that you confirm as proven lint rules or agent instructions. |
+| `dotagents:standards` | Compare the repository with the coding standards, and adopt the ones that you confirm as proven lint rules or agent instructions. In an empty repository, create an application skeleton first. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
 | `dotagents:domain-modeling` | Build the glossary and the ADRs of a project while you design, when `.dotagents/domain.md` allows them. |
 | `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
