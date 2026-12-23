@@ -27,6 +27,8 @@ For option 2 or 3, add each untracked file from `git ls-files --others --exclude
 
 State the target in one line. Stop when the diff is empty.
 
+For option 2 or 3, when `"$(git rev-parse --git-common-dir)/dotagents/review/$(git branch --show-current).json"` exists, this is a second review. Read [`second-review.md`](references/second-review.md) and follow it, unless the user asks for a full review.
+
 ## 2. Find the spec
 
 Look for the spec in this order:
@@ -44,6 +46,12 @@ Standards runs on every review, and Spec runs when there is a spec. Correctness 
 - authentication or permissions, money, personal or health data, untrusted input
 - migrations or data deletion, concurrency or retries, a public API
 
+For option 2 or 3, make the tree of the state that the reviewers read, untracked files included, before they start:
+
+```bash
+export GIT_INDEX_FILE="$(mktemp -u)"; git add -A && git write-tree; rm -f "$GIT_INDEX_FILE"; unset GIT_INDEX_FILE
+```
+
 Create a temporary directory with `mktemp -d`. Start one reviewer for each axis that runs, in the foreground and in parallel. Give each one this prompt:
 
 ```text
@@ -55,7 +63,7 @@ Output: <temporary directory>/<axis>.json
 ```
 
 - In Claude Code with the dotagents plugin, start the `dotagents:reviewer` agent. The agent pins the model and the effort.
-- Without that agent, as in Copilot, start the generic subagent for each axis with the session model. Add this line to the prompt: "Read `<References>/<axis>.md` and `<References>/findings-json.md`, do what they say, and change no file except Output." Write in the report that the reviewers ran as generic subagents with the session model.
+- Without that agent, as in Copilot, start the generic subagent for each axis with the session model. Add this line to the prompt: "Read `<References>/<axis>.md` and `<References>/findings-json.md`, do what they say, and change no file except Output. With a Previous line, report each saved finding of your axis that is still open, and judge new findings only in the Diff." Write in the report that the reviewers ran as generic subagents with the session model.
 - When this session cannot start subagents and did not write the code, run those axes in sequence in this session, and write that in the report. Otherwise stop, and ask the user to run the review in a new session.
 
 Done when each axis has its JSON file.
@@ -71,8 +79,11 @@ Read each JSON file. Do not merge the axes, and do not rank a finding against a 
 `path/to/file.ts:42` (<class>)
 **Scenario:** <inputs or state>, then <wrong result>
 **Cost:** <what a reader or the next change pays>
+**Proof:** <the proof of the finding>
 **Fix:** <smallest change that removes the problem>
 ```
+
+After the findings of an axis, list its suggestions under `### Suggestions`, one line each with `path:line`.
 
 Start the report with the reviewers that ran: the agent and the model of each axis, "generic subagents, session model", or "this session, in sequence". When Correctness did not run, write that here, with the reason. Write also that its security check did not run, and that the user can ask for the axis. Add each check of `skipped` with its reason. When an axis has no finding, write that it found no defects, and list what it checked.
 
@@ -86,7 +97,15 @@ End the report with this section. Write one line for each class of finding in th
 - <finding class>: <the type, lint rule, or check that prevents it, or "none">
 ```
 
-Change code only when the user asks for fixes.
+Change code only when the user asks for fixes. A fix covers each finding, of every severity. A suggestion changes only when the user picks it.
+
+For option 2 or 3 on a named branch, save the review to the path of step 1, and replace any older file:
+
+```json
+{"head": "<git rev-parse HEAD>", "tree": "<tree>", "findings": [], "suggestions": []}
+```
+
+Each finding and suggestion keeps the fields of its axis file. `<tree>` is the tree of step 3.
 
 ## 5. Comment on the pull request
 

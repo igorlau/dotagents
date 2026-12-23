@@ -36,8 +36,12 @@ impossible" section: a lint rule or a type that would prevent each class of
 finding. To add one, use `dotagents:retro`. See
 [Make it yours](08-make-it-yours.md).
 
-Ask the agent to fix the findings that you accept. Do not loop: one review,
-then the fixes, then the checks.
+A finding has a proof, such as a failure scenario or a documented rule. An item
+without a proof is a suggestion. A fix covers each finding and no suggestion.
+
+The skill saves the review of a branch in the Git directory. The next review of
+that branch checks the saved findings and the changes since the first review.
+Ask for a full review to read the whole diff again.
 
 ## Other reviews
 

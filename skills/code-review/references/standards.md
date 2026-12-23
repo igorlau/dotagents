@@ -6,6 +6,8 @@ Read the repository's agent instructions, `CONTRIBUTING.md`, style guides, and l
 
 Judge the structure of the change, not only its behavior. Do not approve code because it works. Code that works and makes the codebase messier is a finding.
 
+Each rule below finds candidates. The proof rules of [`findings-json.md`](findings-json.md) decide if a candidate is a finding or a suggestion.
+
 Be direct and strict. Do not soften a structural problem into a mild suggestion. If the change makes the code messier, say so. If it missed a much simpler design, say that too. Give a few findings that you are sure of, not a long list of cosmetic notes.
 
 ## Code judo

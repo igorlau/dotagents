@@ -66,6 +66,13 @@ _Avoid_: Using "done" for a change that is only committed or merged
 **Axis**:
 One of the three views of a review: Correctness, Standards, or Spec. Each axis runs in its own subagent.
 
+**Finding**:
+A problem that a review proves with a failure scenario, a documented rule, a spec criterion, or a cost that a reader can verify.
+_Avoid_: Issue, which is a GitHub issue
+
+**Suggestion**:
+A change that a review proposes without a proof, and that waits for the user to pick it.
+
 ## Standards
 
 **Standard**:
