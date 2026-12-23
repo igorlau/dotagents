@@ -8,12 +8,14 @@ disable-model-invocation: true
 
 Compare this repository with the standards catalog, then adopt what the user confirms. A standard that the linter can check becomes a lint rule with proof. Each other standard becomes an instruction for agents. Write nothing before the user confirms.
 
+In an empty repository, one with no manifest and no source file, first read [`references/new-application.md`](references/new-application.md).
+
 ## 1. Read the repository
 
 Find these facts yourself:
 
 - **Mode**: the first line of `.dotagents/issue-tracker.md`, `Mode: github` or `Mode: local`. When the file is missing or invalid, stop and offer `dotagents:setup`.
-- **Stack**: the language, the frameworks, and the architecture, from the manifests and the source folders.
+- **Stack**: the language, the frameworks, and the architecture, from the manifests, source folders, and agent instructions.
 - **Linter**: its configuration, its installed plugins, and the command that runs it. Note if the check command of the repository runs it.
 - **Agent instructions**: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.github/copilot-instructions.md`, and each file that they point to.
 - **Conventions**: what `CONTRIBUTING.md`, the style guides, and the formatter configuration require, and the patterns that the code repeats.
