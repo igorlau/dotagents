@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.3](https://github.com/igorlau/dotagents/compare/v3.2.2...v3.2.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* share one module for the facts that the CLI and the hooks implement ([#93](https://github.com/igorlau/dotagents/issues/93)) ([0caff28](https://github.com/igorlau/dotagents/commit/0caff281eafaa9097cd27820ac9eee1353c6f0ad))
+
 ## [3.2.2](https://github.com/igorlau/dotagents/compare/v3.2.1...v3.2.2) (2026-12-23)
 
 
