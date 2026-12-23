@@ -22,6 +22,18 @@ export interface ApplyResult {
   problems: string[];
 }
 
+export type EntryState = "unchanged" | "missing file" | "missing block" | "modified" | "duplicate blocks";
+
+export function entryState(entry: Entry): EntryState {
+  const current = read(entry.path);
+  if (current === undefined) return "missing file";
+  if (entry.kind === "file") return hash(current) === entry.hash ? "unchanged" : "modified";
+  const [block, ...others] = readBlocks(current);
+  if (block === undefined) return "missing block";
+  if (others.length > 0) return "duplicate blocks";
+  return hash(block.trim()) === entry.hash ? "unchanged" : "modified";
+}
+
 // Directories that agents expect to exist; pruning empty parents stops here.
 const PRUNE_STOP = new Set(["skills", ".claude", ".agents", ".github", ".codex", ".copilot"]);
 

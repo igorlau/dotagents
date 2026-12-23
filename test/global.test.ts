@@ -245,6 +245,17 @@ test("doctor reports modified and missing files", () => {
   assert.match(result.output, /dotagents\.md: modified/);
 });
 
+test("doctor reports a missing managed block", () => {
+  box.run(["install"]);
+  installPlugin();
+  write(p(".copilot", "copilot-instructions.md"), "# mine\n");
+
+  const result = box.run(["doctor"]);
+
+  assert.equal(result.status, 1);
+  assert.match(result.output, /copilot-instructions\.md: dotagents block missing\. Run `dotagents update`\./);
+});
+
 test("check enable and disable change only the repository list in the config", () => {
   box.run(["install", "--source", "github:me/dotagents"]);
   const repo = box.repo();
