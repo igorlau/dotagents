@@ -13,7 +13,6 @@ export function git(cwd, args) {
   return result.status === 0 ? result.stdout.trim() : undefined;
 }
 
-/** The first checkout of `git worktree list`: the main checkout, also when `cwd` is in a linked worktree. */
 /** @type {typeof import("./git.d.mts").mainCheckout} */
 export function mainCheckout(cwd) {
   return git(cwd, ["worktree", "list", "--porcelain"])?.match(/^worktree (.+)$/m)?.[1];

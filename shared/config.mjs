@@ -11,7 +11,6 @@ const FIXED_LINES = {
   "domain.md": { line: /^Domain docs: (yes|no)$/m, expected: "`Domain docs: yes` or `Domain docs: no`" },
 };
 
-/** Finds `.dotagents/` in the current checkout, then in the main checkout, and checks it. */
 /** @type {typeof import("./config.d.mts").findConfig} */
 export function findConfig(cwd) {
   const root = repoRoot(cwd);

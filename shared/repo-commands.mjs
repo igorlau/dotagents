@@ -3,7 +3,6 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-/** Hashes the working tree, untracked files included and ignored files excluded, without touching the repository's index. */
 /** @type {typeof import("./repo-commands.d.mts").treeHash} */
 export function treeHash(cwd) {
   const index = path.join(os.tmpdir(), `dotagents-index-${process.pid}`);
@@ -34,13 +33,11 @@ export function treeHash(cwd) {
   }
 }
 
-/** Returns the command and arguments that run the repository's `check`: an npm script, else a Makefile target. */
 /** @type {typeof import("./repo-commands.d.mts").checkCommand} */
 export function checkCommand(cwd) {
   return repoCommand(cwd, "check");
 }
 
-/** Returns the command and arguments that run the repository's tests: the npm `test` script, else a Makefile target. */
 /** @type {typeof import("./repo-commands.d.mts").testCommand} */
 export function testCommand(cwd) {
   return repoCommand(cwd, "test");
