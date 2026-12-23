@@ -1,26 +1,21 @@
 ---
 name: implement-spec
-description: Build all the tickets of a spec in Claude Code, each in its own worktree, and open a draft pull request. Use when the user asks to implement a whole spec, or to build its tickets in one run.
+description: Build all the tickets of a spec in Claude Code, and open a draft pull request. Use when the user asks to implement a whole spec, or to build its tickets in one run.
 disable-model-invocation: true
 argument-hint: "The spec issue number, or the spec slug in local mode"
 ---
 
 # Implement spec
 
-Build every ticket of a spec, and end with a draft pull request. Each ticket gets a subagent and a worktree. The tickets merge into one integration branch. The Gate script runs the check and the tests before each merge.
+Build every ticket of a spec, and end with a draft pull request. Each ticket gets a subagent and a worktree. The tickets merge into one integration branch. The Gate script runs the check and the tests before each merge. A spec with few small tickets builds in sequence instead.
 
 This skill works only in Claude Code. The request to run it allows the commits, the pushes, and the pull request below. The skill commits and pushes only on the ticket branches and the integration branch. It never touches another branch.
 
-`<skill dir>` is the base directory of this skill. Run its scripts from the root of a worktree, as `node <skill dir>/scripts/gate.mjs`.
+`<skill dir>` is the base directory of this skill. Run `worktrees.mjs` from the root of the checkout where the run started.
 
 ## Subagents
 
-| Subagent | Model | Effort |
-| -------- | ----- | ------ |
-| Implementation and fixes | `sonnet` | `high` |
-| Merge | `sonnet` | `medium` |
-
-Pass the `model` and the `effort` of the table to each subagent. Start the subagents that do not depend on each other in one message, in the foreground.
+Pass `model: sonnet` and `effort: medium` to each implementation, fix, and merge subagent. Start the subagents that do not depend on each other in one message, in the foreground.
 
 ## 1. Pin the spec
 
@@ -32,14 +27,16 @@ Pass the `model` and the `effort` of the table to each subagent. Start the subag
 
 State the title of the spec. Show the tickets, their blockers, and the order of the build. Stop when a blocker is outside this spec. Stop also when the blocker rule of `dotagents:tickets` does not satisfy it.
 
-Done when you know the mode, the tickets to build, and the base.
+With 3 tickets or fewer to build, each small enough to change about 100 lines or fewer, read [`references/sequence.md`](references/sequence.md). It replaces steps 2 and 3.
+
+Done when you know the mode, the tickets to build, the base, and whether they build in sequence.
 
 ## 2. Create the integration branch
 
 `<dir>` is `.tmp/implement-spec/<slug>`. Create the integration worktree:
 
 ```text
-git worktree add -b spec/<slug> <dir>/integration <base>
+node <skill dir>/scripts/worktrees.mjs start --slug <slug> --base <base>
 ```
 
 `<integration>` is `<dir>/integration`.
@@ -52,7 +49,13 @@ Repeat until each ticket is `merged`, `failed`, or `skipped`. A ticket is ready 
 
 ### 3a. Build the ready tickets
 
-For each ready ticket `<NN>`, run `git worktree add -b spec-ticket/<slug>/<NN> <dir>/<NN> spec/<slug>`. Then start one implementation subagent for each ready ticket, all in one message, with this prompt:
+Create one worktree, `<dir>/<NN>`, for each ready ticket `<NN>`. Name all of them in one command:
+
+```text
+node <skill dir>/scripts/worktrees.mjs add --slug <slug> <NN> <NN>
+```
+
+Then start one implementation subagent for each ready ticket, all in one message, with this prompt:
 
 ```text
 Work in the worktree <absolute path of <dir>/<NN>>. Change no file outside it.
@@ -67,24 +70,21 @@ A subagent that reports a blocker or an unexpected failure that it cannot fix ma
 
 ### 3b. Merge the tickets, one at a time
 
-Take each built ticket in order of the ticket number. For each ticket, start one merge subagent with this prompt:
+Take each built ticket in order of the ticket number. Run this command, from attempt 1. It merges the integration branch into the ticket, runs the Gate, merges the ticket, and removes its worktree. The Gate allows 3 attempts for each ticket:
 
 ```text
-Work in the worktree <absolute path of <dir>/<NN>>. Run `git merge spec/<slug>`. Fix each conflict so that both changes keep their behavior. Commit the merge. Reply with the conflicts that you fixed.
+node <skill dir>/scripts/worktrees.mjs merge --slug <slug> --ticket <NN> --attempt <n>
 ```
 
-Run the Gate in the worktree `<dir>/<NN>`, from attempt 1. The Gate allows 3 attempts for each ticket:
-
-```text
-node <skill dir>/scripts/gate.mjs --ticket <NN> --attempt <n> --log <dir>/gate-<NN>-<n>.log
-```
-
-- Exit 0, `gate pass`: go to the merge below.
-- Exit 1, `gate fail`: read the log. Start one implementation subagent in the worktree of the ticket, with the log and the instruction to fix the cause and commit. Run the Gate again with the next attempt number.
+- `merged ticket=<NN>`: the ticket is `merged`, even when an error follows the line.
+- Exit 1, `gate fail`: read the log. Start one implementation subagent in the worktree of the ticket, with the log and the instruction to fix the cause and commit. Run the command again with the next attempt number.
 - Exit 3, `gate stop`: mark the ticket `failed`. Keep its log and its branch.
-- Exit 2: the arguments of the Gate are wrong. Fix the arguments. This exit is not a failure of the ticket.
+- Exit 4, `merge conflict`: start one merge subagent with the prompt below. Then run the command again with the same attempt number.
+- Exit 2: an argument or a Git command is wrong, or the worktree has uncommitted files. Fix the cause. This exit is not a failure of the ticket.
 
-After `gate pass`, run `git merge --no-ff spec-ticket/<slug>/<NN> -m "merge ticket <NN>"` in `<integration>`. Run no other command there during step 3a. The ticket is `merged`. Remove its worktree with `git worktree remove <dir>/<NN>`. Keep its branch.
+```text
+Work in the worktree <absolute path of <dir>/<NN>>. A merge of spec/<slug> stopped on conflicts there. Fix each conflict so that both changes keep their behavior. Commit the merge. Reply with the conflicts that you fixed.
+```
 
 Go back to the top of this step, because a merge can make more tickets ready.
 
@@ -96,9 +96,20 @@ When no ticket merged, skip steps 4 and 5. Go to step 6 and report the failures.
 
 Use the `dotagents:code-review` skill in `<integration>`, on the diff from the base to `spec/<slug>`, with the spec as the spec. Do this even when some tickets failed.
 
-Start one implementation subagent in `<integration>` with the findings. It fixes each finding, or skips it with a reason, and commits. Run the Gate there with `--ticket review`, with the attempt rules of step 3b. Do not review again.
+Start one implementation subagent in `<integration>` with the findings. It fixes each finding, or skips it with a reason, and commits. Then run the Gate as below, with `--ticket review`. Do not review again.
 
-When the Gate stops, run `git revert --no-edit` on the fix commits, and say in the report that the fixes failed.
+Run the Gate in `<integration>`, from attempt 1. It allows 3 attempts:
+
+```text
+node <skill dir>/scripts/gate.mjs --ticket <id> --attempt <n> --log <absolute path of <dir>>/gate-<id>-<n>.log
+```
+
+- Exit 0, `gate pass`: go on.
+- Exit 1, `gate fail`: start one implementation subagent with the log and the instruction to fix the cause and commit. Run the Gate again with the next attempt number.
+- Exit 3, `gate stop`: the Gate allows no more attempts.
+- Exit 2: fix the arguments.
+
+When the Gate stops after the review fixes, run `git revert --no-edit` on the fix commits, and say in the report that the fixes failed.
 
 Done when the Gate passes, or the fixes are reverted.
 
@@ -109,7 +120,7 @@ Done when the Gate passes, or the fixes are reverted.
 3. Describe the change by its content in the body. In GitHub mode, add one line `Closes #<n>` for each merged ticket.
 4. Mark it ready with `gh pr ready` only when every ticket is `merged` and the Gate of the review passed. Otherwise keep it a draft.
 5. In local mode, add or replace the line `Branch: spec/<slug>` in each merged ticket file, under its `Status` line.
-6. Remove `<integration>` with `git worktree remove`. Keep the branches. Do not delete a branch.
+6. Remove the integration worktree with `node <skill dir>/scripts/worktrees.mjs remove --slug <slug>`. Keep the branches. Do not delete a branch.
 
 Done when the pull request exists.
 

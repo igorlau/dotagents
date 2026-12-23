@@ -65,8 +65,8 @@ The following table gives each decision and its reason:
 | 40 | The flow is grilling, `dotagents:spec`, `dotagents:tickets`, `dotagents:implement`, and review. A spec is an issue in GitHub mode and a folder in `.dotagents/specs/<slug>/` in local mode. Tickets are sub-issues or files in that folder. `dotagents:implement` writes the tests after the code, runs one review, fixes the findings, and leaves the commit to the user. A small change skips the spec and the tickets. See [#16](https://github.com/igorlau/dotagents/issues/16) and [#27](https://github.com/igorlau/dotagents/issues/27). | Each step feeds the next, and a ticket is a vertical slice that one session can build. One review at the end keeps the cost known. |
 | 41 | A ticket is `merged` when its change is merged and not yet in production, and `done` when its change is in production. A ticket whose pull request has unconfirmed open items stays `merged`. `dotagents:close-pr` records both states. A merge promotes the `merged` tickets that are in production. No skill releases or deploys. See [ADR 0003](docs/adr/0003-merged-and-done-states.md) and [#20](https://github.com/igorlau/dotagents/issues/20). | The status never claims more than is true, and a merged blocker still frees the next ticket. |
 | 42 | `dotagents:close-pr` is one generic skill. It reads `.dotagents/close-process.md`, stops at the safety stops, and only the user can call it. It never uses `--admin` or a force push, and it deletes a branch only after it confirms the `MERGED` state. An open checkbox in the description stops the merge until the user checks it or says to merge with it open. A `close-pr` skill of the repository wins for the merge and the cleanup. See [#20](https://github.com/igorlau/dotagents/issues/20). | Repositories merge in different ways, and a team convention must stay. The call of the user approves the merge, but not the manual actions that an open checkbox lists. See [#84](https://github.com/igorlau/dotagents/issues/84). |
-| 43 | `dotagents:code-review` has three axes: Correctness, Standards, and Spec. Each axis runs in a new `dotagents:reviewer` subagent, never in a fork. The caller pins `opus` for Correctness and `sonnet` for the others. The report shows the axes side by side and does not rank across them. `dotagents:reviewer` is the only agent, and it cannot start another agent. See [ADR 0004](docs/adr/0004-implement-spec-and-fresh-context-review.md) and [#27](https://github.com/igorlau/dotagents/issues/27). | A reviewer that shares the context of the author trusts the implementation. A pinned model and effort keep each run at a known cost. An agent costs about 35,000 tokens before it does any work, and a short tool list keeps the tool definitions out of its context. `dotagents:reviewer` gets no `Edit` or `Write`, so it cannot change the code that it reviews. A live run on 2026-11-12 showed that agents receive `~/.claude/rules/dotagents.md`, so they do not load the rules themselves. |
-| 44 | `dotagents:implement-spec` builds all the tickets of a spec in Claude Code, and it replaces `factory`. Each ticket gets a subagent and a worktree. The tickets merge into one integration branch, after the Gate script runs the check and the tests. One review runs at the end, one subagent fixes the findings, and there is no second review. The skill opens a draft pull request, and marks it ready only when every ticket is `merged` and the review Gate passed. See [ADR 0004](docs/adr/0004-implement-spec-and-fresh-context-review.md) and [#27](https://github.com/igorlau/dotagents/issues/27). | One command ends in a pull request. A script, not the model, decides if a ticket may merge. The review loop of `factory` needed scripts to converge, and one review replaces it. |
+| 43 | `dotagents:code-review` has three axes: Correctness, Standards, and Spec. Each axis runs in a new `dotagents:reviewer` subagent, never in a fork. Correctness runs only on request or for a risky change. The agent pins `sonnet` at `high` effort for each axis. The report shows the axes side by side and does not rank across them. `dotagents:reviewer` is the only agent, and it cannot start another agent. See [ADR 0004](docs/adr/0004-implement-spec-and-fresh-context-review.md), [ADR 0008](docs/adr/0008-fewer-subagents-per-run.md), and [#27](https://github.com/igorlau/dotagents/issues/27). | A reviewer that shares the context of the author trusts the implementation. A pinned model and effort keep each run at a known cost. An agent costs about 35,000 tokens before it does any work, and a short tool list keeps the tool definitions out of its context. `dotagents:reviewer` gets no `Edit` or `Write`, so it cannot change the code that it reviews. A live run on 2026-11-12 showed that agents receive `~/.claude/rules/dotagents.md`, so they do not load the rules themselves. |
+| 44 | `dotagents:implement-spec` builds all the tickets of a spec in Claude Code, and it replaces `factory`. Each ticket gets a subagent and a worktree, or one subagent builds 3 small tickets or fewer in sequence. The tickets reach one integration branch, and the Gate script runs the check and the tests. One review runs at the end, one subagent fixes the findings, and there is no second review. The skill opens a draft pull request, and marks it ready only when every ticket is `merged` and the review Gate passed. See [ADR 0004](docs/adr/0004-implement-spec-and-fresh-context-review.md), [ADR 0008](docs/adr/0008-fewer-subagents-per-run.md), and [#27](https://github.com/igorlau/dotagents/issues/27). | One command ends in a pull request. A script, not the model, decides if a ticket may merge. The review loop of `factory` needed scripts to converge, and one review replaces it. |
 | 45 | In GitHub mode, each pull request links its tickets with `Closes #n`. When a merge is not production, `dotagents:setup` asks the user to turn off auto-close, and else `dotagents:close-pr` reopens the issue as `merged`. See [#27](https://github.com/igorlau/dotagents/issues/27). | The Development section of an issue then shows the pull request. It is not verified that the link stays visible with auto-close off. |
 | 46 | `dotagents:explain-with-diagrams` takes free text and writes `.dotagents/diagrams/<name>.tldr`. The agent writes a content JSON, and the script `scripts/generate.mjs` in the folder of the skill writes the file. The script runs with Node in both coding agents. See [ADR 0005](docs/adr/0005-diagram-generator-script.md), [#22](https://github.com/igorlau/dotagents/issues/22), and [#28](https://github.com/igorlau/dotagents/issues/28). | The script sizes the boxes from the text, binds the arrows, and stops on an arrow to a missing box. A template filled by the agent let long labels cross the borders. |
 | 47 | Copilot gets the portable skills on a best-effort basis. A skill that lacks a feature says so, then uses a fallback or stops. Without the `reviewer` agent, `dotagents:code-review` starts the generic subagent of the coding agent for each axis, with the session model. Copilot gets no new hooks. dotagents claims that something works in Copilot only after a live run. See [#29](https://github.com/igorlau/dotagents/issues/29). | Copilot does not load every feature that the plugin uses. A claim without a live run misleads the user. |
@@ -88,9 +88,13 @@ Claude Code session, and ends with a draft pull request. See decision 44.
 - It creates an integration branch, `spec/<slug>`, in a worktree.
 - Each ready ticket gets its own branch, its own worktree, and one
   implementation subagent that uses `dotagents:implement`.
-- A merge subagent merges the integration branch into the ticket branch. The
-  Gate runs there. The skill then merges the ticket branch into the
-  integration branch.
+- `worktrees.mjs` creates and removes the worktrees. For each ticket, it
+  merges the integration branch into the ticket branch, runs the Gate there,
+  and merges the ticket branch into the integration branch.
+- A merge subagent starts only when Git reports a conflict.
+- With 3 small tickets or fewer, one subagent builds them in sequence on
+  `spec/<slug>` in the current checkout, and the Gate runs once after the
+  build.
 - The skill commits and pushes only on the ticket branches and the
   integration branch. It never merges the pull request.
 
@@ -113,10 +117,11 @@ Claude Code session, and ends with a draft pull request. See decision 44.
 
 ### Reasons
 
-- A subagent costs about 35,000 tokens before it does any work, so one
-  subagent builds one ticket, and the merge and the fixes use `sonnet`.
+- A subagent costs about 35,000 tokens before it does any work, so a script
+  does the Git work, and small specs get one subagent. The implementation,
+  fix, and merge subagents use `sonnet` at `medium` effort, as a trial.
 - A script runs the check and the tests before each merge, so a failing
-  change cannot reach the integration branch.
+  change cannot reach the integration branch through a merge.
 - The worktrees let tickets that do not depend on each other build at the
   same time.
 - The previous review loop of `factory` needed scripts to converge. `low`
@@ -339,7 +344,7 @@ of the plugin. See decision 43.
 
 | Agent | Axis | Model | Effort |
 | ----- | ---- | ----- | ------ |
-| `dotagents:reviewer` | Correctness (`opus`, set by the caller), Standards, or Spec | `sonnet` | `high` |
+| `dotagents:reviewer` | Correctness, Standards, or Spec | `sonnet` | `high` |
 
 ### Scaffold
 
@@ -422,7 +427,8 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
   uninstall, dry runs, and the `check` and rules hooks.
 - `npm test` also runs the Gate script of `dotagents:implement-spec` against
   temporary Git repositories. The tests cover the result line, the log, and
-  the exit codes.
+  the exit codes. It runs `worktrees.mjs` the same way, with the merges and
+  the conflicts.
 - `npm test` also runs the generator of `dotagents:explain-with-diagrams`. The
   tests cover a valid file for each style, the bindings, and each error of an
   invalid content JSON.
