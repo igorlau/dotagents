@@ -57,7 +57,7 @@ The skills stop and wait for you at these points:
 | The review of `dotagents:implement` | Nothing. The skill fixes the findings and leaves the commit to you. |
 | Each commit group of `dotagents:commit` | The files and the message |
 | The text of `dotagents:pr` | The title and the body, before the pull request opens |
-| `dotagents:close-pr` | Your command is the approval. Only you can start it. |
+| `dotagents:close-pr` | Your command is the approval. Only you can start it. It asks about open checkboxes in the description. |
 
 `dotagents:implement-spec` never merges its pull request. It opens a draft
 pull request, and marks it ready only when every ticket is `merged` and the
