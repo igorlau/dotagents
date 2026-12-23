@@ -52,7 +52,7 @@ Repeat until each ticket is `merged`, `failed`, or `skipped`. A ticket is ready 
 
 ### 3a. Build the ready tickets
 
-For each ready ticket `<NN>`, run `git worktree add -b spec/<slug>/<NN> <dir>/<NN> spec/<slug>`. Then start one implementation subagent for each ready ticket, all in one message, with this prompt:
+For each ready ticket `<NN>`, run `git worktree add -b spec/<slug>-<NN> <dir>/<NN> spec/<slug>`. Then start one implementation subagent for each ready ticket, all in one message, with this prompt:
 
 ```text
 Work in the worktree <absolute path of <dir>/<NN>>. Change no file outside it.
@@ -84,7 +84,7 @@ node <skill dir>/scripts/gate.mjs --ticket <NN> --attempt <n> --log <dir>/gate-<
 - Exit 3, `gate stop`: mark the ticket `failed`. Keep its log and its branch.
 - Exit 2: the arguments of the Gate are wrong. Fix the arguments. This exit is not a failure of the ticket.
 
-After `gate pass`, run `git merge --no-ff spec/<slug>/<NN> -m "merge ticket <NN>"` in `<integration>`. Run no other command there during step 3a. The ticket is `merged`. Remove its worktree with `git worktree remove <dir>/<NN>`. Keep its branch.
+After `gate pass`, run `git merge --no-ff spec/<slug>-<NN> -m "merge ticket <NN>"` in `<integration>`. Run no other command there during step 3a. The ticket is `merged`. Remove its worktree with `git worktree remove <dir>/<NN>`. Keep its branch.
 
 Go back to the top of this step, because a merge can make more tickets ready.
 
