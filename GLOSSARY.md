@@ -38,7 +38,7 @@ The step that asks how a repository works and records the answers.
 _Avoid_: Install
 
 **GitHub mode**:
-The choice to keep specs and tickets as GitHub issues and to share the configuration.
+The choice to keep specs as issue comments and tickets as sub-issues, and to share the configuration.
 
 **Local mode**:
 The choice to keep specs, tickets, and configuration on one computer, outside the history of the repository.

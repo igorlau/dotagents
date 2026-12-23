@@ -15,7 +15,7 @@ Identify the source of the work:
 - **Approved plan**: the plan in this conversation, from the user.
 - **Request**: anything else.
 
-For a ticket, read `.dotagents/issue-tracker.md`. Its first line is `Mode: github` or `Mode: local`. In GitHub mode, fetch the ticket and its parent spec with `gh issue view`. In local mode, read the ticket file and its spec under `.dotagents/specs/`. Read them in full.
+For a ticket, read `.dotagents/issue-tracker.md`. Its first line is `Mode: github` or `Mode: local`. In GitHub mode, fetch the ticket and its parent issue with `gh issue view <number> --json body,comments`. Load the spec from the parent by the spec comment rule in step 2 of `dotagents:tickets`. In local mode, read the ticket file and its spec under `.dotagents/specs/`. Read them in full.
 
 Check the blocker rule of `dotagents:tickets`. When a blocker is not satisfied, stop and name it.
 
