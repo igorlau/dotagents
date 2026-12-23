@@ -7,6 +7,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { appendRecord } from "../../shared/compress-records.mjs";
+import { readSettings } from "../../shared/user-files.mjs";
 
 const MIN_CHARS = 1000;
 const MIN_SAVING = 0.2;
@@ -43,12 +45,8 @@ function run(input) {
 }
 
 function enabled() {
-  // Same path as configDir() in the CLI's src/paths.ts.
-  const configDir = process.env.XDG_CONFIG_HOME
-    ? path.join(process.env.XDG_CONFIG_HOME, "dotagents")
-    : path.join(os.homedir(), ".config", "dotagents");
   try {
-    return JSON.parse(fs.readFileSync(path.join(configDir, "config.json"), "utf8")).compress !== false;
+    return readSettings().compress !== false;
   } catch {
     return true;
   }
@@ -69,7 +67,7 @@ function compressBash(input, sessionDir) {
   if (after > before * (1 - MIN_SAVING)) return {};
 
   writeFile(file, stderr ? `${stdout}\n--- stderr ---\n${stderr}` : stdout);
-  appendStats({ after, before, kind, time: new Date().toISOString() });
+  appendRecord({ after, before, kind, time: new Date().toISOString() });
   return {
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
@@ -141,15 +139,6 @@ function removeOldSessions() {
     const dir = path.join(ROOT, name);
     if (Date.now() - fs.statSync(dir).mtimeMs > MAX_AGE_MS) fs.rmSync(dir, { force: true, recursive: true });
   }
-}
-
-function appendStats(entry) {
-  // Same path as stateDir() in the CLI's src/paths.ts.
-  const stateDir = process.env.XDG_STATE_HOME
-    ? path.join(process.env.XDG_STATE_HOME, "dotagents")
-    : path.join(os.homedir(), ".local", "state", "dotagents");
-  fs.mkdirSync(stateDir, { recursive: true });
-  fs.appendFileSync(path.join(stateDir, "compress.jsonl"), `${JSON.stringify(entry)}\n`);
 }
 
 function safeName(name) {

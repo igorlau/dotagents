@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { readRecords } from "../shared/compress-records.mjs";
 import { findConfig } from "../shared/config.mjs";
 import { repoRoot } from "../shared/git.mjs";
 import { readSettings, settingsFile, type Settings } from "../shared/user-files.mjs";
@@ -17,7 +18,7 @@ import {
   writeManifest,
   type Manifest,
 } from "./manifest.ts";
-import { claudeHome, configDir, packageRoot, stateDir } from "./paths.ts";
+import { claudeHome, configDir, packageRoot } from "./paths.ts";
 import { planInstall, planScaffold, projectClaudeRulesFile, type Agent, type Mode, type Op } from "./targets.ts";
 
 export interface Options {
@@ -369,14 +370,13 @@ export function setCompressHook(enabled: boolean, dryRun: boolean): void {
 
 export function compressStatus(): void {
   log(`The compress hook is ${readSettings().compress === false ? "disabled" : "enabled"}.`);
-  const file = path.join(stateDir(), "compress.jsonl");
-  if (!fs.existsSync(file)) {
+  const records = readRecords();
+  if (records.length === 0) {
     log("It has not shortened any output yet.");
     return;
   }
   const totals = new Map<string, { after: number; before: number; calls: number }>();
-  for (const line of fs.readFileSync(file, "utf8").split("\n").filter(Boolean)) {
-    const { after, before, kind } = JSON.parse(line);
+  for (const { after, before, kind } of records) {
     const total = totals.get(kind) ?? { after: 0, before: 0, calls: 0 };
     totals.set(kind, { after: total.after + after, before: total.before + before, calls: total.calls + 1 });
   }
