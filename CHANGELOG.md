@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.4.0](https://github.com/igorlau/dotagents/compare/v3.3.0...v3.4.0) (2026-12-23)
+
+
+### Features
+
+* **skills:** post specs as issue comments, and use one ownership rule in the CLI ([#101](https://github.com/igorlau/dotagents/issues/101)) ([613fe4e](https://github.com/igorlau/dotagents/commit/613fe4e61551f012eb8e1182a1082549a89974dd))
+* **skills:** require a proof for each review finding ([#103](https://github.com/igorlau/dotagents/issues/103)) ([5b43e74](https://github.com/igorlau/dotagents/commit/5b43e74453044cf62f5e5d8baecfd207bf0399c6)), closes [#102](https://github.com/igorlau/dotagents/issues/102)
+
 ## [3.3.0](https://github.com/igorlau/dotagents/compare/v3.2.3...v3.3.0) (2026-12-23)
 
 
