@@ -331,3 +331,32 @@ test("self-update refuses an argument that cmd.exe would change on Windows", () 
   assert.throws(() => packageManagerCommand("npx", ["--yes", "%TEMP%\\dotagents"], "win32"), /Remove the " and % characters/);
   assert.throws(() => packageManagerCommand("npm", ['a"b'], "win32"), /Remove the " and % characters/);
 });
+
+test("self-update passes a flag that comes before the command to update", { skip: process.platform === "win32" ? "needs a POSIX shell" : false }, () => {
+  const bin = p("bin");
+  write(path.join(bin, "npm"), "#!/bin/sh\nexit 1\n");
+  write(path.join(bin, "npx"), '#!/bin/sh\necho "npx $*"\n');
+  fs.chmodSync(path.join(bin, "npm"), 0o755);
+  fs.chmodSync(path.join(bin, "npx"), 0o755);
+
+  const result = box.run(["--force", "self-update"], box.home, { PATH: bin });
+
+  assert.match(result.output, /^npx --yes --prefer-online @igorlau\/dotagents@latest update --force$/m);
+});
+
+test("update and uninstall leave a file with two blocks, and say why", () => {
+  box.run(["install"]);
+  const file = p(".copilot", "copilot-instructions.md");
+  write(file, read(file).repeat(2));
+  const before = read(file);
+
+  const update = box.run(["update", "--force"]);
+  const uninstall = box.run(["uninstall", "--force"]);
+  const doctor = box.run(["doctor"]);
+
+  assert.equal(doctor.status, 1);
+  assert.match(doctor.output, /more than one dotagents block/);
+  assert.match(update.output, /more than one dotagents block/);
+  assert.match(uninstall.output, /more than one dotagents block/);
+  assert.equal(read(file), before);
+});

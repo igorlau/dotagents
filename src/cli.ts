@@ -106,7 +106,7 @@ async function main(argv: string[]): Promise<number> {
       setCompressHook(subcommand === "enable", options.dryRun);
       return 0;
     case "self-update":
-      return selfUpdate(argv.slice(1)) ? 0 : 1;
+      return selfUpdate(argv.filter((_, index) => index !== argv.indexOf(command))) ? 0 : 1;
     default:
       console.error(`Unknown command "${command}".\n\n${HELP}`);
       return 1;

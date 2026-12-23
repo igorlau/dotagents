@@ -6,6 +6,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, test } from "node:test";
 import { git, sandbox, write, type Sandbox } from "./helpers.ts";
+import { BLOCK_END, BLOCK_START } from "../src/blocks.ts";
+import { loadCatalog } from "../src/catalog.ts";
+import { planInstall } from "../src/targets.ts";
 
 const HOOK = fileURLToPath(new URL("../claude/hooks/check.mjs", import.meta.url));
 const RULES_HOOK = fileURLToPath(new URL("../claude/hooks/rules.mjs", import.meta.url));
@@ -156,3 +159,58 @@ test("the rules hook warns only when the installed rules differ from the plugin'
   write(rules, fs.readFileSync(rules, "utf8").replace("Working agreements", "Old agreements"));
   assert.match(runHook(box.home, session, undefined, RULES_HOOK).systemMessage, /differ from the rules/);
 });
+
+test("the check hook checks the whole repository from a subdirectory", () => {
+  const repo = enabledRepo({ "package.json": JSON.stringify({ scripts: { check: FAILING_CHECK } }), "sub/package.json": JSON.stringify({ scripts: { check: "node -e 0" } }) });
+  const session = { session_id: randomUUID() };
+  const sub = path.join(repo, "sub");
+  runHook(sub, session, "snapshot");
+  write(path.join(repo, "b.ts"), "export const b = 1;\n");
+
+  const result = runHook(sub, session);
+
+  assert.equal(result.decision, "block");
+  assert.match(result.reason, /type error in a\.ts/);
+});
+
+test("the rules hook stays silent when a repository install provides the rules in the .claude/rules file", () => {
+  const repo = box.repo({ "CLAUDE.md": "# Mine\n" });
+  fs.mkdirSync(path.join(box.home, ".claude"));
+  assert.equal(box.run(["init"], repo).status, 0);
+
+  assert.deepEqual(runHook(repo, {}, undefined, RULES_HOOK), {});
+});
+
+test("init writes the rules once, and the rules hook stays silent, when CLAUDE.md is a link to AGENTS.md", () => {
+  const repo = box.repo({ "AGENTS.md": "# Mine\n" });
+  fs.symlinkSync("AGENTS.md", path.join(repo, "CLAUDE.md"));
+  fs.mkdirSync(path.join(box.home, ".claude"));
+
+  const init = box.run(["init"], repo);
+
+  assert.equal(init.status, 0);
+  assert.equal(fs.existsSync(path.join(repo, ".claude", "rules", "dotagents.md")), false);
+  assert.deepEqual(runHook(repo, {}, undefined, RULES_HOOK), {});
+});
+
+for (const [layout, files, reads] of [
+  ["no Claude Code file", {}, true],
+  ["CLAUDE.md with an import", { "CLAUDE.md": "@AGENTS.md\n" }, true],
+  ["CLAUDE.md with a relative import", { "CLAUDE.md": "@./AGENTS.md\n" }, true],
+  ["CLAUDE.md with an import in a sentence", { "CLAUDE.md": "See @AGENTS.md for rules.\n" }, true],
+  ["CLAUDE.md with an import in a code span", { "CLAUDE.md": "Do not add `@AGENTS.md`.\n" }, false],
+  ["CLAUDE.md without an import", { "CLAUDE.md": "# Mine\n" }, false],
+  ["CLAUDE.local.md", { "CLAUDE.local.md": "# Mine\n" }, false],
+  [".claude/CLAUDE.md", { ".claude/CLAUDE.md": "# Mine\n" }, false],
+] satisfies [string, Record<string, string>, boolean][]) {
+  test(`the CLI and the rules hook agree on whether Claude Code reads AGENTS.md: ${layout}`, () => {
+    const repo = box.repo({ ...files, "AGENTS.md": `${BLOCK_START}\nrules\n${BLOCK_END}\n` });
+    fs.mkdirSync(path.join(box.home, ".claude"));
+
+    const ops = planInstall(loadCatalog(), "project", ["claude"], repo);
+    const warned = "systemMessage" in runHook(repo, {}, undefined, RULES_HOOK);
+
+    assert.equal(ops.some((op) => op.path === path.join(repo, "AGENTS.md")), reads);
+    assert.equal(warned, !reads);
+  });
+}

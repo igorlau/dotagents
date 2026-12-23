@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readBlock, removeBlock, upsertBlock } from "./blocks.ts";
+import { readBlocks, removeBlock, upsertBlock } from "./blocks.ts";
 import { hash, type Entry } from "./manifest.ts";
 import type { Op } from "./targets.ts";
 
@@ -85,8 +85,13 @@ function applyBlock(op: Extract<Op, { kind: "block" }>, owned: Entry | undefined
   const body = op.content.trim();
   const entry: Entry = { path: op.path, kind: "block", hash: hash(body) };
   const current = read(op.path);
-  const block = current === undefined ? undefined : readBlock(current);
+  const blocks = current === undefined ? [] : readBlocks(current);
+  const block = blocks[0];
   entry.created = owned?.created ?? current === undefined;
+  if (blocks.length > 1) {
+    result.problems.push(duplicateBlocks(op.path));
+    return owned;
+  }
   if (block === body) return entry;
   if (owned && block !== undefined && hash(block) !== owned.hash && !options.force) {
     result.problems.push(`${op.path}: dotagents block modified locally, skipped (use --force to overwrite)`);
@@ -115,7 +120,12 @@ function removeEntry(entry: Entry, options: ApplyOptions, result: ApplyResult): 
     return true;
   }
 
-  const block = readBlock(current);
+  const blocks = readBlocks(current);
+  if (blocks.length > 1) {
+    result.problems.push(duplicateBlocks(entry.path));
+    return false;
+  }
+  const block = blocks[0];
   if (block === undefined) return true;
   if (hash(block) !== entry.hash && !options.force) {
     result.problems.push(`${entry.path}: dotagents block modified locally, not removed (use --force to remove)`);
@@ -130,6 +140,10 @@ function removeEntry(entry: Entry, options: ApplyOptions, result: ApplyResult): 
     result.changes.push({ action: "remove block from", path: entry.path });
   }
   return true;
+}
+
+export function duplicateBlocks(file: string): string {
+  return `${file}: has more than one dotagents block. Delete all blocks but one. Then run the command again.`;
 }
 
 function prune(dir: string): void {

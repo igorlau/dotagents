@@ -55,6 +55,7 @@ function layout(mode: Mode, root: string, pending: Op[]): Layout {
 /** Plans an install. `pending` holds the ops of another step that runs first, such as scaffold, so the plan sees the files that it writes. */
 export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root = "", pending: Op[] = []): Op[] {
   const target = layout(mode, root, pending);
+  const names = catalog.skills.map((skill) => skill.name);
   const ops = new Map<string, Op>();
   const add = (op: Op) => ops.set(op.path, op);
 
@@ -66,7 +67,7 @@ export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root 
         add({
           kind: "file",
           path: path.join(target.skillDirs[agent], installedName(skill.name), ...file.rel.split("/")),
-          content: prefixFile(file, catalog.names),
+          content: prefixFile(file, names),
           executable: file.executable,
         });
       }
@@ -74,7 +75,7 @@ export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root 
   }
 
   const rules = catalog.rules.trim();
-  const prefixedRules = prefixCitations(rules, catalog.names);
+  const prefixedRules = prefixCitations(rules, names);
   if (agents.includes("claude")) {
     const claudeRules = mode === "global" ? rules : prefixedRules;
     add(
@@ -97,18 +98,21 @@ export function projectClaudeRulesFile(root: string): string {
 function claudeReadsAgentsMd(root: string, pending: Op[]): boolean {
   const claudeMdPath = path.join(root, "CLAUDE.md");
   const claudeMd = pending.find((op) => op.path === claudeMdPath)?.content ?? readIfExists(claudeMdPath);
-  if (claudeMd !== undefined) return importsAgentsMd(claudeMd);
+  if (claudeMd !== undefined) return loadsAgentsMd(root, claudeMd);
   return !["CLAUDE.local.md", path.join(".claude", "CLAUDE.md")].some((rel) => fs.existsSync(path.join(root, rel)));
 }
 
 /** Reports whether the repository at `root` has a CLAUDE.md that does not import AGENTS.md. */
 export function claudeMdSkipsAgentsMd(root: string): boolean {
   const claudeMd = readIfExists(path.join(root, "CLAUDE.md"));
-  return claudeMd !== undefined && !importsAgentsMd(claudeMd);
+  return claudeMd !== undefined && !loadsAgentsMd(root, claudeMd);
 }
 
-function importsAgentsMd(claudeMd: string | undefined): boolean {
-  return claudeMd !== undefined && /^@(\.\/)?AGENTS\.md\s*$/m.test(claudeMd);
+/** Reports whether CLAUDE.md imports AGENTS.md, or is a link to it. */
+function loadsAgentsMd(root: string, claudeMd: string): boolean {
+  if (/(?<!\S)@(\.\/)?AGENTS\.md(?!\S)/.test(claudeMd)) return true;
+  const [own, agents] = ["CLAUDE.md", "AGENTS.md"].map((name) => path.join(root, name));
+  return fs.existsSync(own!) && fs.existsSync(agents!) && fs.realpathSync(own!) === fs.realpathSync(agents!);
 }
 
 function readIfExists(file: string): string | undefined {

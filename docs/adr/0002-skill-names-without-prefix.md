@@ -1,6 +1,6 @@
 # Name skills and agents without a prefix
 
-Source skills and agents have no `dot-` prefix, and source text cites them as `dotagents:<name>`. The plugin namespace already isolates the names in Claude Code. Copilot and repository installs have no namespace. For them, the CLI adds the `dot-` prefix to the directory, the `name` field, and each citation of a catalog name.
+Source skills and agents have no `dot-` prefix, and source text cites them as `dotagents:<name>`. The plugin namespace already isolates the names in Claude Code. Copilot and repository installs have no namespace. For them, the CLI adds the `dot-` prefix to the directory, the `name` field, and each citation of an installed skill. A citation of a plugin-only skill or agent keeps its plugin name.
 
 ## Considered options
 
@@ -9,6 +9,6 @@ Source skills and agents have no `dot-` prefix, and source text cites them as `d
 
 ## Consequences
 
-- The CLI replaces only names that exist in the catalog, so markers such as `<!-- dotagents:start -->` stay.
+- The CLI replaces only the names of the skills that it installs, so markers such as `<!-- dotagents:start -->` stay.
 - The content lint fails on a `dotagents:<name>` citation that names no skill or agent.
 - Renames get no aliases and no migration code, and they ship in a major version. A user edits the old names in their own files by hand.
