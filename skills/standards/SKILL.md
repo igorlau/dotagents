@@ -22,7 +22,9 @@ Done when you can name each one, or say that the repository has none.
 
 ## 2. Sort the standards
 
-Read [`references/catalog.md`](references/catalog.md). For each standard, decide what can hold it, in this order:
+Read [`references/catalog.md`](references/catalog.md). Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
+
+For each standard, decide what can hold it, in this order:
 
 1. A built-in rule of the linter or of an installed plugin, with its options. It must report every case that the standard avoids, and nothing else.
 2. A custom lint rule, when no built-in rule fits.
@@ -42,18 +44,20 @@ Done when each standard of the catalog has one group.
 
 ## 3. Show and confirm
 
-Show each group with its standards. For each standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Show the earlier decision of the record next to its standard. Then ask the user to confirm.
+Show each group with its standards, and each recorded decision next to its standard. For each new or changed standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency.
 
-In `local` mode, stop here, because each file of step 4 can reach the team.
+In `local` mode, stop after you show them. Ask nothing and write no file, because each file can reach the team.
 
-Done when the user has confirmed.
+In `github` mode, ask the user to confirm the new and changed standards. With none of them, ask nothing, and go to step 5.
+
+Done when the user has confirmed, or has nothing to confirm.
 
 ## 4. Write
 
 - **Lint rules**: set each rule to `error`, so that the check fails. When the configuration already sets that rule, merge the options, because a second setting replaces the first.
 - **Custom rules**: keep each rule and its test in the repository. The test holds the `Bad` and `Good` examples, and the test command of the repository runs it.
 - **Instructions**: add each one where the repository keeps its agent instructions, in the format of that file. With no such file, write `AGENTS.md`, and a `CLAUDE.md` with the line `@AGENTS.md`. State the `Avoid` and `Instead` text, so that a collaborator without dotagents can follow it.
-- **Record**: write one entry in `.dotagents/standards.md` for each standard of the catalog, and keep the other entries:
+- **Record**: write one entry in `.dotagents/standards.md` for each new or changed standard, and keep the other entries unchanged:
 
 ```markdown
 # Standards
