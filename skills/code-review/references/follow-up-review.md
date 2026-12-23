@@ -19,7 +19,7 @@ GIT_INDEX_FILE="$index" git add -A && GIT_INDEX_FILE="$index" git write-tree; rm
 
 ## Follow up
 
-When the saved review exists, do these steps. Skip them when the user asks for a full review.
+Skip this section when the user asks for a full review. When the saved review exists, do these steps:
 
 1. Run the full review instead when one of these applies:
    - `git merge-base --is-ancestor <head> HEAD` fails.
@@ -27,8 +27,14 @@ When the saved review exists, do these steps. Skip them when the user asks for a
    - `git rev-list --merges <head>..HEAD` prints a commit.
    - `git merge-base --is-ancestor <base> <new base>` fails, so the new target holds commits that no review read.
 2. Take the fix diff: `git diff <saved tree> <current tree>`.
-3. Pick the axes. An axis of the saved review runs when it has a saved finding, or when step 3 of the skill starts it for the fix diff. Give it the fix diff as **Diff**, and add the line `Previous: <path of the saved review>`.
-4. An axis that is not in `axes` runs when step 3 of the skill starts it for the whole target. Give it the whole diff, and no `Previous` line.
+3. Pick the axes that are in `axes`. When the fix diff is empty, none of them runs.
+   - Otherwise, an axis runs when it has a saved finding.
+   - An axis also runs when step 3 of the skill starts it for the fix diff.
+   - In its prompt, give the fix diff as **Diff**.
+   - Add the line `Previous: <path of the saved review>`.
+4. Pick the axes that are not in `axes`. Such an axis runs when step 3 of the skill starts it for the whole target.
+   - In its prompt, give the whole diff.
+   - Leave out the `Previous` line.
 5. When no axis runs, report the saved findings and suggestions.
 6. In the report, say that this is a follow-up review. Give the number of saved findings that are now fixed.
 

@@ -44,7 +44,8 @@ A review of the working tree or of the current branch saves its result in the
 Git directory. A review of a pull request by number saves nothing. The next
 review of the branch checks the saved findings and the changes since the saved
 review. It reads the whole diff again after a rebase or a merge, or when its
-target holds commits that no review read. You can also ask for a full review.
+target holds commits that no review read. You can also ask for a full review. An axis that did not run before reads the
+whole diff.
 
 ## Other reviews
 

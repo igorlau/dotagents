@@ -27,7 +27,7 @@ For option 2 or 3, add each untracked file from `git ls-files --others --exclude
 
 State the target in one line. Stop when the diff is empty.
 
-For option 2 or 3 on a named branch, the skill saves each review. Read [`follow-up-review.md`](references/follow-up-review.md) now, and do its steps with the steps below.
+For option 2 or 3 on a named branch, the skill saves each review. Read [`follow-up-review.md`](references/follow-up-review.md) now, Do its steps together with steps 2 to 4 of this skill.
 
 ## 2. Find the spec
 

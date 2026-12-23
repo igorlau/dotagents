@@ -31,4 +31,4 @@ A design preference, such as a better name or another structure, has no proof. S
 
 ## Follow-up review
 
-When the prompt has a `Previous:` line, read that file. Check each saved finding of your axis against the current code, and report each one that is still open. Report new findings only in the lines of **Diff**. Also report what those lines break.
+When the prompt has a `Previous:` line, read that file. Check each saved finding of your axis against the current code. Report each one that is still open. Report new findings only in the lines of **Diff**. Also report what those lines break.
