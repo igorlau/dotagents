@@ -7,7 +7,6 @@ import { configDir } from "../shared/user-files.mjs";
 export interface Entry {
   path: string;
   kind: "file" | "block";
-  // SHA-256 of what dotagents wrote: the whole file, or the block body.
   hash: string;
   // For blocks: whether dotagents created the file, so uninstall can delete it.
   created?: boolean;

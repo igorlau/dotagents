@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readBlocks, removeBlock, upsertBlock } from "./blocks.ts";
+import { readBlocks, removeBlock, toLf, upsertBlock } from "./blocks.ts";
 import { hash, type Entry } from "./manifest.ts";
 import type { Op } from "./targets.ts";
 
@@ -38,11 +38,11 @@ function contentState(entry: Entry, current: string | undefined): EntryState {
 }
 
 function matches(expected: string, content: string): boolean {
-  return hash(content) === expected || hash(toLf(content)) === expected;
+  return hash(content) === expected || contentHash(content) === expected;
 }
 
-function toLf(content: string): string {
-  return content.replaceAll("\r\n", "\n");
+function contentHash(content: string): string {
+  return hash(toLf(content));
 }
 
 // Directories that agents expect to exist; pruning empty parents stops here.
@@ -81,7 +81,7 @@ function write(file: string, content: string, options: ApplyOptions, executable 
 }
 
 function applyFile(op: Extract<Op, { kind: "file" }>, owned: Entry | undefined, options: ApplyOptions, result: ApplyResult): Entry | undefined {
-  const entry: Entry = { path: op.path, kind: "file", hash: hash(toLf(op.content)) };
+  const entry: Entry = { path: op.path, kind: "file", hash: contentHash(op.content) };
   const current = read(op.path);
   if (current === undefined) {
     write(op.path, op.content, options, op.executable);
@@ -107,7 +107,7 @@ function applyFile(op: Extract<Op, { kind: "file" }>, owned: Entry | undefined, 
 
 function applyBlock(op: Extract<Op, { kind: "block" }>, owned: Entry | undefined, options: ApplyOptions, result: ApplyResult): Entry | undefined {
   const body = op.content.trim();
-  const entry: Entry = { path: op.path, kind: "block", hash: hash(toLf(body)) };
+  const entry: Entry = { path: op.path, kind: "block", hash: contentHash(body) };
   const current = read(op.path);
   const blocks = current === undefined ? [] : readBlocks(current);
   const block = blocks[0];
