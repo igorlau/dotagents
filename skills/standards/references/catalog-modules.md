@@ -39,10 +39,13 @@ export class UserFormatter {
 }
 
 export class UserService {
-  constructor(
-    private readonly users: UserRepository,
-    private readonly mailer: Mailer,
-  ) {}
+  private readonly users: UserRepository;
+  private readonly mailer: Mailer;
+
+  constructor(users: UserRepository, mailer: Mailer) {
+    this.users = users;
+    this.mailer = mailer;
+  }
 
   async welcome(id: string) {
     const user = await this.users.find(id);
@@ -62,9 +65,13 @@ Bad:
 
 ```ts
 export class CartService {
-  constructor(private readonly carts: CartRepository) {}
+  private readonly carts: CartRepository;
 
-  async total(id: string) {
+  constructor(carts: CartRepository) {
+    this.carts = carts;
+  }
+
+  async calculateTotal(id: string) {
     const items = await this.carts.listItems(id);
     return CartService.sum(items);
   }
@@ -91,9 +98,13 @@ Good:
 
 ```ts
 export class CartService {
-  constructor(private readonly carts: CartRepository) {}
+  private readonly carts: CartRepository;
 
-  async total(id: string) {
+  constructor(carts: CartRepository) {
+    this.carts = carts;
+  }
+
+  async calculateTotal(id: string) {
     const items = await this.carts.listItems(id);
     return this.sum(items);
   }
@@ -105,10 +116,10 @@ export class CartService {
 
 export class PriceFormatter {
   static format(cents: number) {
-    return PriceFormatter.toUnits(cents).toFixed(2);
+    return PriceFormatter.convertToUnits(cents).toFixed(2);
   }
 
-  private static toUnits(cents: number) {
+  private static convertToUnits(cents: number) {
     return cents / 100;
   }
 }
@@ -155,7 +166,7 @@ Bad:
 ```ts
 export class ReportService {
   static build(rows: TRow[]) {
-    function toLine(row: TRow) {
+    function formatLine(row: TRow) {
       return `${row.name},${row.total}`;
     }
 
@@ -163,7 +174,7 @@ export class ReportService {
       return row.total > 0;
     };
 
-    return rows.filter((row) => isVisible(row)).map((row) => toLine(row));
+    return rows.filter((row) => isVisible(row)).map((row) => formatLine(row));
   }
 }
 ```
@@ -173,10 +184,10 @@ Good:
 ```ts
 export class ReportService {
   static build(rows: TRow[]) {
-    const toLine = (row: TRow) => `${row.name},${row.total}`;
+    const formatLine = (row: TRow) => `${row.name},${row.total}`;
     const isVisible = (row: TRow) => row.total > 0;
 
-    return rows.filter((row) => isVisible(row)).map((row) => toLine(row));
+    return rows.filter((row) => isVisible(row)).map((row) => formatLine(row));
   }
 }
 ```
@@ -268,12 +279,12 @@ Bad:
 import { InvoiceService } from "./invoice.service";
 
 export class OrderService {
-  static total(prices: number[]) {
+  static calculateTotal(prices: number[]) {
     return prices.reduce((sum, price) => sum + price, 0);
   }
 
-  static summary(prices: number[]) {
-    return InvoiceService.title(prices);
+  static formatSummary(prices: number[]) {
+    return InvoiceService.formatTitle(prices);
   }
 }
 ```
@@ -282,8 +293,8 @@ export class OrderService {
 import { OrderService } from "./order.service";
 
 export class InvoiceService {
-  static title(prices: number[]) {
-    return `Total: ${OrderService.total(prices)}`;
+  static formatTitle(prices: number[]) {
+    return `Total: ${OrderService.calculateTotal(prices)}`;
   }
 }
 ```
@@ -292,7 +303,7 @@ Good:
 
 ```ts price.service.ts
 export class PriceService {
-  static total(prices: number[]) {
+  static calculateTotal(prices: number[]) {
     return prices.reduce((sum, price) => sum + price, 0);
   }
 }
@@ -302,8 +313,8 @@ export class PriceService {
 import { PriceService } from "./price.service";
 
 export class ReceiptService {
-  static title(prices: number[]) {
-    return `Total: ${PriceService.total(prices)}`;
+  static formatTitle(prices: number[]) {
+    return `Total: ${PriceService.calculateTotal(prices)}`;
   }
 }
 ```

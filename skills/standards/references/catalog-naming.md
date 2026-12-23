@@ -278,7 +278,7 @@ export class UserRepository {
 - Avoid: a file name that is not `kebab-case`, or that joins the role of the file with a hyphen.
 - Instead: name the file in `kebab-case`, and add the role as a dot suffix. A name that a tool sets keeps its form.
 
-Each line of these examples is a file name. To prove a lint rule, create an empty file with each name.
+Each line of these examples is a file name. To prove a lint rule, create an empty file with each name, in the folder of the proof.
 
 Bad:
 

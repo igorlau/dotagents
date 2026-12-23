@@ -207,7 +207,7 @@ export function InvoiceList({ invoices }: TInvoiceListProps) {
     return <p>No invoices</p>;
   }
 
-  const sorted = invoices.toSorted(byDate);
+  const sorted = invoices.toSorted(compareByDate);
 
   return <List items={sorted} />;
 }
@@ -217,7 +217,7 @@ Good:
 
 ```tsx
 export function InvoiceList({ invoices }: TInvoiceListProps) {
-  const sorted = invoices.toSorted(byDate);
+  const sorted = invoices.toSorted(compareByDate);
 
   if (sorted.length === 0) {
     return <p>No invoices</p>;
@@ -288,11 +288,11 @@ Bad:
 ```ts
 export class PayInvoiceUseCase {
   static execute(invoice: Invoice) {
-    if (invoice.status !== InvoiceStatus.Open) {
+    if (invoice.status !== INVOICE_STATUS.Open) {
       throw new InvoiceNotOpenError();
     }
 
-    invoice.status = InvoiceStatus.Paid;
+    invoice.status = INVOICE_STATUS.Paid;
   }
 }
 ```
@@ -301,14 +301,14 @@ Good:
 
 ```ts
 export class Invoice {
-  private status: TInvoiceStatus = InvoiceStatus.Open;
+  private status: TInvoiceStatus = INVOICE_STATUS.Open;
 
   pay() {
-    if (this.status !== InvoiceStatus.Open) {
+    if (this.status !== INVOICE_STATUS.Open) {
       throw new InvoiceNotOpenError();
     }
 
-    this.status = InvoiceStatus.Paid;
+    this.status = INVOICE_STATUS.Paid;
   }
 }
 ```
@@ -385,12 +385,13 @@ export class Money {
 
 - Condition: architecture feature folders
 - Avoid: data that skips a layer on its way between the network and a component.
-- Instead: pass data through a repository, which calls the network, a mapper, which converts the wire shape, a manager, which joins the two, and a hook, which the components use.
+- Instead: pass data through a repository, a mapper, a manager, and a hook, in this order. The repository calls the network, and the mapper converts the wire shape. The manager joins the two, and the components use the hook.
 
 Bad:
 
 ```ts
 import { useQuery } from "@tanstack/react-query";
+
 import { InvoiceRepository } from "./invoice.repository";
 
 export function useInvoices() {
@@ -402,6 +403,7 @@ Good:
 
 ```ts
 import { useQuery } from "@tanstack/react-query";
+
 import { InvoiceMapper } from "./invoice.mapper";
 import { InvoiceRepository } from "./invoice.repository";
 
@@ -409,7 +411,7 @@ export class InvoiceManager {
   static async list() {
     const invoices = await InvoiceRepository.list();
 
-    return invoices.map((invoice) => InvoiceMapper.toInvoice(invoice));
+    return invoices.map((invoice) => InvoiceMapper.mapToInvoice(invoice));
   }
 }
 
@@ -429,7 +431,7 @@ Bad:
 ```ts
 export class InvoiceManager {
   static async list() {
-    const response = await fetch(ApiRoute.Invoices);
+    const response = await fetch(API_ROUTE.Invoices);
 
     if (!response.ok) {
       throw new InvoiceRequestError();
@@ -447,7 +449,7 @@ export class InvoiceManager {
   static async list() {
     const invoices = await InvoiceRepository.list();
 
-    return invoices.map((invoice) => InvoiceMapper.toInvoice(invoice));
+    return invoices.map((invoice) => InvoiceMapper.mapToInvoice(invoice));
   }
 }
 ```
@@ -462,7 +464,7 @@ Bad:
 
 ```tsx
 export function PayButton({ invoice }: TPayButtonProps) {
-  const canPay = invoice.status === InvoiceStatus.Open && invoice.total > 0;
+  const canPay = invoice.status === INVOICE_STATUS.Open && invoice.total > 0;
 
   return <button disabled={!canPay}>Pay</button>;
 }

@@ -170,14 +170,14 @@ Bad:
 ```ts
 expect(view).toMatchSnapshot();
 expect(view).toMatchInlineSnapshot();
-expect(() => UserMapper.toView(undefined)).toThrowErrorMatchingSnapshot();
+expect(() => UserMapper.mapToView(undefined)).toThrowErrorMatchingSnapshot();
 ```
 
 Good:
 
 ```ts
 expect(view).toEqual({ id: "user-1", name: "Ada Example" });
-expect(() => UserMapper.toView(undefined)).toThrow("user is missing");
+expect(() => UserMapper.mapToView(undefined)).toThrow("user is missing");
 ```
 
 ### no-test-cast
@@ -189,16 +189,16 @@ expect(() => UserMapper.toView(undefined)).toThrow("user is missing");
 Bad:
 
 ```ts
-const user = { id: "user-1" } as TUser;
+const USER = { id: "user-1" } as TUser;
 const users = {} as unknown as UserRepository;
 ```
 
 Good:
 
 ```ts
-const user: TUser = { email: "ada@example.com", id: "user-1" };
+const USER: TUser = { email: "ada@example.com", id: "user-1" };
 const users = makeUserRepositoryStub();
-const roles = ["admin"] as const;
+const ROLES = ["admin"] as const;
 ```
 
 ### no-raw-sql-in-test
