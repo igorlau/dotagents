@@ -92,25 +92,27 @@ Only you can start [`dotagents:close-pr`](../../skills/close-pr/SKILL.md):
 ```
 
 Without a number, it takes the pull request of the current branch. Your
-command is the approval for the merge. The skill asks only when the pull
-request has open checkboxes, when it finds no ticket, or when `Production` is
-`confirm`. It stops before
-it changes anything when one of these holds:
+command is the approval for the merge. An open item is an unchecked box, such as
+`- [ ]`, in the description of a pull request. The skill asks only when a pull
+request that it examines has open items, when it cannot find a ticket or its
+pull request, or when `Production` is `confirm`. It stops before it changes
+anything when one of these holds:
 
 - The base branch is in the `Never merge into` line of `close-process.md`.
 - The pull request closed without a merge.
 - A reviewer requested changes.
 - The pull request has conflicts.
 - The head branch has local work that the pull request lacks.
-- The description has an open checkbox, `- [ ]`. The skill lists the open items
-  and asks you. It never checks a box.
+- The description has an open item. The skill lists the open items and asks you.
+  To continue, check the boxes, or tell the skill to merge with them open. The
+  skill never checks a box.
 
 Then it marks a draft ready, waits for the checks, merges with the preferred method, and confirms
 the `MERGED` state. It removes the branch and the worktree, and records the
 ticket as `merged`. It also moves each `merged` ticket that reached production
 to `done`, and closes the spec when all its tickets are `done`. A ticket of a
-pull request with open checkboxes stays `merged` until you confirm it. On a pull
-request that is already merged, open checkboxes do not stop the cleanup.
+pull request with open items stays `merged` until you confirm those actions. On
+a pull request that is already merged, open items do not stop the cleanup.
 
 The skill never uses `--admin`, never forces a push, and never merges with a
 failed check. A `close-pr` skill in the repository replaces the steps of the

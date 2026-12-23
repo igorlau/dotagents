@@ -67,8 +67,9 @@ review passed the Gate.
 
 `dotagents:close-pr` records a ticket as `merged` when its change is merged and
 not yet in production. It records the ticket as `done` when the change is in
-production. The `Production` line of `.dotagents/close-process.md` says what
-production means for the repository.
+production. A ticket whose pull request has open checkboxes stays `merged` until
+you confirm those actions. The `Production` line of
+`.dotagents/close-process.md` says what production means for the repository.
 
 ## Pick how to build
 

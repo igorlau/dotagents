@@ -31,7 +31,7 @@ When none of these sources gives a pull request, tell the user. Run step 7 and s
 
 Run `gh pr view <pr> --json number,title,state,isDraft,baseRefName,headRefName,headRefOid,isCrossRepository,reviewDecision,mergeable,url,body`. State its title.
 
-An **open item** is an unchecked box, `- [ ]`, in `body`. It is a manual action that is still pending.
+An **open item** is an unchecked task box in `body`, with any list marker: `- [ ]`, `* [ ]`, `+ [ ]`, or `1. [ ]`. It is a manual action that is still pending.
 
 - When `state` is `MERGED`, go to step 3 and then to step 5. Skip step 4.
 - When `state` is `CLOSED`, stop. Tell the user that the pull request closed without a merge.
@@ -40,13 +40,13 @@ Done when you know the state, the base branch, and the head branch.
 
 ## 3. Apply the safety stops
 
-Check these conditions before you change anything. Stop at the first one that holds, and name it. On a merged pull request, check only local work, list the open items, and continue.
+Check these conditions before you change anything. Stop at the first one that holds, name it, and list the open items. On a merged pull request, check only local work. List the open items, and continue.
 
 - Forbidden base: `baseRefName` is in the `Never merge into` line. Tell the user to merge it.
 - Changes requested: `reviewDecision` is `CHANGES_REQUESTED`.
 - Conflicts: `mergeable` is `CONFLICTING`.
 - Local work on the head branch: the head worktree has uncommitted files, or the local head branch has commits that the pull request lacks.
-- Open items: list them, and ask the user. Continue when `gh pr view` shows them checked, or when the user says to merge with those items open. The call of this skill does not confirm them. Only the user checks a box.
+- Open items: `body` has an open item. List the items, and ask the user. Continue when `gh pr view` shows them checked, or when the user says to merge with those items open. The call of this skill does not confirm them. Only the user checks a box.
 
 To find the local work:
 
@@ -89,6 +89,7 @@ Record the ticket as merged:
 
 - GitHub mode: create the label `merged` when the repository lacks it, and add it to the issue.
 - GitHub mode, auto-close: reopen the issue with `gh issue reopen` when the merge closed it, `Auto-close of issues` says `on`, and `Production` is not `merge`.
+- GitHub mode, open items: also reopen the issue when the merge closed it and `body` has an open item.
 - Local mode: set the line `Status: merged` in the ticket file.
 
 Done when the ticket shows `merged`.
@@ -97,7 +98,9 @@ Done when the ticket shows `merged`.
 
 Find the `merged` tickets. In GitHub mode, they are the issues with the `merged` label, open or closed. In local mode, they are the files with `Status: merged`.
 
-Decide for each ticket whether its change is in production. Find its merge commit with `gh pr list --state merged --search "#<n>" --json number,mergeCommit,body`. In local mode, use `--head <branch>` instead. When that body has open items, list them, and leave the ticket `merged` until the user confirms that it is done.
+Decide for each ticket whether its change is in production. Find its pull requests with `gh pr list --state merged --search "#<n>" --json number,mergeCommit,body`. Keep each one whose body cites the ticket with `Closes #<n>` or `Refs #<n>`. In local mode, use `--head <branch>` instead, and keep each result. When you keep none, ask the user for the pull request.
+
+When a kept body has open items, list them. Leave the ticket `merged` until the user confirms those items. Each merge commit of the kept pull requests must be in production.
 
 - `Production: merge`: the merge commit is production.
 - `Production: release` or `deploy`: read `Production signal`. Check with `gh release list`, `gh run list`, or `git tag --contains <merge commit>` that the signal exists for the merge commit.

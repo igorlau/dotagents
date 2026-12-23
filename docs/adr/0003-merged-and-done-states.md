@@ -10,5 +10,6 @@ A ticket is `merged` when its change is merged and not yet in production. A tick
 
 ## Consequences
 
-- A repository with `Production: merge` promotes a ticket to `done` at the merge.
+- A repository with `Production: merge` promotes a ticket to `done` at the merge, unless the pull request has open items.
+- A ticket whose pull request has open items stays `merged`, also in production, until the user confirms those items.
 - In local mode, `dotagents:implement` records the branch name in the ticket, so that `dotagents:close-pr` finds it.

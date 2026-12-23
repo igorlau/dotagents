@@ -57,10 +57,10 @@ _Avoid_: Task, step
 A ticket whose change another ticket needs before it can start.
 
 **Merged**:
-The state of a ticket whose change is merged and not yet in production.
+The state of a ticket whose change is merged, and is not yet in production or has open items that the user did not confirm.
 
 **Done**:
-The state of a ticket whose change is in production.
+The state of a ticket whose change is in production, with no open item that waits for the user.
 _Avoid_: Using "done" for a change that is only committed or merged
 
 **Axis**:
