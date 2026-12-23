@@ -328,6 +328,50 @@ test("update keeps an edited file that was converted to CRLF", () => {
   assert.equal(read(skillFile()), "my\r\nedits\r\n");
 });
 
+test("doctor accepts a hash that was recorded from CRLF content", () => {
+  box.run(["install"]);
+  installPlugin();
+  toCrlf(skillFile());
+  const manifest = JSON.parse(read(manifestPath()));
+  manifest.entries.find((entry: { path: string }) => entry.path === skillFile()).hash = hash(read(skillFile()));
+  write(manifestPath(), JSON.stringify(manifest));
+
+  const result = box.run(["doctor"]);
+
+  assert.equal(result.status, 0, result.output);
+});
+
+const editBlock = (file: string) => write(file, read(file).replace("<!-- dotagents:start -->\n", "$&my edit\n"));
+
+test("update and uninstall keep an edited block and an edited file", () => {
+  box.run(["install"]);
+  editBlock(copilotFile());
+  write(skillFile(), "my edits");
+  const block = read(copilotFile());
+
+  const update = box.run(["update"]);
+  const uninstall = box.run(["uninstall"]);
+
+  assert.equal(update.status, 1, update.output);
+  assert.match(update.output, /copilot-instructions\.md: dotagents block modified locally, skipped/);
+  assert.equal(uninstall.status, 1, uninstall.output);
+  assert.match(uninstall.output, /copilot-instructions\.md: dotagents block modified locally, not removed/);
+  assert.match(uninstall.output, /SKILL\.md: modified locally, not removed/);
+  assert.equal(read(copilotFile()), block);
+  assert.equal(read(skillFile()), "my edits");
+});
+
+test("update --force rewrites an edited block", () => {
+  box.run(["install"]);
+  const latest = read(copilotFile());
+  editBlock(copilotFile());
+
+  const result = box.run(["update", "--force"]);
+
+  assert.equal(result.status, 0, result.output);
+  assert.equal(read(copilotFile()), latest);
+});
+
 test("update accepts an unlisted file that differs only in line endings", () => {
   box.run(["install"]);
   toCrlf(skillFile());
@@ -340,6 +384,7 @@ test("update accepts an unlisted file that differs only in line endings", () => 
   assert.equal(result.status, 0, result.output);
   assert.equal(update.status, 0, update.output);
   assert.equal(read(skillFile()), converted);
+  assert.ok(JSON.parse(read(manifestPath())).entries.some((entry: { path: string }) => entry.path === skillFile()));
 });
 
 test("update --force rewrites a file that was converted to CRLF", () => {
