@@ -8,7 +8,7 @@ const CLI = fileURLToPath(new URL("../src/cli.ts", import.meta.url));
 
 export interface Sandbox {
   home: string;
-  run(args: string[], cwd?: string): { status: number; output: string };
+  run(args: string[], cwd?: string, overrides?: NodeJS.ProcessEnv): { status: number; output: string };
   repo(files?: Record<string, string>): string;
   cleanup(): void;
 }
@@ -28,8 +28,8 @@ export function sandbox(): Sandbox {
 
   return {
     home,
-    run(args, cwd = home) {
-      const result = spawnSync(process.execPath, [CLI, ...args], { cwd, env, encoding: "utf8" });
+    run(args, cwd = home, overrides = {}) {
+      const result = spawnSync(process.execPath, [CLI, ...args], { cwd, env: { ...env, ...overrides }, encoding: "utf8" });
       return { status: result.status ?? 1, output: result.stdout + result.stderr };
     },
     repo(files = {}) {

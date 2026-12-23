@@ -332,6 +332,18 @@ test("self-update refuses an argument that cmd.exe would change on Windows", () 
   assert.throws(() => packageManagerCommand("npm", ['a"b'], "win32"), /Remove the " and % characters/);
 });
 
+test("self-update passes a flag that comes before the command to update", { skip: process.platform === "win32" ? "needs a POSIX shell" : false }, () => {
+  const bin = p("bin");
+  write(path.join(bin, "npm"), "#!/bin/sh\nexit 1\n");
+  write(path.join(bin, "npx"), '#!/bin/sh\necho "npx $*"\n');
+  fs.chmodSync(path.join(bin, "npm"), 0o755);
+  fs.chmodSync(path.join(bin, "npx"), 0o755);
+
+  const result = box.run(["--force", "self-update"], box.home, { PATH: bin });
+
+  assert.match(result.output, /^npx --yes --prefer-online @igorlau\/dotagents@latest update --force$/m);
+});
+
 test("update and uninstall leave a file with two blocks, and say why", () => {
   box.run(["install"]);
   const file = p(".copilot", "copilot-instructions.md");
