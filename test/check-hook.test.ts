@@ -156,3 +156,16 @@ test("the rules hook warns only when the installed rules differ from the plugin'
   write(rules, fs.readFileSync(rules, "utf8").replace("Working agreements", "Old agreements"));
   assert.match(runHook(box.home, session, undefined, RULES_HOOK).systemMessage, /differ from the rules/);
 });
+
+test("the check hook checks the whole repository from a subdirectory", () => {
+  const repo = enabledRepo({ "package.json": JSON.stringify({ scripts: { check: FAILING_CHECK } }), "sub/package.json": JSON.stringify({ scripts: { check: "node -e 0" } }) });
+  const session = { session_id: randomUUID() };
+  const sub = path.join(repo, "sub");
+  runHook(sub, session, "snapshot");
+  write(path.join(repo, "b.ts"), "export const b = 1;\n");
+
+  const result = runHook(sub, session);
+
+  assert.equal(result.decision, "block");
+  assert.match(result.reason, /type error in a\.ts/);
+});

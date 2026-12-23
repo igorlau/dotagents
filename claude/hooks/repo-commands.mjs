@@ -16,7 +16,7 @@ export function treeHash(cwd) {
     );
     if (realIndex.status === 0 && fs.existsSync(realIndex.stdout.trim()))
       fs.copyFileSync(realIndex.stdout.trim(), index);
-    const add = spawnSync("git", ["add", "--all", "."], {
+    const add = spawnSync("git", ["add", "--all"], {
       cwd,
       env,
       encoding: "utf8",

@@ -25,11 +25,12 @@ const snapshotFile = path.join(
 );
 
 let decision = {};
-if (checkEnabled()) {
+const root = optedInRepositoryRoot();
+if (root) {
   if (process.argv[2] === "snapshot") {
     saveSnapshot();
   } else {
-    const command = turnChangedTree() && checkCommand(cwd);
+    const command = turnChangedTree() && checkCommand(root);
     if (command) {
       decision = runCheck(command);
     }
@@ -41,13 +42,13 @@ if (checkEnabled()) {
 }
 console.log(JSON.stringify(decision));
 
-function checkEnabled() {
+function optedInRepositoryRoot() {
   const top = spawnSync("git", ["rev-parse", "--show-toplevel"], {
     cwd,
     encoding: "utf8",
   });
   if (top.status !== 0) {
-    return false;
+    return undefined;
   }
   // Same path as configDir() in the CLI's src/paths.ts.
   const configDir = process.env.XDG_CONFIG_HOME
@@ -57,12 +58,12 @@ function checkEnabled() {
     const { checkRepos = [] } = JSON.parse(
       fs.readFileSync(path.join(configDir, "config.json"), "utf8"),
     );
-    return (
-      Array.isArray(checkRepos) &&
-      checkRepos.includes(fs.realpathSync(top.stdout.trim()))
-    );
+    const repo = fs.realpathSync(top.stdout.trim());
+    return Array.isArray(checkRepos) && checkRepos.includes(repo)
+      ? repo
+      : undefined;
   } catch {
-    return false;
+    return undefined;
   }
 }
 
@@ -83,7 +84,7 @@ function turnChangedTree() {
 
 function runCheck([command, ...args]) {
   const result = spawnSync(command, args, {
-    cwd,
+    cwd: root,
     encoding: "utf8",
     shell: process.platform === "win32",
   });
