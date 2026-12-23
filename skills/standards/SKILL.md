@@ -16,6 +16,7 @@ Find these facts yourself:
 - **Stack**: the language, the frameworks, and the architecture, from the manifests and the source folders.
 - **Linter**: its configuration, its installed plugins, and the command that runs it. Note if the check command of the repository runs it.
 - **Agent instructions**: `AGENTS.md`, `CLAUDE.md`, `.claude/rules/`, `.github/copilot-instructions.md`, and each file that they point to.
+- **Conventions**: what `CONTRIBUTING.md`, the style guides, and the formatter configuration require, and the patterns that the code repeats.
 - **Standards record**: `.dotagents/standards.md`.
 
 Done when you can name each one, or say that the repository has none.
@@ -40,23 +41,36 @@ Then put each standard in the first group that fits:
 | Needs adaptation | It needs a custom lint rule, a change to its text, or a change to a convention of the repository. |
 | Ready to apply | A built-in lint rule or an instruction holds it as written. |
 
-Done when each standard of the catalog has one group.
+Give a reason to each standard that is not possible or needs adaptation, also in the Optional group. Name the fact of this repository that causes it.
+
+A **divergence** is a convention of the repository that goes against a standard, in any group. Note each one with the file and line that show the convention.
+
+Done when each standard of the catalog has one group, with its reason and its divergences.
 
 ## 3. Show and confirm
 
-Show each group with its standards, and each recorded decision next to its standard. For each new or changed standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency.
+Show each group with its standards, and each recorded decision next to its standard. For each new or changed standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason, and show each divergence with the standard and the convention side by side.
 
 In `local` mode, stop after you show them. Ask nothing and write no file, because each file can reach the team.
 
-In `github` mode, ask the user to confirm the new and changed standards. With none of them, ask nothing, and go to step 5.
+In `github` mode, ask the user these questions, only about new or changed standards. With none of them, ask nothing, and go to step 5.
 
-Done when the user has confirmed, or has nothing to confirm.
+- **Each divergence**: one question, the standard or the convention. Offer both sides as equals, with no recommendation, so that the user picks. The answer also decides the standard.
+- **Each other adaptation and optional standard**: one question, accept or decline.
+- **All other standards that are possible**: one question, which ones to decline.
+
+Ask for the reason of each decline. Then ask the user to confirm the full list of decisions.
+
+Done when each possible new or changed standard has an answer of the user, and the user has confirmed, or when there is nothing to confirm.
 
 ## 4. Write
+
+Write each accepted standard. A declined standard gets only its record entry.
 
 - **Lint rules**: set each rule to `error`, so that the check fails. When the configuration already sets that rule, merge the options, because a second setting replaces the first.
 - **Custom rules**: keep each rule and its test in the repository. The test holds the `Bad` and `Good` examples, and the test command of the repository runs it.
 - **Instructions**: add each one where the repository keeps its agent instructions, in the format of that file. With no such file, write `AGENTS.md`, and a `CLAUDE.md` with the line `@AGENTS.md`. State the `Avoid` and `Instead` text, so that a collaborator without dotagents can follow it.
+- **Divergences**: when the user picks the standard, change the text or the setting that states the convention, so that the repository states one rule. When the user keeps the convention, record `declined`.
 - **Record**: write one entry in `.dotagents/standards.md` for each new or changed standard, and keep the other entries unchanged:
 
 ```markdown
@@ -67,14 +81,14 @@ Done when the user has confirmed, or has nothing to confirm.
 - Avoid: <the `Avoid` text of the catalog, unchanged>
 - Instead: <the `Instead` text of the catalog, unchanged>
 - Decision: <`lint`, `instruction`, `declined`, or `not possible`>
-- Reason: <one sentence>
+- Reason: <one sentence. For `declined`, the reason of the user, or `no reason given`. For an adapted or `not possible` standard, the reason from step 2>
 ```
 
-Done when each confirmed standard has a rule or an instruction, and each standard has a record entry.
+Done when each accepted standard has a rule or an instruction, and each standard has a record entry.
 
 ## 5. Prove each lint rule
 
-Prove each lint rule, also one that was already in place. Use the examples as the catalog writes them.
+Prove the lint rule of each accepted standard, from this run or an earlier one, also a rule that was already in place. Use the examples as the catalog writes them.
 
 1. Write the `Bad` and `Good` examples to two new files beside the real source, where the linter configuration applies.
 2. Run the linter on both files.
