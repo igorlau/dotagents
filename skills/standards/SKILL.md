@@ -23,7 +23,9 @@ Done when you can name each one, or say that the repository has none.
 
 ## 2. Sort the standards
 
-Read [`references/catalog.md`](references/catalog.md). For each standard, decide what can hold it, in this order:
+Read [`references/catalog.md`](references/catalog.md). Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
+
+For each standard, decide what can hold it, in this order:
 
 1. A built-in rule of the linter or of an installed plugin, with its options. It must report every case that the standard avoids, and nothing else.
 2. A custom lint rule, when no built-in rule fits.
@@ -47,11 +49,11 @@ Done when each standard of the catalog has one group, with its reason and its di
 
 ## 3. Show and confirm
 
-Show each group with its standards. For each standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason, and show each divergence with the standard and the convention side by side. Show the earlier decision of the record next to its standard.
+Show each group with its standards, and each recorded decision next to its standard. For each new or changed standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason, and show each divergence with the standard and the convention side by side.
 
-In `local` mode, stop here, because each file of step 4 can reach the team.
+In `local` mode, stop after you show them. Ask nothing and write no file, because each file can reach the team.
 
-Then ask the user these questions:
+In `github` mode, ask the user these questions, only about new or changed standards. With none of them, ask nothing, and go to step 5.
 
 - **Each divergence**: one question, the standard or the convention. Offer both sides as equals, with no recommendation, so that the user picks. The answer also decides the standard.
 - **Each other adaptation and optional standard**: one question, accept or decline.
@@ -59,7 +61,7 @@ Then ask the user these questions:
 
 Ask for the reason of each decline. Then ask the user to confirm the full list of decisions.
 
-Done when each possible standard has an answer of the user, and the user has confirmed.
+Done when each possible new or changed standard has an answer of the user, and the user has confirmed, or when there is nothing to confirm.
 
 ## 4. Write
 
@@ -69,7 +71,7 @@ Write each accepted standard. A declined standard gets only its record entry.
 - **Custom rules**: keep each rule and its test in the repository. The test holds the `Bad` and `Good` examples, and the test command of the repository runs it.
 - **Instructions**: add each one where the repository keeps its agent instructions, in the format of that file. With no such file, write `AGENTS.md`, and a `CLAUDE.md` with the line `@AGENTS.md`. State the `Avoid` and `Instead` text, so that a collaborator without dotagents can follow it.
 - **Divergences**: when the user picks the standard, change the text or the setting that states the convention, so that the repository states one rule. When the user keeps the convention, record `declined`.
-- **Record**: write one entry in `.dotagents/standards.md` for each standard of the catalog, and keep the other entries:
+- **Record**: write one entry in `.dotagents/standards.md` for each new or changed standard, and keep the other entries unchanged:
 
 ```markdown
 # Standards
@@ -86,7 +88,7 @@ Done when each accepted standard has a rule or an instruction, and each standard
 
 ## 5. Prove each lint rule
 
-Prove the lint rule of each accepted standard, also a rule that was already in place. Use the examples as the catalog writes them.
+Prove the lint rule of each accepted standard, from this run or an earlier one, also a rule that was already in place. Use the examples as the catalog writes them.
 
 1. Write the `Bad` and `Good` examples to two new files beside the real source, where the linter configuration applies.
 2. Run the linter on both files.
