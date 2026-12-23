@@ -60,6 +60,13 @@ test("the check hook does nothing when checkRepos isn't a list", () => {
   assert.deepEqual(turn(repo, editFile(repo)), {});
 });
 
+test("the check hook does nothing when config.json is not valid JSON", () => {
+  const repo = repoWithCheck(FAILING_CHECK);
+  write(path.join(box.home, ".config", "dotagents", "config.json"), "{broken");
+
+  assert.deepEqual(turn(repo, editFile(repo)), {});
+});
+
 test("the check hook stops running after check disable", () => {
   const repo = repoWithCheck(FAILING_CHECK);
   box.run(["check", "disable"], repo);

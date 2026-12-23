@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { findConfig } from "../shared/config.mjs";
 import { repoRoot } from "../shared/git.mjs";
+import { readSettings, settingsFile, type Settings } from "../shared/user-files.mjs";
 import { type ApplyOptions, type ApplyResult, apply, duplicateBlocks } from "./apply.ts";
 import { readBlocks } from "./blocks.ts";
 import { installedName, loadCatalog, loadScaffold } from "./catalog.ts";
@@ -291,7 +292,7 @@ export function doctor(cwd: string): boolean {
   if (config.dir && config.problems.length === 0) log(`Configuration: ${config.dir} (mode: ${config.mode})`);
   issues.push(...config.problems);
 
-  const checkRepos = readConfig().checkRepos ?? [];
+  const checkRepos = readSettings().checkRepos ?? [];
   log(checkRepos.length > 0 ? `  The check hook runs in: ${checkRepos.join(", ")}` : "  The check hook runs in no repository. Run `dotagents check enable` in one.");
   for (const issue of issues) log(`  ! ${issue}`);
   if (issues.length === 0) log("  No problems found.");
@@ -322,44 +323,23 @@ export function list(): void {
   for (const skill of loadCatalog().skills) log(`${installedName(skill.name)}\n  ${skill.description}`);
 }
 
-/** The user's settings. The plugin's `claude/hooks/check.mjs` reads `checkRepos` from the same file. */
-interface Config {
-  checkRepos?: string[];
-  compress?: boolean;
-  source?: string;
-}
-
-function configFile(): string {
-  return path.join(configDir(), "config.json");
-}
-
-function readConfig(): Config {
-  const file = configFile();
-  if (!fs.existsSync(file)) return {};
-  try {
-    return JSON.parse(fs.readFileSync(file, "utf8"));
-  } catch (error) {
-    throw new Error(`${file} isn't valid JSON: ${(error as Error).message}. Fix or delete it.`);
-  }
-}
-
-function writeConfig(changes: Config): void {
+function writeSettings(changes: Settings): void {
   fs.mkdirSync(configDir(), { recursive: true });
-  fs.writeFileSync(configFile(), JSON.stringify({ ...readConfig(), ...changes }, null, 2) + "\n");
+  fs.writeFileSync(settingsFile(), JSON.stringify({ ...readSettings(), ...changes }, null, 2) + "\n");
 }
 
 export function readSource(): string {
-  return readConfig().source ?? DEFAULT_SOURCE;
+  return readSettings().source ?? DEFAULT_SOURCE;
 }
 
 export function saveSource(source: string): void {
-  writeConfig({ source });
+  writeSettings({ source });
 }
 
 /** Reports whether the plugin's `check` hook runs in the repository that contains `cwd`. */
 export function checkHookEnabled(cwd: string): boolean {
   const root = repoRoot(cwd);
-  return root !== undefined && (readConfig().checkRepos ?? []).includes(fs.realpathSync(root));
+  return root !== undefined && (readSettings().checkRepos ?? []).includes(fs.realpathSync(root));
 }
 
 /** Enables or disables the plugin's `check` hook for the repository that contains `cwd`. Throws outside a repository. */
@@ -367,13 +347,13 @@ export function setCheckHook(cwd: string, enabled: boolean, dryRun: boolean): vo
   const root = repoRoot(cwd);
   if (!root) throw new Error("Not inside a Git repository. Run this command from the repository to change.");
   const repo = fs.realpathSync(root);
-  const others = (readConfig().checkRepos ?? []).filter((candidate) => candidate !== repo);
+  const others = (readSettings().checkRepos ?? []).filter((candidate) => candidate !== repo);
   const state = enabled ? "enabled" : "disabled";
   if (dryRun) {
     log(`The check hook would be ${state} in ${repo}.`);
     return;
   }
-  writeConfig({ checkRepos: enabled ? [...others, repo].sort() : others });
+  writeSettings({ checkRepos: enabled ? [...others, repo].sort() : others });
   log(`The check hook is ${state} in ${repo}.`);
 }
 
@@ -383,12 +363,12 @@ export function setCompressHook(enabled: boolean, dryRun: boolean): void {
     log(`The compress hook would be ${state}.`);
     return;
   }
-  writeConfig({ compress: enabled });
+  writeSettings({ compress: enabled });
   log(`The compress hook is ${state}.`);
 }
 
 export function compressStatus(): void {
-  log(`The compress hook is ${readConfig().compress === false ? "disabled" : "enabled"}.`);
+  log(`The compress hook is ${readSettings().compress === false ? "disabled" : "enabled"}.`);
   const file = path.join(stateDir(), "compress.jsonl");
   if (!fs.existsSync(file)) {
     log("It has not shortened any output yet.");

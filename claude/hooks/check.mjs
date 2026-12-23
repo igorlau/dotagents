@@ -12,6 +12,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { checkCommand, treeHash } from "../../shared/repo-commands.mjs";
+import { readSettings } from "../../shared/user-files.mjs";
 
 const MAX_OUTPUT = 4000;
 
@@ -50,18 +51,9 @@ function optedInRepositoryRoot() {
   if (top.status !== 0) {
     return undefined;
   }
-  // Same path as configDir() in the CLI's src/paths.ts.
-  const configDir = process.env.XDG_CONFIG_HOME
-    ? path.join(process.env.XDG_CONFIG_HOME, "dotagents")
-    : path.join(os.homedir(), ".config", "dotagents");
   try {
-    const { checkRepos = [] } = JSON.parse(
-      fs.readFileSync(path.join(configDir, "config.json"), "utf8"),
-    );
     const repo = fs.realpathSync(top.stdout.trim());
-    return Array.isArray(checkRepos) && checkRepos.includes(repo)
-      ? repo
-      : undefined;
+    return readSettings().checkRepos?.includes(repo) ? repo : undefined;
   } catch {
     return undefined;
   }
