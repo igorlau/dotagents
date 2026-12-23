@@ -27,16 +27,16 @@ Skip this section when the user asks for a full review. When the saved review ex
    - `git rev-list --merges <head>..HEAD` prints a commit.
    - `git merge-base --is-ancestor <base> <new base>` fails, so the new target holds commits that no review read.
 2. Take the fix diff: `git diff <saved tree> <current tree>`.
-3. Pick the axes that are in `axes`. When the fix diff is empty, none of them runs.
-   - Otherwise, an axis runs when it has a saved finding.
-   - An axis also runs when step 3 of the skill starts it for the fix diff.
-   - In its prompt, give the fix diff as **Diff**.
-   - Add the line `Previous: <path of the saved review>`.
+3. Pick the axes that are in `axes`. Such an axis runs only when the fix diff is not empty, and one of these applies:
+   - It has a saved finding.
+   - Step 3 of the skill starts it for the fix diff.
 4. Pick the axes that are not in `axes`. Such an axis runs when step 3 of the skill starts it for the whole target.
-   - In its prompt, give the whole diff.
-   - Leave out the `Previous` line.
-5. When no axis runs, report the saved findings and suggestions.
-6. In the report, say that this is a follow-up review. Give the number of saved findings that are now fixed.
+5. In the prompt of each axis of step 3, give these values:
+   - The fix diff, as **Diff**.
+   - The line `Previous: <path of the saved review>`.
+6. In the prompt of each axis of step 4, give the whole diff, and no `Previous` line.
+7. For each axis of `axes` that does not run, report its saved findings and suggestions.
+8. In the report, say that this is a follow-up review. Give the number of saved findings that are now fixed.
 
 ## Save
 
@@ -50,3 +50,4 @@ After the report, write the saved review, and replace any older file:
 - `axes` lists each axis that ran on this branch, such as `"spec"`.
 - Each finding and suggestion keeps the fields of its axis file.
 - A follow-up review also keeps each saved suggestion that the change did not apply.
+- It keeps the saved findings of each axis that did not run.

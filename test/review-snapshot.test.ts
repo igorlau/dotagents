@@ -23,6 +23,6 @@ test("the review snapshot holds ignored tracked files and untracked files, and k
   write(`${repo}/new.txt`, "new\n");
   const after = tree();
 
-  assert.deepEqual(git(repo, ["diff", "--name-only", before, after]).trim().split("\n").sort(), ["new.txt", "tracked.env"]);
-  assert.equal(git(repo, ["ls-files", "new.txt"]).trim(), "");
+  assert.deepEqual(git(repo, ["diff", "--name-only", before, after]).split("\n").sort(), ["new.txt", "tracked.env"]);
+  assert.equal(git(repo, ["ls-files", "new.txt"]), "");
 });
