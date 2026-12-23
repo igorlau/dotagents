@@ -1,6 +1,7 @@
 // Checks the structure of the catalog and the plugin: skill and agent frontmatter, relative links and
 // anchors, the rules and skill size budgets, scaffold templates, and
-// the plugin and marketplace manifests. Also checks that the top-level docs and docs/
+// the plugin and marketplace manifests, and the parts of each standard in the standards
+// catalog. Also checks that the top-level docs and docs/
 // name only real skills and agents, with the right counts, and that the prose follows
 // the mechanical part of rules/writing.md. Exits 1 on any problem.
 import fs from "node:fs";
@@ -9,6 +10,7 @@ import { packageRoot } from "../src/paths.ts";
 import { CITATION, PREFIX } from "../src/catalog.ts";
 import { parseFrontmatter } from "../src/frontmatter.ts";
 import { headingAnchors, withoutFences } from "./markdown.ts";
+import { checkStandards } from "./standards.ts";
 
 // Rules load into every conversation, so they cost tokens on every turn.
 // Raise this only with a reason. About 4 characters make one token.
@@ -86,6 +88,9 @@ for (const dir of skillDirs) {
     checkProse(file);
   }
 }
+
+const standardsFile = path.join(packageRoot, "skills", "standards", "references", "catalog.md");
+for (const { line, message } of checkStandards(fs.readFileSync(standardsFile, "utf8"))) fail(standardsFile, message, line);
 
 // Scaffold templates need the .tmpl suffix; see loadScaffold in src/catalog.ts.
 const scaffoldDir = path.join(packageRoot, "scaffold");

@@ -239,23 +239,25 @@ For the options, run `dotagents --help`.
 </details>
 
 <details>
-<summary><b>Skills</b> (29)</summary>
+<summary><b>Skills</b> (30)</summary>
 
 The always-on rules in [`rules/`](rules/) cover working agreements, the
 smallest complete change from
 [ponytail](https://github.com/DietrichGebert/ponytail), code comments, code
 style, and writing.
 
-The 29 skills in [`skills/`](skills/) and
+The 30 skills in [`skills/`](skills/) and
 [`claude/skills/`](claude/skills/) load when a task needs them, or when you
 start them. Only you can start `dotagents:close-pr`, `dotagents:handoff`,
 `dotagents:improve-codebase-architecture`, `dotagents:retro`,
-`dotagents:wayfinder`, and `dotagents:implement-spec`.
+`dotagents:standards`, `dotagents:wayfinder`, and
+`dotagents:implement-spec`.
 
 | Skill | Purpose |
 | ----- | ------- |
 | `dotagents:implement-spec` | Take a problem from one description to a staged change, with one spec approval and a Gate for each task. Claude Code only. |
 | `dotagents:setup` | Record how the repository works in `.dotagents/`, so that the other skills follow it. |
+| `dotagents:standards` | Compare the repository with the coding standards, and adopt the ones that you confirm as proven lint rules or agent instructions. |
 | `dotagents:grilling` | Run an interview, in rounds of questions, that makes a plan clear. |
 | `dotagents:domain-modeling` | Build the glossary and the ADRs of a project while you design, when `.dotagents/domain.md` allows them. |
 | `dotagents:spec` | Write a spec of the problem, the solution, the user stories, and the decisions, as an issue or a local file. |
