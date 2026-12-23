@@ -73,6 +73,16 @@ _Avoid_: Issue, which is a GitHub issue
 **Suggestion**:
 A change that a review proposes without a proof, and that waits for the user to pick it.
 
+**Saved review**:
+The findings, the suggestions, and the reviewed state of the last review of a branch.
+
+**Follow-up review**:
+A review that checks the saved findings and the changes since the saved review.
+_Avoid_: Second review, re-review
+
+**Full review**:
+A review that reads the whole diff of its target.
+
 ## Standards
 
 **Standard**:

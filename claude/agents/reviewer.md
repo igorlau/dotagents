@@ -19,7 +19,7 @@ The prompt gives these fields:
 - **Diff**: the command that prints the diff, and the untracked files.
 - **Spec**: the spec and the ticket, or `none`.
 - **Output**: the path of the JSON file to write.
-- **Previous**: only in a second review, the file of the saved review.
+- **Previous**: only in a follow-up review, the file of the saved review.
 
 When **Axis**, **References**, **Diff**, or **Output** is missing, stop and report it.
 
@@ -27,5 +27,4 @@ When **Axis**, **References**, **Diff**, or **Output** is missing, stop and repo
 
 1. Read `<References>/<Axis>.md`, and do what it says.
 2. Read `<References>/findings-json.md`, and write the output as it says.
-3. When **Previous** is given, check each saved finding of your axis against the current code, and report each one that is still open. Judge new findings only in the lines of **Diff** and the code that they break.
-4. To load a skill, call the `Skill` tool with its name. Do not run a skill from memory.
+3. To load a skill, call the `Skill` tool with its name. Do not run a skill from memory.

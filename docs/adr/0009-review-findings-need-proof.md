@@ -1,6 +1,6 @@
-# A review finding needs a proof, and a second review reads the fixes
+# A review finding needs a proof, and a follow-up review reads the fixes
 
-Each run of `dotagents:code-review` on the same code found new items, and nothing separated a defect from a design preference. A finding now needs a proof, and the rest are suggestions that no fix changes by itself. A second review of a branch checks the saved findings and the changes since the first review. The saved review is in the Git directory, so no commit can hold it.
+Each run of `dotagents:code-review` on the same code found new items, and nothing separated a defect from a design preference. A finding now needs a proof, and the rest are suggestions that no fix changes by itself. A follow-up review of a branch checks the saved findings and the changes since the saved review. The saved review is in the Git directory, so no commit can hold it.
 
 ## Considered options
 
@@ -11,4 +11,4 @@ Each run of `dotagents:code-review` on the same code found new items, and nothin
 ## Consequences
 
 - A structural improvement without a proof, such as a file that passes 1,000 lines, is now a suggestion.
-- A second review does not find a problem that the first review missed in unchanged code. Ask for a full review for that.
+- A follow-up review does not find a problem that an earlier review missed in unchanged code. Ask for a full review for that.

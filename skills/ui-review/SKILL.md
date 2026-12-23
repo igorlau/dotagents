@@ -68,6 +68,7 @@ Start with one or two sentences on what works well and on the overall quality. T
 `path/to/Component.tsx:42` (ui)
 **Cost:** <what the user pays, and the viewport or state where it shows>
 **Screenshot:** `.tmp/ui-review/<name>.png`
+**Proof:** <the rule that the change breaks, or the failure that you saw>
 **Fix:** <smallest change that removes the problem>
 ```
 
