@@ -23,7 +23,7 @@ Done when you can name each one, or say that the repository has none.
 
 ## 2. Sort the standards
 
-Read [`references/catalog.md`](references/catalog.md). Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
+Read [`references/catalog.md`](references/catalog.md), and with React, DDD, or feature folders also [`references/catalog-conditional.md`](references/catalog-conditional.md). Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
 
 For each standard, decide what can hold it, in this order:
 
@@ -59,6 +59,7 @@ In `github` mode, ask the user these questions, only about new or changed standa
 
 - **Each divergence**: one question, the standard or the convention. Offer both sides as equals, with no recommendation, so that the user picks. The answer also decides the standard.
 - **Each other adaptation and optional standard**: one question, accept or decline.
+- **Each choice that a standard leaves open**, such as a language: ask, and name it in the instruction and the reason.
 - **All other standards that are possible**: one question, which ones to decline.
 - **Each accepted rule with old violations**: one question, fix them, block only new ones, or decline the rule.
 

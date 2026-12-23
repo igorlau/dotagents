@@ -53,4 +53,11 @@ describe("checkStandards", () => {
   test("reports a repeated standard name", () => {
     assert.deepEqual(messages(catalog(STANDARD, STANDARD)), ['standard "no-async-suffix" repeats the name of another standard']);
   });
+
+  test("reports a name that repeats across the files of a catalog", () => {
+    const names = new Set<string>();
+
+    assert.deepEqual(checkStandards(catalog(STANDARD), names), []);
+    assert.deepEqual(checkStandards(catalog(STANDARD), names), [{ line: 5, message: 'standard "no-async-suffix" repeats the name of another standard' }]);
+  });
 });
