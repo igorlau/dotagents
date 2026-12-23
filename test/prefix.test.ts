@@ -42,7 +42,7 @@ test("prefixes the skills and the rules of a project install", () => {
 });
 
 test("ignores markers that are not catalog names", () => {
-  const names = loadCatalog().names;
+  const names = loadCatalog().skills.map((skill) => skill.name);
 
   assert.equal(prefixCitations("<!-- dotagents:start --> and dotagents:spec", names), "<!-- dotagents:start --> and dot-spec");
   assert.equal(prefixCitations("dotagents:unknown dotagents:code-review.", names), "dotagents:unknown dot-code-review.");
@@ -89,4 +89,14 @@ test("points the links between skills at the prefixed directories", () => {
   const skill = read(p(".agents", "skills", "dot-security-changes", "SKILL.md"));
   assert.match(skill, /\.\.\/dot-security-audit\//);
   assert.doesNotMatch(skill, /\.\.\/security-audit\//);
+});
+
+test("keeps the plugin name of the reviewer agent, which no install writes", () => {
+  const repo = box.repo();
+  box.run(["init"], repo);
+
+  const skill = read(path.join(repo, ".claude", "skills", "dot-code-review", "SKILL.md"));
+
+  assert.match(skill, /`dotagents:reviewer`/);
+  assert.doesNotMatch(skill, /dot-reviewer/);
 });

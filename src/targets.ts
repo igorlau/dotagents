@@ -55,6 +55,7 @@ function layout(mode: Mode, root: string, pending: Op[]): Layout {
 /** Plans an install. `pending` holds the ops of another step that runs first, such as scaffold, so the plan sees the files that it writes. */
 export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root = "", pending: Op[] = []): Op[] {
   const target = layout(mode, root, pending);
+  const names = catalog.skills.map((skill) => skill.name);
   const ops = new Map<string, Op>();
   const add = (op: Op) => ops.set(op.path, op);
 
@@ -66,7 +67,7 @@ export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root 
         add({
           kind: "file",
           path: path.join(target.skillDirs[agent], installedName(skill.name), ...file.rel.split("/")),
-          content: prefixFile(file, catalog.names),
+          content: prefixFile(file, names),
           executable: file.executable,
         });
       }
@@ -74,7 +75,7 @@ export function planInstall(catalog: Catalog, mode: Mode, agents: Agent[], root 
   }
 
   const rules = catalog.rules.trim();
-  const prefixedRules = prefixCitations(rules, catalog.names);
+  const prefixedRules = prefixCitations(rules, names);
   if (agents.includes("claude")) {
     const claudeRules = mode === "global" ? rules : prefixedRules;
     add(

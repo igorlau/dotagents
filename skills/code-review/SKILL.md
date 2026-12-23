@@ -49,7 +49,7 @@ Spec: <the spec and the ticket, or "none">
 Output: <temporary directory>/<axis>.json
 ```
 
-- In Claude Code, start the `dotagents:reviewer` agent. Pass the `model` of the axis from the table. The agent pins the effort.
+- In Claude Code with the dotagents plugin, start the `dotagents:reviewer` agent. Pass the `model` of the axis from the table. The agent pins the effort.
 - Without that agent, as in Copilot, start the generic subagent for each axis with the session model. Add this line to the prompt: "Read `<References>/<axis>.md` and `<References>/findings-json.md`, do what they say, and change no file except Output." Write in the report that the reviewers ran as generic subagents with the session model.
 - When this session cannot start subagents and did not write the code, run the axes in sequence in this session, and write that in the report. Otherwise stop, and ask the user to run the review in a new session.
 

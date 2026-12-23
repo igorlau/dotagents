@@ -18,7 +18,6 @@ export interface Skill {
 export interface Catalog {
   rules: string;
   skills: Skill[];
-  names: string[];
 }
 
 export const PREFIX = "dot-";
@@ -48,14 +47,7 @@ export function loadCatalog(root: string = packageRoot): Catalog {
     .filter((entry) => entry.isDirectory())
     .map((entry) => loadSkill(path.join(skillsDir, entry.name)))
     .sort((a, b) => a.name.localeCompare(b.name));
-  return { rules, skills, names: [...skills.map((skill) => skill.name), ...listNames(path.join(root, "claude", "skills"), (entry) => entry.isDirectory()), ...listNames(path.join(root, "claude", "agents"), (entry) => entry.name.endsWith(".md"))] };
-}
-
-function listNames(dir: string, keep: (entry: fs.Dirent) => boolean): string[] {
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .filter(keep)
-    .map((entry) => path.basename(entry.name, ".md"));
+  return { rules, skills };
 }
 
 // Joins rules/*.md, core first. Headings drop one level because the rules
