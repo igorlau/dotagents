@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.2.0](https://github.com/igorlau/dotagents/compare/v3.1.1...v3.2.0) (2026-12-23)
+
+
+### Features
+
+* add the standards skill to apply coding standards to a repository ([#80](https://github.com/igorlau/dotagents/issues/80)) ([507a774](https://github.com/igorlau/dotagents/commit/507a7740771605756fde1a41229a08def640753d))
+
 ## [3.1.1](https://github.com/igorlau/dotagents/compare/v3.1.0...v3.1.1) (2026-12-22)
 
 
