@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { readBlock, removeBlock, upsertBlock } from "./blocks.ts";
+import { countBlocks, readBlock, removeBlock, upsertBlock } from "./blocks.ts";
 import { hash, type Entry } from "./manifest.ts";
 import type { Op } from "./targets.ts";
 
@@ -87,6 +87,10 @@ function applyBlock(op: Extract<Op, { kind: "block" }>, owned: Entry | undefined
   const current = read(op.path);
   const block = current === undefined ? undefined : readBlock(current);
   entry.created = owned?.created ?? current === undefined;
+  if (current !== undefined && countBlocks(current) > 1) {
+    result.problems.push(duplicateBlocks(op.path));
+    return owned;
+  }
   if (block === body) return entry;
   if (owned && block !== undefined && hash(block) !== owned.hash && !options.force) {
     result.problems.push(`${op.path}: dotagents block modified locally, skipped (use --force to overwrite)`);
@@ -115,6 +119,10 @@ function removeEntry(entry: Entry, options: ApplyOptions, result: ApplyResult): 
     return true;
   }
 
+  if (countBlocks(current) > 1) {
+    result.problems.push(duplicateBlocks(entry.path));
+    return false;
+  }
   const block = readBlock(current);
   if (block === undefined) return true;
   if (hash(block) !== entry.hash && !options.force) {
@@ -130,6 +138,10 @@ function removeEntry(entry: Entry, options: ApplyOptions, result: ApplyResult): 
     result.changes.push({ action: "remove block from", path: entry.path });
   }
   return true;
+}
+
+function duplicateBlocks(file: string): string {
+  return `${file}: has more than one dotagents block, skipped. Delete the old blocks, then run the command again.`;
 }
 
 function prune(dir: string): void {

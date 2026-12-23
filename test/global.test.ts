@@ -331,3 +331,17 @@ test("self-update refuses an argument that cmd.exe would change on Windows", () 
   assert.throws(() => packageManagerCommand("npx", ["--yes", "%TEMP%\\dotagents"], "win32"), /Remove the " and % characters/);
   assert.throws(() => packageManagerCommand("npm", ['a"b'], "win32"), /Remove the " and % characters/);
 });
+
+test("update and uninstall leave a file with two blocks, and say why", () => {
+  box.run(["install"]);
+  const file = p(".copilot", "copilot-instructions.md");
+  write(file, read(file).repeat(2));
+  const before = read(file);
+
+  const update = box.run(["update", "--force"]);
+  const uninstall = box.run(["uninstall", "--force"]);
+
+  assert.match(update.output, /more than one dotagents block/);
+  assert.match(uninstall.output, /more than one dotagents block/);
+  assert.equal(read(file), before);
+});
