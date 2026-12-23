@@ -11,7 +11,8 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { checkCommand, treeHash } from "./repo-commands.mjs";
+import { checkCommand, treeHash } from "../../shared/repo-commands.mjs";
+import { optedInRepository } from "../../shared/user-files.mjs";
 
 const MAX_OUTPUT = 4000;
 
@@ -43,25 +44,8 @@ if (root) {
 console.log(JSON.stringify(decision));
 
 function optedInRepositoryRoot() {
-  const top = spawnSync("git", ["rev-parse", "--show-toplevel"], {
-    cwd,
-    encoding: "utf8",
-  });
-  if (top.status !== 0) {
-    return undefined;
-  }
-  // Same path as configDir() in the CLI's src/paths.ts.
-  const configDir = process.env.XDG_CONFIG_HOME
-    ? path.join(process.env.XDG_CONFIG_HOME, "dotagents")
-    : path.join(os.homedir(), ".config", "dotagents");
   try {
-    const { checkRepos = [] } = JSON.parse(
-      fs.readFileSync(path.join(configDir, "config.json"), "utf8"),
-    );
-    const repo = fs.realpathSync(top.stdout.trim());
-    return Array.isArray(checkRepos) && checkRepos.includes(repo)
-      ? repo
-      : undefined;
+    return optedInRepository(cwd);
   } catch {
     return undefined;
   }

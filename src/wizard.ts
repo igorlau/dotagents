@@ -2,6 +2,8 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import * as clack from "@clack/prompts";
+import { repoRoot } from "../shared/git.mjs";
+import { checkCommand } from "../shared/repo-commands.mjs";
 import type { ApplyResult, ChangeAction } from "./apply.ts";
 import {
   checkHookEnabled,
@@ -21,7 +23,6 @@ import {
   uninstall,
   UP_TO_DATE,
 } from "./commands.ts";
-import { repoRoot } from "./git.ts";
 import { homeDir } from "./paths.ts";
 import { AGENTS, claudeMdSkipsAgentsMd, type Agent, type Mode } from "./targets.ts";
 
@@ -155,30 +156,10 @@ type SetupStep = "check" | "scaffold";
 /** Offers the repository steps that apply, all unchecked: the `check` hook, and `scaffold` when the repository has no AGENTS.md. */
 async function askSetup(prompts: Prompts, root: string): Promise<SetupStep[] | Cancel> {
   const options: clack.Option<SetupStep>[] = [];
-  if (hasCheckScript(root) && !checkHookEnabled(root)) options.push({ label: "Enable the check hook", value: "check" });
+  if (checkCommand(root) && !checkHookEnabled(root)) options.push({ label: "Enable the check hook", value: "check" });
   if (!fs.existsSync(path.join(root, "AGENTS.md"))) options.push({ label: "Create AGENTS.md and the agent instruction files", value: "scaffold" });
   if (options.length === 0) return [];
   return prompts.multiselect<SetupStep>({ initialValues: [], message: "Set up this repository?", options, required: false });
-}
-
-function hasCheckScript(root: string): boolean {
-  return hasNpmCheck(root) || hasMakeCheck(root);
-}
-
-function hasNpmCheck(root: string): boolean {
-  try {
-    return Boolean(JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).scripts?.check);
-  } catch {
-    return false;
-  }
-}
-
-function hasMakeCheck(root: string): boolean {
-  try {
-    return /^check:/m.test(fs.readFileSync(path.join(root, "Makefile"), "utf8"));
-  } catch {
-    return false;
-  }
 }
 
 function newScaffoldFiles(cwd: string, agents: Agent[]): string[] {

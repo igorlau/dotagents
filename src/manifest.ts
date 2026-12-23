@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { AGENTS, type Agent, type Mode } from "./targets.ts";
-import { configDir } from "./paths.ts";
+import { configDir } from "../shared/user-files.mjs";
 
 export interface Entry {
   path: string;

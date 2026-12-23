@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { checkCommand, testCommand } from "../../../hooks/repo-commands.mjs";
+import { checkCommand, testCommand } from "../../../../shared/repo-commands.mjs";
 
 const USAGE = "Usage: node gate.mjs --ticket <id> --log <file> [--attempt <n>]";
 const MAX_ATTEMPTS = 3;

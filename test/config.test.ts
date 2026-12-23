@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterEach, beforeEach, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { findConfig } from "../src/config.ts";
+import { findConfig } from "../shared/config.mjs";
 import { git, sandbox, write, type Sandbox } from "./helpers.ts";
 
 const HOOK = fileURLToPath(new URL("../claude/hooks/config.mjs", import.meta.url));
@@ -27,8 +27,8 @@ function exclude(repo: string, line = ".dotagents/"): void {
   fs.appendFileSync(path.join(repo, ".git", "info", "exclude"), `${line}\n`);
 }
 
-function hook(cwd: string): { additionalContext?: string; systemMessage?: string } {
-  const result = spawnSync(process.execPath, [HOOK], { cwd, encoding: "utf8", input: "{}" });
+function hook(cwd: string, overrides: NodeJS.ProcessEnv = {}): { additionalContext?: string; systemMessage?: string } {
+  const result = spawnSync(process.execPath, [HOOK], { cwd, env: { ...box.env, ...overrides }, encoding: "utf8", input: "{}" });
   const output = JSON.parse(result.stdout);
   return { additionalContext: output.hookSpecificOutput?.additionalContext, systemMessage: output.systemMessage };
 }
@@ -114,20 +114,84 @@ test("reports GitHub mode with a nested repository in the configuration folder",
   assert.match(findConfig(repo).problems.join("\n"), /GitHub mode, but Git cannot track the configuration/);
 });
 
-test("the hook and doctor agree on a missing, an invalid, and a deleted configuration", () => {
+test("the session hook reports local files that Git can see", () => {
+  const repo = box.repo();
+  writeConfig(repo, { ...VALID, "issue-tracker.md": "Mode: local\n" });
+
+  const output = hook(repo);
+
+  assert.match(output.systemMessage ?? "", /local mode, but Git can see \.dotagents\//);
+  assert.equal(output.additionalContext, output.systemMessage);
+});
+
+test("the session hook reports GitHub mode with the configuration outside Git", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  exclude(repo);
+
+  const output = hook(repo);
+
+  assert.match(output.systemMessage ?? "", /GitHub mode, but Git cannot track the configuration/);
+  assert.equal(output.additionalContext, output.systemMessage);
+});
+
+test("the session hook and doctor print the same problem messages", () => {
   const missingFile = box.repo();
   writeConfig(missingFile, { "issue-tracker.md": "Mode: github\n" });
   const invalid = box.repo();
   writeConfig(invalid, { ...VALID, "domain.md": "Domain docs: maybe\n" });
   const deleted = box.repo();
   exclude(deleted);
+  const visible = box.repo();
+  writeConfig(visible, { ...VALID, "issue-tracker.md": "Mode: local\n" });
+  const untracked = box.repo();
+  writeConfig(untracked);
+  exclude(untracked);
   const valid = box.repo();
   writeConfig(valid);
+  const opening = "The dotagents configuration has a problem. A skill that needs it must stop and offer the setup skill.";
 
-  for (const [repo, hasProblem] of [[missingFile, true], [invalid, true], [deleted, true], [valid, false]] as const) {
-    assert.equal(findConfig(repo).problems.length > 0, hasProblem, repo);
-    assert.equal(hook(repo).systemMessage !== undefined, hasProblem, repo);
+  for (const [repo, hasProblem] of [[missingFile, true], [invalid, true], [deleted, true], [visible, true], [untracked, true], [valid, false]] as const) {
+    const problems = box
+      .run(["doctor"], repo)
+      .output.split("\n")
+      .filter((line) => line.startsWith("  ! ") && !line.includes("No dotagents install found"))
+      .map((line) => line.slice("  ! ".length));
+
+    assert.equal(problems.length > 0, hasProblem, repo);
+    assert.equal(hook(repo).systemMessage, hasProblem ? `${opening} ${problems.join(" ")}` : undefined, repo);
   }
+});
+
+test("the session hook stays silent outside a Git repository", () => {
+  writeConfig(box.home, { "issue-tracker.md": "Mode: local\n" });
+
+  assert.deepEqual(hook(box.home), { additionalContext: undefined, systemMessage: undefined });
+});
+
+test("throws when Git fails to start for a reason other than a missing install", { skip: process.platform === "win32" }, () => {
+  const repo = box.repo();
+
+  assert.throws(() => findConfig(path.join(repo, ".git", "config")), /ENOTDIR/);
+});
+
+test("the session hook stays silent when Git cannot start", { skip: process.platform === "win32" }, () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  const bin = path.join(box.home, "bin");
+  write(path.join(bin, "git"), "");
+
+  assert.deepEqual(hook(repo, { PATH: bin }), { additionalContext: undefined, systemMessage: undefined });
+});
+
+test("the session hook reports a configuration file that it cannot read", () => {
+  const repo = box.repo();
+  writeConfig(repo);
+  const file = path.join(repo, ".dotagents", "domain.md");
+  fs.rmSync(file);
+  fs.mkdirSync(file);
+
+  assert.match(hook(repo).systemMessage ?? "", /EISDIR/);
 });
 
 test("doctor prints the configuration problems", () => {

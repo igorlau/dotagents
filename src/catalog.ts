@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { installedRule } from "../shared/rules.mjs";
 import { packageRoot } from "./paths.ts";
 import { parseFrontmatter } from "./frontmatter.ts";
 
@@ -57,7 +58,7 @@ function loadRules(dir: string): string {
     .readdirSync(dir)
     .filter((name) => name.endsWith(".md"))
     .sort((a, b) => Number(b === "core.md") - Number(a === "core.md") || a.localeCompare(b))
-    .map((name) => fs.readFileSync(path.join(dir, name), "utf8").trim().replace(/^#/gm, "##"))
+    .map((name) => installedRule(fs.readFileSync(path.join(dir, name), "utf8")))
     .join("\n\n");
 }
 
