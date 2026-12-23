@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 
 /** Hashes the working tree, untracked files included and ignored files excluded, without touching the repository's index. */
+/** @type {typeof import("./repo-commands.d.mts").treeHash} */
 export function treeHash(cwd) {
   const index = path.join(os.tmpdir(), `dotagents-index-${process.pid}`);
   const env = { ...process.env, GIT_INDEX_FILE: index };
@@ -34,21 +35,25 @@ export function treeHash(cwd) {
 }
 
 /** Returns the command and arguments that run the repository's `check`: an npm script, else a Makefile target. */
+/** @type {typeof import("./repo-commands.d.mts").checkCommand} */
 export function checkCommand(cwd) {
   return repoCommand(cwd, "check");
 }
 
 /** Returns the command and arguments that run the repository's tests: the npm `test` script, else a Makefile target. */
+/** @type {typeof import("./repo-commands.d.mts").testCommand} */
 export function testCommand(cwd) {
   return repoCommand(cwd, "test");
 }
 
+/** @param {string} cwd @param {string} name */
 function repoCommand(cwd, name) {
   if (hasNpmScript(cwd, name)) return ["npm", "run", "--silent", name];
   if (hasMakeTarget(cwd, name)) return ["make", "--silent", name];
   return undefined;
 }
 
+/** @param {string} cwd @param {string} name */
 function hasNpmScript(cwd, name) {
   try {
     return Boolean(
@@ -60,6 +65,7 @@ function hasNpmScript(cwd, name) {
   }
 }
 
+/** @param {string} cwd @param {string} name */
 function hasMakeTarget(cwd, name) {
   try {
     return new RegExp(`^${name}:`, "m").test(

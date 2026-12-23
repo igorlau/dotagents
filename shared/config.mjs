@@ -12,6 +12,7 @@ const FIXED_LINES = {
 };
 
 /** Finds `.dotagents/` in the current checkout, then in the main checkout, and checks it. */
+/** @type {typeof import("./config.d.mts").findConfig} */
 export function findConfig(cwd) {
   const root = repoRoot(cwd);
   if (!root) return { problems: [] };
@@ -32,23 +33,31 @@ export function findConfig(cwd) {
   return { dir, mode, problems };
 }
 
+/** @param {string} checkout @param {string} dir */
 function canTrack(checkout, dir) {
   const ignored = git(checkout, ["check-ignore", "-q", "--", `${CONFIG_DIR}/${ISSUE_TRACKER}`]) !== undefined;
   return !ignored && !fs.existsSync(path.join(dir, ".git"));
 }
 
+/**
+ * @param {string} dir
+ * @returns {import("./config.d.mts").Config["mode"]}
+ */
 function readMode(dir) {
   const file = path.join(dir, ISSUE_TRACKER);
   if (!fs.existsSync(file)) return undefined;
-  return FIXED_LINES[ISSUE_TRACKER].line.exec(fs.readFileSync(file, "utf8"))?.[1];
+  const mode = FIXED_LINES[ISSUE_TRACKER].line.exec(fs.readFileSync(file, "utf8"))?.[1];
+  return /** @type {import("./config.d.mts").Config["mode"]} */ (mode);
 }
 
+/** @param {string} root */
 function excludeNamesConfig(root) {
   const file = git(root, ["rev-parse", "--path-format=absolute", "--git-path", "info/exclude"]);
   if (!file || !fs.existsSync(file)) return false;
   return fs.readFileSync(file, "utf8").split(/\r?\n/).some((line) => /^\/?\.dotagents\/?$/.test(line.trim()));
 }
 
+/** @param {string} checkout */
 function visibleFiles(checkout) {
   const visible = git(checkout, ["ls-files", "--cached", "--others", "--exclude-standard", "--", CONFIG_DIR]);
   if (!visible) return [];

@@ -6,11 +6,13 @@ function recordsFile() {
   return path.join(stateDir(), "compress.jsonl");
 }
 
+/** @type {typeof import("./compress-records.d.mts").appendRecord} */
 export function appendRecord(record) {
   fs.mkdirSync(stateDir(), { recursive: true });
   fs.appendFileSync(recordsFile(), `${JSON.stringify(record)}\n`);
 }
 
+/** @type {typeof import("./compress-records.d.mts").readRecords} */
 export function readRecords() {
   const file = recordsFile();
   if (!fs.existsSync(file)) return [];
