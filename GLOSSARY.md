@@ -66,6 +66,15 @@ _Avoid_: Using "done" for a change that is only committed or merged
 **Axis**:
 One of the three views of a review: Correctness, Standards, or Spec. Each axis runs in its own subagent.
 
+## Standards
+
+**Standard**:
+A coding convention of the standards catalog that a repository can adopt.
+_Avoid_: Rule, which is an instruction for every session
+
+**Standards record**:
+The saved choices of one repository about each standard.
+
 ## Implement-spec
 
 **Integration branch**:

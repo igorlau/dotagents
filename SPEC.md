@@ -70,8 +70,9 @@ The following table gives each decision and its reason:
 | 45 | In GitHub mode, each pull request links its tickets with `Closes #n`. When a merge is not production, `dotagents:setup` asks the user to turn off auto-close, and else `dotagents:close-pr` reopens the issue as `merged`. See [#27](https://github.com/igorlau/dotagents/issues/27). | The Development section of an issue then shows the pull request. It is not verified that the link stays visible with auto-close off. |
 | 46 | `dotagents:explain-with-diagrams` takes free text and writes `.dotagents/diagrams/<name>.tldr`. The agent writes a content JSON, and the script `scripts/generate.mjs` in the folder of the skill writes the file. The script runs with Node in both coding agents. See [ADR 0005](docs/adr/0005-diagram-generator-script.md), [#22](https://github.com/igorlau/dotagents/issues/22), and [#28](https://github.com/igorlau/dotagents/issues/28). | The script sizes the boxes from the text, binds the arrows, and stops on an arrow to a missing box. A template filled by the agent let long labels cross the borders. |
 | 47 | Copilot gets the portable skills on a best-effort basis. A skill that lacks a feature says so, then uses a fallback or stops. Without the `reviewer` agent, `dotagents:code-review` starts the generic subagent of the coding agent for each axis, with the session model. Copilot gets no new hooks. dotagents claims that something works in Copilot only after a live run. See [#29](https://github.com/igorlau/dotagents/issues/29). | Copilot does not load every feature that the plugin uses. A claim without a live run misleads the user. |
-| 48 | `dotagents:retro` finds candidates in a session or in the history. It then fixes each chosen mistake as architecture, a type, a lint rule, a test, or docs, in that order. It absorbs `correct`. The catalog has 29 skills, and `factory`, `plan`, `roadmap`, `correct`, and both walkthrough skills left it. See [#17](https://github.com/igorlau/dotagents/issues/17). | A check that prevents a class of mistakes does more than a fix of one instance. |
+| 48 | `dotagents:retro` finds candidates in a session or in the history. It then fixes each chosen mistake as architecture, a type, a lint rule, a test, or docs, in that order. It absorbs `correct`. `factory`, `plan`, `roadmap`, `correct`, and both walkthrough skills left the catalog. See [#17](https://github.com/igorlau/dotagents/issues/17). | A check that prevents a class of mistakes does more than a fix of one instance. |
 | 49 | Domain docs are on by default: `GLOSSARY.md` and `docs/adr/`. A repository can turn them off in `.dotagents/domain.md`. New design decisions go to `docs/adr/`, and this document links to them. See [#19](https://github.com/igorlau/dotagents/issues/19) and [#30](https://github.com/igorlau/dotagents/issues/30). | The domain language and the reasons for a hard decision stay in the repository, and this table stays short. |
+| 50 | `dotagents:standards` holds coding standards as text with one bad and one good example each, and adapts them to a repository. A standard that the linter can check becomes a lint rule, which must refuse the bad example and accept the good one. Each other standard becomes an agent instruction. Only the user can call the skill. See [ADR 0006](docs/adr/0006-standards-as-text-with-proof.md) and [#70](https://github.com/igorlau/dotagents/issues/70). | Repositories use different linters and frameworks, so one shared lint package does not fit them. The proof catches a rule that was adapted incorrectly. |
 
 ## implement-spec
 
@@ -298,6 +299,7 @@ The following table gives the origin of each skill:
 | ------- | -------- |
 | `dotagents:implement-spec` | Original |
 | `dotagents:setup` | Original |
+| `dotagents:standards` | Original |
 | `dotagents:spec` | Original, based on `to-spec` from `mattpocock/skills` (MIT), with a principle from `pstack` in `cursor/plugins` (MIT) |
 | `dotagents:implement` | Original, based on the Google TypeScript style guide (CC BY 3.0) and `pstack/skills/typescript-best-practices` in `cursor/plugins` (MIT) |
 | `dotagents:testing` | Original, with a principle from `pstack` in `cursor/plugins` (MIT) |
@@ -424,6 +426,8 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
 - `npm test` also runs the generator of `dotagents:explain-with-diagrams`. The
   tests cover a valid file for each style, the bindings, and each error of an
   invalid content JSON.
+- `npm test` also runs the standards check of `lint:content` on small
+  catalogs.
 - `npm test` also runs `check-ui.mjs` of `dotagents:ui` on small CSS, markup, and script files,
   and examines the contrast of its `tokens.css` in light and dark mode.
 - `npm run lint:content` checks the following:
@@ -432,6 +436,8 @@ builds report the last release and the commit, such as `2.0.0+30d0533`.
     `haiku`.
   - The skills in `skills/` and `claude/skills/`, with no name in both.
   - The rules and `SKILL.md` character budgets.
+  - The parts, the condition, and the name of each standard in the catalog of
+    `dotagents:standards`.
   - The plugin and marketplace manifests.
   - Relative links and their anchors in the catalog and in the docs.
   - In `README.md`, `SPEC.md`, `CONTRIBUTING.md`, and `docs/`: each `dotagents:<name>`
