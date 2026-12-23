@@ -7,12 +7,11 @@ export interface Problem {
   message: string;
 }
 
-/** Returns each problem of the standards catalog, where each `###` heading starts one standard. */
-export function checkStandards(catalog: string): Problem[] {
+/** Returns each problem of one catalog file, where each `###` heading starts one standard. Share `names` between the files of a catalog. */
+export function checkStandards(catalog: string, names = new Set<string>()): Problem[] {
   const lines = catalog.split(/\r?\n/);
   const prose = withoutFences(lines.join("\n")).split("\n");
   const starts = prose.flatMap((line, index) => (/^#{1,3} /.test(line) ? [index] : []));
-  const names = new Set<string>();
   return starts.flatMap((start, position) => {
     if (!prose[start].startsWith("### ")) return [];
     const name = prose[start].slice(4).trim();

@@ -89,8 +89,11 @@ for (const dir of skillDirs) {
   }
 }
 
-const standardsFile = path.join(packageRoot, "skills", "standards", "references", "catalog.md");
-for (const { line, message } of checkStandards(fs.readFileSync(standardsFile, "utf8"))) fail(standardsFile, message, line);
+const referencesDir = path.join(packageRoot, "skills", "standards", "references");
+const standardNames = new Set<string>();
+for (const file of markdownFiles(referencesDir).filter((file) => path.basename(file).startsWith("catalog"))) {
+  for (const { line, message } of checkStandards(fs.readFileSync(file, "utf8"), standardNames)) fail(file, message, line);
+}
 
 // Scaffold templates need the .tmpl suffix; see loadScaffold in src/catalog.ts.
 const scaffoldDir = path.join(packageRoot, "scaffold");

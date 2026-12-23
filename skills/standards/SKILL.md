@@ -23,7 +23,7 @@ Done when you can name each one, or say that the repository has none.
 
 ## 2. Sort the standards
 
-Read [`references/catalog.md`](references/catalog.md). For each standard, decide what can hold it, in this order:
+Read [`references/catalog.md`](references/catalog.md), and with React, DDD, or feature folders also [`references/catalog-conditional.md`](references/catalog-conditional.md). For each standard, decide what can hold it, in this order:
 
 1. A built-in rule of the linter or of an installed plugin, with its options. It must report every case that the standard avoids, and nothing else.
 2. A custom lint rule, when no built-in rule fits.
@@ -55,6 +55,7 @@ Then ask the user these questions:
 
 - **Each divergence**: one question, the standard or the convention. Offer both sides as equals, with no recommendation, so that the user picks. The answer also decides the standard.
 - **Each other adaptation and optional standard**: one question, accept or decline.
+- **Each choice that a standard leaves open**, such as a language: ask, and name it in the instruction and the reason.
 - **All other standards that are possible**: one question, which ones to decline.
 
 Ask for the reason of each decline. Then ask the user to confirm the full list of decisions.
