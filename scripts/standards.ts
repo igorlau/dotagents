@@ -7,8 +7,7 @@ export interface Problem {
   message: string;
 }
 
-/** Returns each problem of one catalog file, where each `###` heading starts one standard. Share `names` between the files of a catalog. */
-export function checkStandards(catalog: string, names = new Set<string>()): Problem[] {
+export function checkStandards(catalog: string, namesAcrossFiles = new Set<string>()): Problem[] {
   const lines = catalog.split(/\r?\n/);
   const prose = withoutFences(lines.join("\n")).split("\n");
   const starts = prose.flatMap((line, index) => (/^#{1,3} /.test(line) ? [index] : []));
@@ -19,8 +18,8 @@ export function checkStandards(catalog: string, names = new Set<string>()): Prob
     const text = prose.slice(start, end).join("\n");
     const source = lines.slice(start, end).join("\n");
     const messages: string[] = [];
-    if (names.has(name)) messages.push("repeats the name of another standard");
-    names.add(name);
+    if (namesAcrossFiles.has(name)) messages.push("repeats the name of another standard");
+    namesAcrossFiles.add(name);
     const condition = /^- Condition:[ \t]*(\S.*)$/m.exec(text)?.[1].trim();
     if (!condition) messages.push("has no condition");
     if (condition && !CONDITION.test(condition)) messages.push(`has the unknown condition "${condition}"`);

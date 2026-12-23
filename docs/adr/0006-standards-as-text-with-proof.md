@@ -1,6 +1,6 @@
 # Keep coding standards as text with proof, not as a shared lint package
 
-`dotagents:standards` holds each coding standard as text: what to avoid, what to do instead, one bad example, and one good example. The skill adapts each standard to the linter and the framework of the repository. A lint rule counts only after proof: the linter refuses the bad example and accepts the good one. A custom rule keeps those examples in the repository as its tests. A standard that no linter rule can hold becomes an agent instruction.
+`dotagents:standards` holds each coding standard as text: what to avoid, what to do instead, one bad example, and one good example. The skill adapts each standard to the linter and the framework of the repository. A lint rule counts only after proof. The linter must refuse the bad example and accept the good one. A custom rule keeps those examples in the repository as its tests. A standard that no linter rule can hold becomes an agent instruction.
 
 ## Considered options
 

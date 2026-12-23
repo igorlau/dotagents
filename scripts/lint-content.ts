@@ -1,9 +1,3 @@
-// Checks the structure of the catalog and the plugin: skill and agent frontmatter, relative links and
-// anchors, the rules and skill size budgets, scaffold templates, and
-// the plugin and marketplace manifests, and the parts of each standard in the standards
-// catalog. Also checks that the top-level docs and docs/
-// name only real skills and agents, with the right counts, and that the prose follows
-// the mechanical part of rules/writing.md. Exits 1 on any problem.
 import fs from "node:fs";
 import path from "node:path";
 import { packageRoot } from "../src/paths.ts";
