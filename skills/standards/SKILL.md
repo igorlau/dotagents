@@ -23,7 +23,9 @@ Done when you can name each one, or say that the repository has none.
 
 ## 2. Sort the standards
 
-Read [`references/catalog.md`](references/catalog.md), and with React, DDD, or feature folders also [`references/catalog-conditional.md`](references/catalog-conditional.md). For each standard, decide what can hold it, in this order:
+Read [`references/catalog.md`](references/catalog.md), and with React, DDD, or feature folders also [`references/catalog-conditional.md`](references/catalog-conditional.md). Compare each standard with its entry in the record. A standard is **new** when it has no entry, or when its entry says `not possible` and it is now possible. It is **changed** when the saved `Avoid` or `Instead` text differs from the catalog. Each other standard is **settled**: it keeps its recorded decision, also `declined`.
+
+For each standard, decide what can hold it, in this order:
 
 1. A built-in rule of the linter or of an installed plugin, with its options. It must report every case that the standard avoids, and nothing else.
 2. A custom lint rule, when no built-in rule fits.
@@ -43,24 +45,27 @@ Give a reason to each standard that is not possible or needs adaptation, also in
 
 A **divergence** is a convention of the repository that goes against a standard, in any group. Note each one with the file and line that show the convention.
 
-Done when each standard of the catalog has one group, with its reason and its divergences.
+Count the old violations of the lint rule of each new or changed standard. Run it on a copy of the repository outside it, and add the new rules and plugins only there.
+
+Done when each standard of the catalog has one group, with its reason and its divergences, and each count is done.
 
 ## 3. Show and confirm
 
-Show each group with its standards. For each standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason, and show each divergence with the standard and the convention side by side. Show the earlier decision of the record next to its standard.
+Show each group with its standards, and each recorded decision next to its standard. For each new or changed standard, show the rule or the instruction that you plan to write, the files that change, and each new dependency. Add its reason and the old violations of its lint rule, and show each divergence with the standard and the convention side by side.
 
-In `local` mode, stop here, because each file of step 4 can reach the team.
+In `local` mode, stop after you show them. Ask nothing and write no file, because each file can reach the team.
 
-Then ask the user these questions:
+In `github` mode, ask the user these questions, only about new or changed standards. With none of them, ask nothing, and go to step 5.
 
 - **Each divergence**: one question, the standard or the convention. Offer both sides as equals, with no recommendation, so that the user picks. The answer also decides the standard.
 - **Each other adaptation and optional standard**: one question, accept or decline.
 - **Each choice that a standard leaves open**, such as a language: ask, and name it in the instruction and the reason.
 - **All other standards that are possible**: one question, which ones to decline.
+- **Each accepted rule with old violations**: one question, fix them, block only new ones, or decline the rule.
 
 Ask for the reason of each decline. Then ask the user to confirm the full list of decisions.
 
-Done when each possible standard has an answer of the user, and the user has confirmed.
+Done when each possible new or changed standard has an answer of the user, and the user has confirmed, or when there is nothing to confirm.
 
 ## 4. Write
 
@@ -70,7 +75,7 @@ Write each accepted standard. A declined standard gets only its record entry.
 - **Custom rules**: keep each rule and its test in the repository. The test holds the `Bad` and `Good` examples, and the test command of the repository runs it.
 - **Instructions**: add each one where the repository keeps its agent instructions, in the format of that file. With no such file, write `AGENTS.md`, and a `CLAUDE.md` with the line `@AGENTS.md`. State the `Avoid` and `Instead` text, so that a collaborator without dotagents can follow it.
 - **Divergences**: when the user picks the standard, change the text or the setting that states the convention, so that the repository states one rule. When the user keeps the convention, record `declined`.
-- **Record**: write one entry in `.dotagents/standards.md` for each standard of the catalog, and keep the other entries:
+- **Record**: write one entry in `.dotagents/standards.md` for each new or changed standard, and keep the other entries unchanged:
 
 ```markdown
 # Standards
@@ -87,7 +92,7 @@ Done when each accepted standard has a rule or an instruction, and each standard
 
 ## 5. Prove each lint rule
 
-Prove the lint rule of each accepted standard, also a rule that was already in place. Use the examples as the catalog writes them.
+Prove the lint rule of each accepted standard, from this run or an earlier one, also a rule that was already in place. Use the examples as the catalog writes them.
 
 1. Write the `Bad` and `Good` examples to two new files beside the real source, where the linter configuration applies.
 2. Run the linter on both files.
@@ -100,7 +105,7 @@ Done when each lint rule passes, or its standard is an instruction.
 
 ## 6. Check and report
 
-Run the check and test commands of the repository. When a new rule fails on old code, report the count and the files, and leave that code unchanged.
+For each rule with a choice for its old violations, first read [`references/old-violations.md`](references/old-violations.md) and apply the choice. Then run the check and test commands of the repository.
 
 Report these items:
 
@@ -108,6 +113,7 @@ Report these items:
 - each lint rule with the output of its proof
 - each rule that failed its proof and moved to the agent instructions
 - the standards that no tool checks
+- each rule with a choice for its old violations, with its count and that choice
 - the result of each check, and a check command that does not run the linter
 
 Leave the commit to the user, and suggest `dotagents:commit`.
